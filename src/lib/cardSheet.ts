@@ -146,9 +146,9 @@ export function parseSheetAmount(value: unknown): number | null {
 
 const isDateHeader = (n: string) => /^(data|dia|date)\b/.test(n) || n === 'venda';
 const isDescHeader = (n: string) =>
-  ['descricao', 'lancamento', 'historico', 'estabelecimento', 'description', 'o que e', 'compra', 'local', 'detalhe']
+  ['descricao', 'lancamento', 'historico', 'estabelecimento', 'description', 'o que e', 'compra', 'local', 'detalhe', 'movimentacao', 'movimento']
     .some(k => n.includes(k));
-const isAmountHeader = (n: string) => /^(valor|amount|montante)\b/.test(n);
+const isAmountHeader = (n: string) => /^(valor|amount|montante)\b/.test(n) || n === 'r$' || n === 'r $';
 const isCardHeader = (n: string) => ['final', 'cartao', 'card', 'ultimos'].some(k => n.includes(k));
 
 interface BlockDef {
@@ -177,6 +177,8 @@ function findBlocks(matrix: unknown[][]): BlockDef[] {
         else if (colAmount < 0 && isAmountHeader(n)) colAmount = c + k;
         if (colDesc >= 0 && colAmount >= 0) break;
       }
+      // Cabeçalho da descrição em branco logo após a data (ex.: DATA | | PARCELAS | R$).
+      if (colDesc < 0 && colAmount > c + 1 && !norm(row[c + 1])) colDesc = c + 1;
       if (colDesc >= 0 && colAmount >= 0) {
         found.push({ headerRow: r, colDate: c, colDesc, colAmount });
         c = Math.max(colDesc, colAmount);
