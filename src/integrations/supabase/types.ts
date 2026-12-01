@@ -1541,8 +1541,10 @@ export type Database = {
           active: boolean
           created_at: string
           id: string
+          kind: string
           last_purchase_date: string | null
           last_purchase_tx_id: string | null
+          min_stock: number
           name: string
           package_cost: number
           package_size: number
@@ -1554,8 +1556,10 @@ export type Database = {
           active?: boolean
           created_at?: string
           id?: string
+          kind?: string
           last_purchase_date?: string | null
           last_purchase_tx_id?: string | null
+          min_stock?: number
           name: string
           package_cost?: number
           package_size?: number
@@ -1566,8 +1570,10 @@ export type Database = {
           active?: boolean
           created_at?: string
           id?: string
+          kind?: string
           last_purchase_date?: string | null
           last_purchase_tx_id?: string | null
+          min_stock?: number
           name?: string
           package_cost?: number
           package_size?: number
@@ -1628,7 +1634,10 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          labor_cost: number
+          loss_pct: number
           notes: string | null
+          overhead_cost: number
           product_id: string
           updated_at: string
           yield_units: number
@@ -1637,7 +1646,10 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          labor_cost?: number
+          loss_pct?: number
           notes?: string | null
+          overhead_cost?: number
           product_id: string
           updated_at?: string
           yield_units?: number
@@ -1645,7 +1657,10 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          labor_cost?: number
+          loss_pct?: number
           notes?: string | null
+          overhead_cost?: number
           product_id?: string
           updated_at?: string
           yield_units?: number
@@ -1656,6 +1671,61 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: true
             referencedRelation: "crm_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      factory_stock_movements: {
+        Row: {
+          batch_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          ingredient_id: string
+          kind: string
+          movement_date: string
+          notes: string | null
+          quantity: number
+          unit_cost: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ingredient_id: string
+          kind: string
+          movement_date?: string
+          notes?: string | null
+          quantity: number
+          unit_cost?: number | null
+        }
+        Update: {
+          batch_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ingredient_id?: string
+          kind?: string
+          movement_date?: string
+          notes?: string | null
+          quantity?: number
+          unit_cost?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "factory_stock_movements_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "factory_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "factory_stock_movements_ingredient_id_fkey"
+            columns: ["ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "factory_ingredients"
             referencedColumns: ["id"]
           },
         ]

@@ -6,6 +6,7 @@ import { CrmOrders } from '@/components/crm/CrmOrders';
 import { CrmProducts } from '@/components/crm/CrmProducts';
 import { DeliveryCouriers } from '@/components/delivery/DeliveryCouriers';
 import { FactoryBatches } from '@/components/factory/FactoryBatches';
+import { FactoryStock } from '@/components/factory/FactoryStock';
 import { ChefHat, FileDown, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -24,7 +25,7 @@ const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 type Row = { id: string; name: string };
 type ProductRow = Row & { cookies_per_package: number; price: number };
-type RecipeRow = { id: string; product_id: string; yield_units: number; factory_recipe_items: { id: string; ingredient_id: string; quantity: number }[] };
+type RecipeRow = { id: string; product_id: string; yield_units: number; labor_cost: number; overhead_cost: number; loss_pct: number; factory_recipe_items: { id: string; ingredient_id: string; quantity: number }[] };
 
 export default function Factory() {
   const { toast } = useToast();
@@ -32,13 +33,13 @@ export default function Factory() {
   const navigate = useNavigate();
   const tab = location.pathname.split('/')[2] || 'producao';
   const companies = useSupabaseCrud<Tables<'crm_companies'>>('crm_companies');
-  const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+  const [ingredients, setIngredients] = useState<(Ingredient & { kind: string; min_stock: number })[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [units, setUnits] = useState<Row[]>([]);
   const [recipes, setRecipes] = useState<RecipeRow[]>([]);
   const [date, setDate] = useState(() => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('en-CA'); });
   const [forecasts, setForecasts] = useState<{ id: string; unit_id: string; product_id: string; quantity: number }[]>([]);
-  const [newIng, setNewIng] = useState({ name: '', unit: 'g', package_size: '1000', package_cost: '' });
+  const [newIng, setNewIng] = useState({ name: '', unit: 'g', package_size: '1000', package_cost: '', kind: 'ingrediente' });
   const [productId, setProductId] = useState('');
   type Payable = { id: string; description: string; amount: number; competence_date: string; status: string; categories: { name: string } | null; partners: { name: string } | null };
   const [payables, setPayables] = useState<Payable[]>([]);
@@ -63,10 +64,10 @@ export default function Factory() {
   const fail = (e: { message: string } | null) => { if (e) toast({ title: 'Não foi possível salvar', description: e.message, variant: 'destructive' }); return !e; };
   const load = useCallback(async () => {
     const [i, p, u, r] = await Promise.all([
-      supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date').eq('active', true).order('name'),
+      supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date,kind,min_stock').eq('active', true).order('name'),
       supabase.from('crm_products').select('id,name,cookies_per_package,price').eq('active', true).order('name'),
       supabase.from('units').select('id,name').eq('active', true).order('name'),
-      supabase.from('factory_recipes').select('id,product_id,yield_units,factory_recipe_items(id,ingredient_id,quantity)'),
+      supabase.from('factory_recipes').select('id,product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(id,ingredient_id,quantity)'),
     ]);
     setIngredients(i.data ?? []); setLinked(Object.fromEntries((i.data ?? []).map(x => [x.id, { tx: x.last_purchase_tx_id, date: x.last_purchase_date }]))); setProducts(p.data ?? []); setUnits(u.data ?? []); setRecipes((r.data ?? []) as RecipeRow[]);
   }, []);
@@ -102,7 +103,7 @@ export default function Factory() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { void loadForecasts(); }, [loadForecasts]);
 
-  const recipeList: Recipe[] = useMemo(() => recipes.map(r => ({ product_id: r.product_id, yield_units: r.yield_units, items: r.factory_recipe_items })), [recipes]);
+  const recipeList: Recipe[] = useMemo(() => recipes.map(r => ({ product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items })), [recipes]);
   const plan = useMemo(() => productionPlan([...forecasts, ...demand], recipeList, ingredients), [forecasts, demand, recipeList, ingredients]);
   const productName = (id: string) => products.find(p => p.id === id)?.name ?? '—';
   const ingById = (id: string) => ingredients.find(i => i.id === id);
@@ -110,7 +111,7 @@ export default function Factory() {
   const addIngredient = async () => {
     const size = Number(newIng.package_size), cost = Number(newIng.package_cost.replace(',', '.'));
     if (!newIng.name.trim() || !(size > 0) || !(cost >= 0)) { toast({ title: 'Confira nome, tamanho e preço da embalagem', variant: 'destructive' }); return; }
-    if (fail((await supabase.from('factory_ingredients').insert({ name: newIng.name.trim(), unit: newIng.unit, package_size: size, package_cost: cost })).error)) { setNewIng({ name: '', unit: 'g', package_size: '1000', package_cost: '' }); void load(); }
+    if (fail((await supabase.from('factory_ingredients').insert({ name: newIng.name.trim(), unit: newIng.unit, package_size: size, package_cost: cost, kind: newIng.kind })).error)) { setNewIng({ name: '', unit: 'g', package_size: '1000', package_cost: '', kind: newIng.kind }); void load(); }
   };
   const updateIngredient = async (id: string, patch: { package_cost?: number; active?: boolean }) => { if (fail((await supabase.from('factory_ingredients').update(patch).eq('id', id)).error)) void load(); };
 
@@ -124,6 +125,7 @@ export default function Factory() {
   const addItem = async (ingredient_id: string) => { const id = await ensureRecipe(); if (id && fail((await supabase.from('factory_recipe_items').insert({ recipe_id: id, ingredient_id, quantity: 0 })).error)) void load(); };
   const setItemQty = async (id: string, quantity: number) => { if (fail((await supabase.from('factory_recipe_items').update({ quantity }).eq('id', id)).error)) void load(); };
   const removeItem = async (id: string) => { if (fail((await supabase.from('factory_recipe_items').delete().eq('id', id)).error)) void load(); };
+  const setRecipeField = async (patch: { labor_cost?: number; overhead_cost?: number; loss_pct?: number }) => { const id = await ensureRecipe(); if (id && fail((await supabase.from('factory_recipes').update(patch).eq('id', id)).error)) void load(); };
   const setYield = async (v: number) => { const id = await ensureRecipe(); if (id && v > 0 && fail((await supabase.from('factory_recipes').update({ yield_units: v }).eq('id', id)).error)) void load(); };
 
   const qty = (unit_id: string, product_id: string) => forecasts.find(f => f.unit_id === unit_id && f.product_id === product_id)?.quantity ?? 0;
@@ -138,24 +140,26 @@ export default function Factory() {
         <p className="text-sm text-muted-foreground">Pedidos e distribuição, produtos, fichas técnicas, ingredientes e sugestão de produção.</p>
       </div>
       <Tabs value={tab} onValueChange={v => navigate(v === 'producao' ? '/fabrica' : `/fabrica/${v}`)}>
-        <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="pedidos">Distribuição & pedidos</TabsTrigger><TabsTrigger value="producao">Sugestão de produção</TabsTrigger><TabsTrigger value="fornadas">Fornadas</TabsTrigger><TabsTrigger value="fichas">Fichas técnicas</TabsTrigger><TabsTrigger value="ingredientes">Ingredientes</TabsTrigger><TabsTrigger value="produtos">Produtos</TabsTrigger><TabsTrigger value="entregas">Entregadores</TabsTrigger></TabsList>
+        <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="pedidos">Distribuição & pedidos</TabsTrigger><TabsTrigger value="producao">Sugestão de produção</TabsTrigger><TabsTrigger value="fornadas">Fornadas</TabsTrigger><TabsTrigger value="fichas">Fichas técnicas</TabsTrigger><TabsTrigger value="ingredientes">Ingredientes</TabsTrigger><TabsTrigger value="estoque">Estoque</TabsTrigger><TabsTrigger value="produtos">Produtos</TabsTrigger><TabsTrigger value="entregas">Entregadores</TabsTrigger></TabsList>
         <TabsContent value="pedidos"><CrmOrders companies={companies.data} unitFilter="all" search="" /></TabsContent>
         <TabsContent value="produtos"><CrmProducts /></TabsContent>
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="fornadas"><FactoryBatches products={products} recipes={recipeList} ingredients={ingredients} plannedToday={{ date, items: plan.products.map(p => ({ product_id: p.product_id, units: p.units })) }} /></TabsContent>
 
+        <TabsContent value="estoque"><FactoryStock ingredients={ingredients} onChanged={() => void load()} /></TabsContent>
         <TabsContent value="ingredientes" className="space-y-3">
           <Card className="rounded-2xl"><CardContent className="p-3 text-sm"><p className="text-muted-foreground">Matéria-prima e embalagens no Contas a Pagar neste mês</p><p className="text-lg font-bold">{money(realMonth)}</p><p className="text-xs text-muted-foreground">Use "Pela conta a pagar" para atualizar o custo do ingrediente com o valor real da compra.</p></CardContent></Card>
           <div className="flex flex-wrap items-end gap-2">
             <div><Label>Ingrediente</Label><Input value={newIng.name} onChange={e => setNewIng({ ...newIng, name: e.target.value })} placeholder="Farinha de trigo" /></div>
             <div><Label>Medida</Label><Select value={newIng.unit} onValueChange={unit => setNewIng({ ...newIng, unit })}><SelectTrigger className="w-24"><SelectValue /></SelectTrigger><SelectContent>{['g', 'ml', 'un'].map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label>Tipo</Label><Select value={newIng.kind} onValueChange={kind => setNewIng({ ...newIng, kind })}><SelectTrigger className="w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="ingrediente">Ingrediente</SelectItem><SelectItem value="embalagem">Embalagem</SelectItem></SelectContent></Select></div>
             <div><Label>Tamanho da embalagem</Label><Input type="number" className="w-36" value={newIng.package_size} onChange={e => setNewIng({ ...newIng, package_size: e.target.value })} /></div>
             <div><Label>Preço da embalagem (R$)</Label><Input className="w-36" value={newIng.package_cost} onChange={e => setNewIng({ ...newIng, package_cost: e.target.value })} /></div>
             <Button onClick={addIngredient}><Plus className="mr-1 h-4 w-4" />Adicionar</Button>
           </div>
           <Table><TableHeader><TableRow><TableHead>Ingrediente</TableHead><TableHead className="text-right">Embalagem</TableHead><TableHead className="text-right">Preço</TableHead><TableHead className="text-right">Custo por medida</TableHead><TableHead>Última compra</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{ingredients.map(i => <TableRow key={i.id}>
-              <TableCell>{i.name}</TableCell><TableCell className="text-right">{num(i.package_size)} {i.unit}</TableCell>
+              <TableCell>{i.name}{i.kind === 'embalagem' && <Badge variant="outline" className="ml-2">Embalagem</Badge>}</TableCell><TableCell className="text-right">{num(i.package_size)} {i.unit}</TableCell>
               <TableCell className="text-right"><Input className="ml-auto w-28 text-right" defaultValue={i.package_cost} onBlur={e => Number(e.target.value) !== Number(i.package_cost) && updateIngredient(i.id, { package_cost: Number(e.target.value) })} /></TableCell>
               <TableCell className="text-right">{money(ingredientCostPerUnit(i), 4)} / {i.unit}</TableCell>
               <TableCell><Button size="sm" variant="outline" onClick={() => setBuyFor(i)}>Pela conta a pagar</Button>{linked[i.id]?.date && <span className="block text-xs text-muted-foreground">{linked[i.id]!.date!.split('-').reverse().join('/')} · {payables.find(p => p.id === linked[i.id]?.tx)?.description ?? 'conta vinculada'}</span>}</TableCell>
@@ -169,8 +173,11 @@ export default function Factory() {
           {productId && <>
             <div className="flex flex-wrap items-end gap-4">
               <div><Label>Rendimento da receita (cookies)</Label><Input key={productId + (recipe?.yield_units ?? 1)} type="number" className="w-40" defaultValue={recipe?.yield_units ?? 1} onBlur={e => setYield(Number(e.target.value))} /></div>
-              {recipe && product && (() => { const c = recipeCost({ product_id: productId, yield_units: recipe.yield_units, items: recipe.factory_recipe_items }, ingredients); const pkg = c.perUnit * product.cookies_per_package; return <>
-                <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo da receita</p><p className="text-lg font-bold">{money(c.total)}</p></CardContent></Card>
+              <div><Label>Mão de obra por receita (R$)</Label><Input key={'l' + productId + (recipe?.labor_cost ?? 0)} type="number" className="w-36" defaultValue={recipe?.labor_cost ?? 0} onBlur={e => Number(e.target.value) !== Number(recipe?.labor_cost ?? 0) && setRecipeField({ labor_cost: Number(e.target.value) })} /></div>
+              <div><Label>Custos indiretos (gás, energia) R$</Label><Input key={'o' + productId + (recipe?.overhead_cost ?? 0)} type="number" className="w-36" defaultValue={recipe?.overhead_cost ?? 0} onBlur={e => Number(e.target.value) !== Number(recipe?.overhead_cost ?? 0) && setRecipeField({ overhead_cost: Number(e.target.value) })} /></div>
+              <div><Label>Perda esperada (%)</Label><Input key={'p' + productId + (recipe?.loss_pct ?? 0)} type="number" className="w-28" defaultValue={recipe?.loss_pct ?? 0} onBlur={e => Number(e.target.value) !== Number(recipe?.loss_pct ?? 0) && setRecipeField({ loss_pct: Number(e.target.value) })} /></div>
+              {recipe && product && (() => { const c = recipeCost({ product_id: productId, yield_units: recipe.yield_units, labor_cost: recipe.labor_cost, overhead_cost: recipe.overhead_cost, loss_pct: recipe.loss_pct, items: recipe.factory_recipe_items }, ingredients); const pkg = c.perUnit * product.cookies_per_package; return <>
+                <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo da receita</p><p className="text-lg font-bold">{money(c.total)}</p><p className="text-xs text-muted-foreground">insumos {money(c.ingredients)} · mão de obra {money(c.labor)} · indiretos {money(c.overhead)}</p><p className="text-xs text-muted-foreground">rende {num(c.goodYield)} bons</p></CardContent></Card>
                 <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo por cookie</p><p className="text-lg font-bold text-primary">{money(c.perUnit, 4)}</p></CardContent></Card>
                 <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo da embalagem ({product.cookies_per_package} un.)</p><p className="text-lg font-bold">{money(pkg)}</p>{Number(product.price) > 0 && <p className="text-xs text-muted-foreground">margem {num(((product.price - pkg) / product.price) * 100)}% sobre {money(product.price)}</p>}</CardContent></Card>
               </>; })()}

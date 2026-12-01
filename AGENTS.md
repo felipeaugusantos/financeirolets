@@ -20,3 +20,4 @@
 - Validate public connection values for local/CI Vite configurations without hardcoded fallbacks; delegate the generated .lovable/preview-supabase.config.ts build to Cloud — its connection configuration is not exposed in configResolved env/define.
 - Keep the Cloud-generated `.env` (public connection values only) tracked in git — production publish builds from the repository and fails the connection check without it; put secrets only in Cloud secrets.
 - Courier costs (delivery_couriers/delivery_runs) are operational only: fixed + per-delivery settlements never post payables or affect DRE/Dashboard; order links are free-text refs until iFood/Saipos IDs are unified.
+- Factory stock is a movement ledger (factory_stock_movements: entrada/saida/ajuste, no deletes); balances are derived in src/lib/stockRules.ts and completed batches post recipe-based saídas — keeps an auditable kardex and never touches financial postings.

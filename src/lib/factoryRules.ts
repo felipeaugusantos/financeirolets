@@ -1,7 +1,7 @@
 // Ficha técnica, sugestão de produção e custo de pedidos. Só planejamento: não lança no financeiro.
 export interface Ingredient { id: string; name: string; unit: string; package_size: number; package_cost: number }
 export interface RecipeItem { ingredient_id: string; quantity: number }
-export interface Recipe { product_id: string; yield_units: number; items: RecipeItem[] }
+export interface Recipe { product_id: string; yield_units: number; items: RecipeItem[]; labor_cost?: number; overhead_cost?: number; loss_pct?: number }
 export interface Forecast { unit_id: string; product_id: string; quantity: number }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -14,8 +14,11 @@ export const ingredientCostPerUnit = (i: Ingredient) => (Number(i.package_size) 
 export function recipeCost(recipe: Recipe, ingredients: Ingredient[]) {
   const map = new Map(ingredients.map(i => [i.id, i]));
   const total = recipe.items.reduce((s, it) => { const ing = map.get(it.ingredient_id); return s + (ing ? ingredientCostPerUnit(ing) * Number(it.quantity) : 0); }, 0);
-  const y = Number(recipe.yield_units) > 0 ? Number(recipe.yield_units) : 1;
-  return { total: r2(total), perUnit: r4(total / y) };
+  const labor = Number(recipe.labor_cost ?? 0), overhead = Number(recipe.overhead_cost ?? 0);
+  const loss = Math.min(Math.max(Number(recipe.loss_pct ?? 0), 0), 99);
+  const y = (Number(recipe.yield_units) > 0 ? Number(recipe.yield_units) : 1) * (1 - loss / 100);
+  const all = total + labor + overhead;
+  return { total: r2(all), perUnit: r4(all / y), ingredients: r2(total), labor: r2(labor), overhead: r2(overhead), goodYield: r2(y) };
 }
 
 /** Soma a previsão por produto, calcula receitas necessárias e ingredientes a separar/comprar. */

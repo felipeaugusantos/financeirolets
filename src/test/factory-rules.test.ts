@@ -9,7 +9,7 @@ const recipe = { product_id: 'trad', yield_units: 20, items: [{ ingredient_id: '
 
 describe('Ficha técnica', () => {
   it('custo da receita e por unidade', () => {
-    expect(recipeCost(recipe, ings)).toEqual({ total: 25, perUnit: 1.25 });
+    expect(recipeCost(recipe, ings)).toMatchObject({ total: 25, perUnit: 1.25 });
   });
   it('soma a previsão das unidades e calcula ingredientes e embalagens a comprar', () => {
     const p = productionPlan([{ unit_id: 'a', product_id: 'trad', quantity: 30 }, { unit_id: 'b', product_id: 'trad', quantity: 20 }, { unit_id: 'a', product_id: 'x', quantity: 5 }], [recipe], ings);

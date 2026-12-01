@@ -106,6 +106,13 @@
       "when": 1796159528559,
       "tag": "0014_product_codes_and_couriers",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796160248182,
+      "tag": "0015_factory_stock_and_recipe_costs",
+      "breakpoints": true
     }
   ]
 }

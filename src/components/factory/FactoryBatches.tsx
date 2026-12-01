@@ -11,7 +11,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { batchRealCost, batchesSummary, recipeCost, type Ingredient, type Recipe } from '@/lib/factoryRules';
+import { batchRealCost, batchesSummary, ingredientCostPerUnit, recipeCost, type Ingredient, type Recipe } from '@/lib/factoryRules';
+import { batchConsumption } from '@/lib/stockRules';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Batch = Tables<'factory_batches'>;
@@ -72,6 +73,11 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
     if (!(produced >= 0) || !(lost >= 0) || produced + lost <= 0) { toast({ title: 'Informe quantos cookies saíram', variant: 'destructive' }); return; }
     const cost = batchRealCost(perUnit(finishing.product_id), produced, lost);
     if (fail((await supabase.from('factory_batches').update({ status: 'concluida', produced_units: produced, lost_units: lost, real_cost: cost.total, notes: form.notes || finishing.notes, finished_at: new Date().toISOString() }).eq('id', finishing.id)).error)) {
+      const used = batchConsumption(recipes.find(r => r.product_id === finishing.product_id), produced, lost);
+      if (used.length) {
+        const { error } = await supabase.from('factory_stock_movements').insert(used.map(u => { const ing = ingredients.find(i => i.id === u.ingredient_id); return { ingredient_id: u.ingredient_id, kind: 'saida', quantity: u.quantity, unit_cost: ing ? ingredientCostPerUnit(ing) : null, batch_id: finishing.id, movement_date: new Date().toLocaleDateString('en-CA'), notes: `Fornada ${productName(finishing.product_id)}` }; }));
+        if (error) toast({ title: 'Fornada concluída, mas a baixa de estoque falhou', description: error.message, variant: 'destructive' });
+      }
       toast({ title: 'Fornada concluída', description: `Custo real ${money(cost.total)} · ${money(cost.perGoodUnit, 4)} por cookie` }); setFinishing(null); void load();
     }
   };
