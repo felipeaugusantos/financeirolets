@@ -34,3 +34,15 @@ describe('Descoberta comercial sem lançamentos financeiros', () => {
     expect(() => companyImport(candidate, unit, 'owner', 'franquia')).toThrow();
   });
 });
+import { discoverySchema as cnaeSchema, cnaeTarget } from '../../supabase/functions/crm-discovery/rules';
+describe('busca por CNAE', () => {
+  const unitId = '11111111-1111-4111-8111-111111111111';
+  it('aceita CNAE da lista com máscara', () => {
+    const r = cnaeSchema.safeParse({ mode: 'cnae', unitId, cnae: '6911-7/01', location: 'Ribeirão Preto' });
+    expect(r.success && r.data.mode === 'cnae' && r.data.cnae).toBe('6911701');
+    expect(cnaeTarget('6911701')?.term).toBe('escritório de advocacia');
+  });
+  it('recusa CNAE fora da lista', () => {
+    expect(cnaeSchema.safeParse({ mode: 'cnae', unitId, cnae: '0000000', location: 'Ribeirão Preto' }).success).toBe(false);
+  });
+});

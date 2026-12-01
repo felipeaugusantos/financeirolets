@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { discoverySchema, duplicateCompany, companyImport, type DiscoveredCompany } from '../../../supabase/functions/crm-discovery/rules';
+import { CNAE_TARGETS, discoverySchema, duplicateCompany, companyImport, type DiscoveredCompany } from '../../../supabase/functions/crm-discovery/rules';
 import type { Tables } from '@/integrations/supabase/types';
 
 interface Props {
@@ -22,11 +22,12 @@ export function CompanyDiscovery({ companies, unitOptions, create }: Props) {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'cnpj' | 'location'>('cnpj');
+  const [mode, setMode] = useState<'cnpj' | 'location' | 'cnae'>('cnpj');
   const [unitId, setUnitId] = useState('');
   const [interest, setInterest] = useState('coffee_break');
   const [cnpj, setCnpj] = useState('');
   const [segment, setSegment] = useState('Escritórios');
+  const [cnae, setCnae] = useState<string>(CNAE_TARGETS[0].code);
   const [location, setLocation] = useState('');
   const [results, setResults] = useState<DiscoveredCompany[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -39,7 +40,7 @@ export function CompanyDiscovery({ companies, unitOptions, create }: Props) {
   const duplicate = (r: DiscoveredCompany) => imported[r.external_id] || (user ? duplicateCompany(r, companies, unitId, user.id)?.id : undefined);
   const search = async () => {
     if (lock.current) return;
-    const input = discoverySchema.safeParse(mode === 'cnpj' ? { mode, cnpj, unitId } : { mode, segment, location, unitId });
+    const input = discoverySchema.safeParse(mode === 'cnpj' ? { mode, cnpj, unitId } : mode === 'cnae' ? { mode, cnae, location, unitId } : { mode, segment, location, unitId });
     if (!input.success) { setError(unitId ? input.error.issues.map(i => i.message).join('; ') : 'Selecione a unidade comercial'); return; }
     lock.current = true; setBusy(true); setError(''); setResults([]); setSelected([]); setSearched(false);
     try {
@@ -80,11 +81,11 @@ export function CompanyDiscovery({ companies, unitOptions, create }: Props) {
   };
   return <section className="space-y-5">
     <div className="flex flex-wrap justify-between items-center gap-3"><h2 className="font-heading text-xl font-semibold">Buscar empresas</h2><Button asChild variant="outline"><Link to="/crm/empresas"><Building2 className="mr-2 h-4 w-4" />Leads e empresas</Link></Button></div>
-    <div className="flex gap-2" role="group" aria-label="Tipo de busca"><Button variant={mode === 'cnpj' ? 'secondary' : 'ghost'} disabled={busy || saving} onClick={() => { setMode('cnpj'); setResults([]); setSelected([]); setSearched(false); setError(''); }}><Building2 className="mr-2 h-4 w-4" />CNPJ</Button><Button variant={mode === 'location' ? 'secondary' : 'ghost'} disabled={busy || saving} onClick={() => { setMode('location'); setResults([]); setSelected([]); setSearched(false); setError(''); }}><MapPin className="mr-2 h-4 w-4" />Localização</Button></div>
+    <div className="flex gap-2" role="group" aria-label="Tipo de busca"><Button variant={mode === 'cnpj' ? 'secondary' : 'ghost'} disabled={busy || saving} onClick={() => { setMode('cnpj'); setResults([]); setSelected([]); setSearched(false); setError(''); }}><Building2 className="mr-2 h-4 w-4" />CNPJ</Button><Button variant={mode === 'location' ? 'secondary' : 'ghost'} disabled={busy || saving} onClick={() => { setMode('location'); setResults([]); setSelected([]); setSearched(false); setError(''); }}><MapPin className="mr-2 h-4 w-4" />Localização</Button><Button variant={mode === 'cnae' ? 'secondary' : 'ghost'} disabled={busy || saving} onClick={() => { setMode('cnae'); setResults([]); setSelected([]); setSearched(false); setError(''); }}><Search className="mr-2 h-4 w-4" />Por CNAE</Button></div>
     <fieldset disabled={busy || saving} className="grid gap-4 sm:grid-cols-2 border-0 p-0">
       <div className="space-y-2"><Label>Unidade comercial</Label><Select disabled={busy || saving} value={unitId} onValueChange={v => { setUnitId(v); setSelected([]); }}><SelectTrigger aria-label="Unidade comercial da importação"><SelectValue placeholder="Selecionar unidade" /></SelectTrigger><SelectContent>{unitOptions.map(u => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}</SelectContent></Select></div>
       <div className="space-y-2"><Label>Interesse comercial</Label><Select disabled={busy || saving} value={interest} onValueChange={setInterest}><SelectTrigger aria-label="Interesse comercial"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="coffee_break">Coffee break</SelectItem><SelectItem value="evento_corporativo">Evento corporativo</SelectItem><SelectItem value="encomenda">Encomenda</SelectItem></SelectContent></Select></div>
-      {mode === 'cnpj' ? <div className="space-y-2 sm:col-span-2"><Label htmlFor="discovery-cnpj">CNPJ</Label><Input id="discovery-cnpj" inputMode="numeric" maxLength={18} placeholder="00.000.000/0001-00" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div> : <><div className="space-y-2"><Label htmlFor="discovery-segment">Segmento ou empresa</Label><Input id="discovery-segment" maxLength={100} value={segment} onChange={e => setSegment(e.target.value)} placeholder="Clínicas, escritórios, empresas…" /></div><div className="space-y-2"><Label htmlFor="discovery-location">Cidade, bairro ou endereço</Label><Input id="discovery-location" maxLength={160} value={location} onChange={e => setLocation(e.target.value)} placeholder="Ribeirão Preto, SP" /></div></>}
+      {mode === 'cnae' ? <><div className="space-y-2"><Label>Atividade (CNAE)</Label><Select value={cnae} onValueChange={setCnae}><SelectTrigger aria-label="Atividade (CNAE)"><SelectValue /></SelectTrigger><SelectContent>{CNAE_TARGETS.map(c => <SelectItem key={c.code} value={c.code}>{c.code.replace(/(\d{4})(\d)(\d{2})/, '$1-$2/$3')} · {c.label}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label htmlFor="discovery-cnae-location">Cidade ou bairro</Label><Input id="discovery-cnae-location" maxLength={160} value={location} onChange={e => setLocation(e.target.value)} placeholder="Ribeirão Preto, SP" /></div><p className="text-xs text-muted-foreground sm:col-span-2">Encontra empresas da atividade escolhida no mapa. Confira o CNPJ de cada uma pela busca por CNPJ antes de fechar negócio.</p></> : mode === 'cnpj' ? <div className="space-y-2 sm:col-span-2"><Label htmlFor="discovery-cnpj">CNPJ</Label><Input id="discovery-cnpj" inputMode="numeric" maxLength={18} placeholder="00.000.000/0001-00" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div> : <><div className="space-y-2"><Label htmlFor="discovery-segment">Segmento ou empresa</Label><Input id="discovery-segment" maxLength={100} value={segment} onChange={e => setSegment(e.target.value)} placeholder="Clínicas, escritórios, empresas…" /></div><div className="space-y-2"><Label htmlFor="discovery-location">Cidade, bairro ou endereço</Label><Input id="discovery-location" maxLength={160} value={location} onChange={e => setLocation(e.target.value)} placeholder="Ribeirão Preto, SP" /></div></>}
     </fieldset>
     <Button onClick={() => void search()} disabled={busy || saving} className="gap-2">{busy ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Search className="h-4 w-4" />}{busy ? 'Buscando…' : 'Buscar empresas'}</Button>
     {error && <p role="alert" className="text-sm text-destructive break-words">{error}</p>}

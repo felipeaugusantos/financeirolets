@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsFor } from '../_shared/cors.ts';
 import { createRateLimiter, tooManyRequests } from '../_shared/rate-limit.ts';
-import { cnpjFailure, discoverySchema, fromCnpj, fromPlace, mapsFailure, type DiscoveredCompany } from './rules.ts';
+import { cnaeTarget, cnpjFailure, discoverySchema, fromCnpj, fromPlace, mapsFailure, type DiscoveredCompany } from './rules.ts';
 
 const cache = new Map<string, { expires: number; results: DiscoveredCompany[] }>();
 // Buscas externas (Google Maps/BrasilAPI) custam dinheiro e cota: freio por usuário contra laço ou abuso.
@@ -52,7 +52,7 @@ Deno.serve(async req => {
       const response = await fetch('https://connector-gateway.lovable.dev/google_maps/places/v1/places:searchText', {
         method: 'POST', signal: AbortSignal.timeout(15000),
         headers: { Authorization: `Bearer ${gatewayKey}`, 'X-Connection-Api-Key': connectionKey, 'Content-Type': 'application/json', 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.primaryTypeDisplayName,places.attributions' },
-        body: JSON.stringify({ textQuery: `${input.segment} em ${input.location}`, pageSize: 20, languageCode: 'pt-BR', regionCode: 'BR' }),
+        body: JSON.stringify({ textQuery: `${input.mode === 'cnae' ? cnaeTarget(input.cnae)!.term : input.segment} em ${input.location}`, pageSize: 20, languageCode: 'pt-BR', regionCode: 'BR' }),
       });
       if (!response.ok) {
         // O corpo é lido só para reconhecer o motivo (lista fechada); não é devolvido nem registrado.
@@ -62,6 +62,7 @@ Deno.serve(async req => {
       }
       const body = await response.json();
       results = (Array.isArray(body.places) ? body.places : []).slice(0, 20).map(fromPlace).filter((p: DiscoveredCompany | null): p is DiscoveredCompany => p !== null);
+      if (input.mode === 'cnae') { const t = cnaeTarget(input.cnae)!; results = results.map(r => ({ ...r, segment: `CNAE ${t.code} · ${t.label}${r.segment ? ` (${r.segment})` : ''}` })); }
       results = [...new Map(results.map(p => [p.external_id, p])).values()];
     }
     if (cache.size >= 100) cache.clear();

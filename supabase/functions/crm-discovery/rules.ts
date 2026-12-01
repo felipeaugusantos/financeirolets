@@ -1,7 +1,29 @@
 import { z } from 'zod';
 
+/** CNAEs com maior chance de comprar coffee break/eventos corporativos; o termo guia a busca no Google Maps. */
+export const CNAE_TARGETS = [
+  { code: '6911701', label: 'Serviços advocatícios', term: 'escritório de advocacia' },
+  { code: '6920601', label: 'Contabilidade', term: 'escritório de contabilidade' },
+  { code: '8630503', label: 'Clínicas médicas', term: 'clínica médica' },
+  { code: '8630504', label: 'Clínicas odontológicas', term: 'clínica odontológica' },
+  { code: '6422100', label: 'Bancos múltiplos / agências', term: 'agência bancária' },
+  { code: '6821801', label: 'Imobiliárias', term: 'imobiliária' },
+  { code: '8513900', label: 'Escolas (ensino fundamental)', term: 'escola' },
+  { code: '8531700', label: 'Faculdades', term: 'faculdade' },
+  { code: '6201501', label: 'Desenvolvimento de software', term: 'empresa de software' },
+  { code: '7020400', label: 'Consultoria empresarial', term: 'consultoria empresarial' },
+  { code: '8230001', label: 'Organização de eventos', term: 'organizadora de eventos' },
+  { code: '5510801', label: 'Hotéis', term: 'hotel' },
+  { code: '4511101', label: 'Concessionárias de veículos', term: 'concessionária de veículos' },
+  { code: '8411600', label: 'Administração pública', term: 'prefeitura secretaria' },
+  { code: '9430800', label: 'Associações e sindicatos', term: 'associação sindicato' },
+  { code: '8650099', label: 'Laboratórios e saúde', term: 'laboratório de análises clínicas' },
+] as const;
+export const cnaeTarget = (code: string) => CNAE_TARGETS.find(c => c.code === code.replace(/\D/g, ''));
+
 export const discoverySchema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('cnpj'), unitId: z.guid(), cnpj: z.string().transform(s => s.replace(/[./\-\s]/g, '')).pipe(z.string().regex(/^\d{14}$/, 'Informe um CNPJ com 14 dígitos')) }),
+  z.object({ mode: z.literal('cnae'), unitId: z.guid(), cnae: z.string().transform(s => s.replace(/\D/g, '')).refine(c => !!cnaeTarget(c), 'Escolha um CNAE da lista'), location: z.string().trim().min(3).max(160) }),
   z.object({ mode: z.literal('location'), unitId: z.guid(), segment: z.string().trim().min(2).max(100), location: z.string().trim().min(3).max(160) }),
 ]);
 export type DiscoveryInput = z.input<typeof discoverySchema>;
