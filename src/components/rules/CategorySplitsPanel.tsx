@@ -55,7 +55,7 @@ export default function CategorySplitsPanel({ categories, units, accounts, canEd
     const payload = {
       category_id: editing.category_id,
       account_id: editing.account_id || null,
-      allocations: lines as unknown as Json,
+      allocations: lines as unknown as NonNullable<Json>,
       notes: editing.notes || null,
       active: editing.active ?? true,
     };

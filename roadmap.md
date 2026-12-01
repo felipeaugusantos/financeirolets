@@ -2,6 +2,7 @@
 - [x] Add CRM events with date, location, notes and status; link opportunities/proposals; automated validation and authenticated desktop/mobile form checks without financial writes. Real event creation/PDF validation awaits event details from the user.
 - [x] Sprint 2a: PDF/spreadsheet tools load on demand; batch OFX rule from selected lines (admin/financeiro), tests added.
 - [x] Sprint 3a: card statement preview table extracted into its own component (behavior unchanged, tests pass).
+- [x] Phase 1: product SKU (unique) and courier settlements in Fábrica › Entregadores.
 - [ ] Sprint 3b: further splitting of Dashboard/Factory — next step.
 - [ ] Sprint 2b: shared cache for accounts/categories/units — planned as separate step (cross-screen refactor).
 - [x] Sprint 1: transaction date/account/unit indexes, home-screen manifest, repo hygiene test aligned with tracked public .env.

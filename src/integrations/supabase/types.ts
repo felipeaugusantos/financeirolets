@@ -1258,6 +1258,124 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_couriers: {
+        Row: {
+          active: boolean
+          created_at: string
+          fixed_daily: number
+          id: string
+          name: string
+          notes: string | null
+          per_delivery: number
+          phone: string | null
+          pix_key: string | null
+          unit_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          fixed_daily?: number
+          id?: string
+          name: string
+          notes?: string | null
+          per_delivery?: number
+          phone?: string | null
+          pix_key?: string | null
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          fixed_daily?: number
+          id?: string
+          name?: string
+          notes?: string | null
+          per_delivery?: number
+          phone?: string | null
+          pix_key?: string | null
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_couriers_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_runs: {
+        Row: {
+          courier_id: string
+          created_at: string
+          created_by: string | null
+          deliveries: number
+          extras: number
+          fixed_amount: number
+          id: string
+          notes: string | null
+          order_refs: string | null
+          per_delivery_amount: number
+          run_date: string
+          status: string
+          unit_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          courier_id: string
+          created_at?: string
+          created_by?: string | null
+          deliveries?: number
+          extras?: number
+          fixed_amount?: number
+          id?: string
+          notes?: string | null
+          order_refs?: string | null
+          per_delivery_amount?: number
+          run_date?: string
+          status?: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          courier_id?: string
+          created_at?: string
+          created_by?: string | null
+          deliveries?: number
+          extras?: number
+          fixed_amount?: number
+          id?: string
+          notes?: string | null
+          order_refs?: string | null
+          per_delivery_amount?: number
+          run_date?: string
+          status?: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_runs_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_couriers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_runs_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dre_lines: {
         Row: {
           active: boolean
