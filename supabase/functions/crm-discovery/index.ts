@@ -62,7 +62,7 @@ Deno.serve(async req => {
       }
       const body = await response.json();
       results = (Array.isArray(body.places) ? body.places : []).slice(0, 20).map(fromPlace).filter((p: DiscoveredCompany | null): p is DiscoveredCompany => p !== null);
-      if (input.mode === 'cnae') { const t = cnaeTarget(input.cnae)!; results = results.map(r => ({ ...r, segment: `CNAE ${t.code} · ${t.label}${r.segment ? ` (${r.segment})` : ''}` })); }
+      if (input.mode === 'cnae') { const t = cnaeTarget(input.cnae)!; results = results.map(r => ({ ...r, segment: `CNAE ${t.code.replace(/(\d{4})(\d)(\d{2})/, "$1-$2/$3")} · ${t.label}${r.segment ? ` (${r.segment})` : ''}` })); }
       results = [...new Map(results.map(p => [p.external_id, p])).values()];
     }
     if (cache.size >= 100) cache.clear();
