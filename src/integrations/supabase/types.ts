@@ -2252,6 +2252,75 @@ export type Database = {
         }
         Relationships: []
       }
+      store_sales: {
+        Row: {
+          channel: string
+          created_at: string
+          delivery_fee: number
+          discount: number
+          external_id: string
+          gross: number
+          id: string
+          imported_by: string | null
+          net: number
+          payment_method: string | null
+          raw: Json | null
+          sale_type: string | null
+          sold_at: string | null
+          source_file: string | null
+          status: string | null
+          unit_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel?: string
+          created_at?: string
+          delivery_fee?: number
+          discount?: number
+          external_id: string
+          gross?: number
+          id?: string
+          imported_by?: string | null
+          net?: number
+          payment_method?: string | null
+          raw?: Json | null
+          sale_type?: string | null
+          sold_at?: string | null
+          source_file?: string | null
+          status?: string | null
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          delivery_fee?: number
+          discount?: number
+          external_id?: string
+          gross?: number
+          id?: string
+          imported_by?: string | null
+          net?: number
+          payment_method?: string | null
+          raw?: Json | null
+          sale_type?: string | null
+          sold_at?: string | null
+          source_file?: string | null
+          status?: string | null
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_sales_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transaction_allocations: {
         Row: {
           allocation_type: Database["public"]["Enums"]["allocation_type"]
