@@ -41,6 +41,38 @@ describe('Custo real pela compra', () => {
 
 import { batchRealCost, batchesSummary } from '@/lib/factoryRules';
 describe('Fornadas', () => {
+  const lossIngredients = [{ id: 'f', name: 'Farinha', unit: 'g', package_size: 1000, package_cost: 100 }];
+  const lossRecipe = { product_id: 'p', yield_units: 100, loss_pct: 10, items: [{ ingredient_id: 'f', quantity: 1000 }] };
+  it('R$100 por 100 cookies com 10% esperado e 90 bons + 10 perdidos custa R$100, não R$111,11', () => {
+    const c = recipeCost(lossRecipe, lossIngredients);
+    expect(c.perUnit).toBe(1.1111);
+    expect(batchRealCost(c.perProducedUnit, 90, 10)).toEqual({ total: 100, perGoodUnit: 1.1111 });
+  });
+  it('usa perdas reais diferentes das esperadas sem aumentar o custo bruto', () => {
+    const c = recipeCost(lossRecipe, lossIngredients);
+    expect(batchRealCost(c.perProducedUnit, 80, 20)).toEqual({ total: 100, perGoodUnit: 1.25 });
+    expect(batchRealCost(c.perProducedUnit, 100, 0)).toEqual({ total: 100, perGoodUnit: 1 });
+    expect(batchRealCost(c.perProducedUnit, 0, 100)).toEqual({ total: 100, perGoodUnit: 0 });
+  });
+  it('inclui mão de obra e indiretos uma vez e mantém a precisão antes de arredondar o total', () => {
+    const c = recipeCost({ ...lossRecipe, yield_units: 300, labor_cost: 20, overhead_cost: 10 }, lossIngredients);
+    expect(batchRealCost(c.perProducedUnit, 270, 30)).toEqual({ total: 130, perGoodUnit: 0.4815 });
+  });
+  it('planeja uma receita de R$100 e 1000g para entregar 90 bons com 10% de perda esperada', () => {
+    const p = productionPlan([{ unit_id: 'a', product_id: 'p', quantity: 90 }], [lossRecipe], lossIngredients);
+    expect(p.products[0]).toMatchObject({ units: 90, batches: 1, cost: 100 });
+    expect(p.shopping[0]).toMatchObject({ quantity: 1000, cost: 100 });
+    expect(p.totalCost).toBe(100);
+  });
+  it('custo previsto por embalagem considera a perda esperada uma vez', () => {
+    expect(productPackageCost({ id: 'p', cookies_per_package: 9 }, [lossRecipe], lossIngredients)).toBe(10);
+    expect(productPackageCost({ id: 'p', cookies_per_package: 9 }, [{ ...lossRecipe, labor_cost: 20, overhead_cost: 10 }], lossIngredients)).toBe(13);
+  });
+  it('resumo recebe o custo corrigido sem cobrar novamente as perdas', () => {
+    const cost = batchRealCost(recipeCost(lossRecipe, lossIngredients).perProducedUnit, 90, 10);
+    expect(batchesSummary([{ status: 'concluida', produced_units: 90, lost_units: 10, real_cost: cost.total, planned_units: 90 }]))
+      .toMatchObject({ cost: 100, perUnit: 1.1111, lossPct: 10 });
+  });
   it('custo real conta as perdas e divide pelos cookies bons', () => {
     expect(batchRealCost(1.25, 90, 10)).toEqual({ total: 125, perGoodUnit: 1.3889 });
   });

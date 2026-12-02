@@ -45,6 +45,10 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
   const [newBatch, setNewBatch] = useState({ product_id: '', date: new Date().toLocaleDateString('en-CA'), units: '' });
 
   const perUnit = useCallback((productId: string) => { const r = recipes.find(x => x.product_id === productId); return r ? recipeCost(r, ingredients).perUnit : 0; }, [recipes, ingredients]);
+  const realCost = useCallback((productId: string, produced: number, lost: number) => {
+    const recipe = recipes.find(r => r.product_id === productId);
+    return batchRealCost(recipe ? recipeCost(recipe, ingredients).perProducedUnit : 0, produced, lost);
+  }, [recipes, ingredients]);
   const productName = (id: string) => products.find(p => p.id === id)?.name ?? '—';
   const fail = (e: { message: string } | null) => { if (e) toast({ title: 'Não foi possível salvar', description: e.message, variant: 'destructive' }); return !e; };
 
@@ -71,7 +75,7 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
     if (!finishing) return;
     const produced = Number(form.produced), lost = Number(form.lost || 0);
     if (!(produced >= 0) || !(lost >= 0) || produced + lost <= 0) { toast({ title: 'Informe quantos cookies saíram', variant: 'destructive' }); return; }
-    const cost = batchRealCost(perUnit(finishing.product_id), produced, lost);
+    const cost = realCost(finishing.product_id, produced, lost);
     if (fail((await supabase.from('factory_batches').update({ status: 'concluida', produced_units: produced, lost_units: lost, real_cost: cost.total, notes: form.notes || finishing.notes, finished_at: new Date().toISOString() }).eq('id', finishing.id)).error)) {
       const used = batchConsumption(recipes.find(r => r.product_id === finishing.product_id), produced, lost);
       if (used.length) {
@@ -82,7 +86,7 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
     }
   };
 
-  const preview = finishing ? batchRealCost(perUnit(finishing.product_id), Number(form.produced || 0), Number(form.lost || 0)) : null;
+  const preview = finishing ? realCost(finishing.product_id, Number(form.produced || 0), Number(form.lost || 0)) : null;
   const plannedCount = plannedToday.items.filter(i => i.units > 0).length;
 
   return <div className="space-y-4">

@@ -21,4 +21,5 @@
 - Keep the Cloud-generated `.env` (public connection values only) tracked in git — production publish builds from the repository and fails the connection check without it; put secrets only in Cloud secrets.
 - Courier costs (delivery_couriers/delivery_runs) are operational only: fixed + per-delivery settlements never post payables or affect DRE/Dashboard; order links are free-text refs until iFood/Saipos IDs are unified.
 - Factory stock is a movement ledger (factory_stock_movements: entrada/saida/ajuste, no deletes); balances are derived in src/lib/stockRules.ts and completed batches post recipe-based saídas — keeps an auditable kardex and never touches financial postings.
+- Recipe costing separates expected-good-unit pricing from gross-produced-unit costing; completed batches apply actual losses only to the gross cost, while production plans use expected good yield for both costs and ingredients — avoids charging losses twice or understating planned consumption.
 - Store channel sales (store_sales: Saipos sheet imports, deduped by channel+unit+external_id) and the distribution funnel are informational only — never post transactions or affect DRE/Dashboard.

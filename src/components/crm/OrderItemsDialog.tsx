@@ -26,12 +26,12 @@ export function OrderItemsDialog({ orderId, locked, onClose, onSaved }: Props) {
   useEffect(() => { (async () => {
     const [p, r, i, it] = await Promise.all([
       supabase.from('crm_products').select('id,name,price,cookies_per_package,package').eq('active', true).order('name'),
-      supabase.from('factory_recipes').select('product_id,yield_units,factory_recipe_items(ingredient_id,quantity)'),
+      supabase.from('factory_recipes').select('product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(ingredient_id,quantity)'),
       supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost'),
       supabase.from('crm_order_items').select('*').eq('order_id', orderId).order('created_at'),
     ]);
     setProducts(p.data ?? []);
-    setRecipes((r.data ?? []).map((x) => ({ product_id: x.product_id, yield_units: x.yield_units, items: x.factory_recipe_items as Recipe['items'] })));
+    setRecipes((r.data ?? []).map((x) => ({ product_id: x.product_id, yield_units: x.yield_units, labor_cost: x.labor_cost, overhead_cost: x.overhead_cost, loss_pct: x.loss_pct, items: x.factory_recipe_items as Recipe['items'] })));
     setIngredients(i.data ?? []);
     setLines((it.data ?? []).map(l => ({ key: l.id, product_id: l.product_id, packages: l.packages, cookies_per_package: l.cookies_per_package, unit_price: l.unit_price, unit_cost: l.unit_cost })));
   })(); }, [orderId]);

@@ -10,15 +10,16 @@ const r4 = (v: number) => Math.round(v * 10000) / 10000;
 /** Custo de 1 unidade de medida do ingrediente (ex.: R$ por grama). */
 export const ingredientCostPerUnit = (i: Ingredient) => (Number(i.package_size) > 0 ? Number(i.package_cost) / Number(i.package_size) : 0);
 
-/** Custo da receita inteira e de cada unidade produzida (receita ÷ rendimento). */
+/** Custo da receita: perUnit considera perdas esperadas; perProducedUnit usa rendimento bruto para perdas reais. */
 export function recipeCost(recipe: Recipe, ingredients: Ingredient[]) {
   const map = new Map(ingredients.map(i => [i.id, i]));
   const total = recipe.items.reduce((s, it) => { const ing = map.get(it.ingredient_id); return s + (ing ? ingredientCostPerUnit(ing) * Number(it.quantity) : 0); }, 0);
   const labor = Number(recipe.labor_cost ?? 0), overhead = Number(recipe.overhead_cost ?? 0);
   const loss = Math.min(Math.max(Number(recipe.loss_pct ?? 0), 0), 99);
-  const y = (Number(recipe.yield_units) > 0 ? Number(recipe.yield_units) : 1) * (1 - loss / 100);
+  const grossYield = Number(recipe.yield_units) > 0 ? Number(recipe.yield_units) : 1;
+  const y = grossYield * (1 - loss / 100);
   const all = total + labor + overhead;
-  return { total: r2(all), perUnit: r4(all / y), ingredients: r2(total), labor: r2(labor), overhead: r2(overhead), goodYield: r2(y) };
+  return { total: r2(all), perUnit: r4(all / y), perProducedUnit: all / grossYield, ingredients: r2(total), labor: r2(labor), overhead: r2(overhead), goodYield: r2(y) };
 }
 
 /** Soma a previsão por produto, calcula receitas necessárias e ingredientes a separar/comprar. */
@@ -30,10 +31,10 @@ export function productionPlan(forecasts: Forecast[], recipes: Recipe[], ingredi
   const products = [...byProduct].map(([product_id, units]) => {
     const rec = recipeMap.get(product_id);
     if (!rec) return { product_id, units, batches: 0, cost: 0, missingRecipe: true };
-    const y = Number(rec.yield_units) > 0 ? Number(rec.yield_units) : 1;
-    const batches = units / y;
+    const cost = recipeCost(rec, ingredients);
+    const batches = units / cost.goodYield;
     rec.items.forEach(it => needs.set(it.ingredient_id, (needs.get(it.ingredient_id) ?? 0) + Number(it.quantity) * batches));
-    return { product_id, units, batches: r2(batches), cost: r2(recipeCost(rec, ingredients).perUnit * units), missingRecipe: false };
+    return { product_id, units, batches: r2(batches), cost: r2(cost.total * batches), missingRecipe: false };
   });
   const map = new Map(ingredients.map(i => [i.id, i]));
   const shopping = [...needs].map(([ingredient_id, qty]) => {
@@ -79,9 +80,9 @@ export function ordersDemand(orders: { unit_id: string; items: { product_id: str
   return [...map.values()];
 }
 
-/** Custo real da fornada: ingredientes consumidos (boas + perdidas) ao custo atual da ficha; custo por cookie bom. */
-export function batchRealCost(perUnit: number, produced: number, lost: number) {
-  const total = r2(perUnit * (Number(produced) + Number(lost)));
+/** Custo real: custo por unidade bruta × (boas + perdidas); perdas esperadas não são reaplicadas. */
+export function batchRealCost(perProducedUnit: number, produced: number, lost: number) {
+  const total = r2(perProducedUnit * (Number(produced) + Number(lost)));
   return { total, perGoodUnit: Number(produced) > 0 ? r4(total / Number(produced)) : 0 };
 }
 
