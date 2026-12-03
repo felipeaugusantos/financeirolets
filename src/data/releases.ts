@@ -45,6 +45,21 @@ export const KIND_LABEL: Record<ReleaseKind, string> = {
 
 export const releases: Release[] = [
   {
+    version: '1.10.0',
+    date: '2026-12-03',
+    summary: 'Fábrica, entregadores, estoque, vendas por canal e busca de clientes por atividade.',
+    items: [
+      { area: 'Geral', kind: 'novidade', title: 'Entregadores e acertos diários', detail: 'Cadastre motoboys com PIX, fixo por dia e valor por entrega, e acompanhe os acertos e o custo médio por entrega.', tech: 'delivery_couriers/delivery_runs; operacional, sem lançamentos.' },
+      { area: 'Geral', kind: 'novidade', title: 'Código (SKU) nos produtos', detail: 'Cada produto pode ter um código único, com busca por código ou nome.', tech: 'Índice único em crm_products.code (ativos).' },
+      { area: 'Geral', kind: 'novidade', title: 'Estoque de insumos e ficha técnica completa', detail: 'Ficha técnica com mão de obra, custos indiretos e perda esperada; estoque com alerta de compra, extrato e baixa automática ao concluir fornadas.', tech: 'factory_stock_movements (sem exclusão); stockRules.ts.' },
+      { area: 'Geral', kind: 'novidade', title: 'Funil de distribuição e vendas por canal', detail: 'Acompanhe os pedidos da demanda ao faturamento e importe a planilha da Saipos para ver as vendas por loja e canal.', tech: 'store_sales (informativo, sem DRE).' },
+      { area: 'Geral', kind: 'novidade', title: 'Buscar empresas por atividade (CNAE)', detail: 'No CRM, encontre empresas por tipo de atividade e cidade, com telefone, endereço e site.', tech: 'crm-discovery mode cnae via Google Places.' },
+      { area: 'Lançamentos', kind: 'melhoria', title: 'Importação de fatura de cartão mais flexível', detail: 'Planilhas com colunas "Movimentação", "R$" ou descrição sem título agora são lidas.', tech: 'cardSheet.ts aliases.' },
+      { area: 'Geral', kind: 'correcao', title: 'Custo das fornadas corrigido', detail: 'Quando a receita tem perda esperada, as perdas não são mais cobradas duas vezes no custo.', tech: 'recipeCost.perProducedUnit.' },
+      { area: 'Geral', kind: 'correcao', title: 'Eventos arquivados', detail: 'Oportunidades ligadas a um evento arquivado voltam a poder ser salvas.', tech: 'canLinkEvent existingEventId.' },
+    ],
+  },
+  {
     version: '1.9.0',
     date: '2026-11-15',
     summary: 'CRM: eventos com painel de acompanhamento, contratos e propostas por pessoa.',

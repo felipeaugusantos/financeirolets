@@ -3,6 +3,10 @@
 Versões publicadas e validadas com o cliente. A versão exibida no cabeçalho do
 app vem de `APP_VERSION` em `src/lib/appEnv.ts` — atualizar os dois juntos.
 
+## 1.10.0 — 2026-12-03
+- Entregadores e acertos, SKU nos produtos, estoque de insumos e ficha técnica completa, funil de distribuição, vendas por canal (Saipos), busca por CNAE no CRM.
+- Correções: custo de fornadas com perda, eventos arquivados, importação de cartão.
+
 ## 1.9.0 — 2026-11-15
 - CRM: eventos, painel de eventos com valor das propostas, contrato em PDF e proposta por pessoa.
 
