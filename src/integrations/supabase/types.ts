@@ -1956,6 +1956,60 @@ export type Database = {
           },
         ]
       }
+      ifood_settlements: {
+        Row: {
+          created_at: string
+          external_id: string
+          gross: number
+          id: string
+          net: number
+          payment_date: string | null
+          period_end: string | null
+          period_start: string | null
+          raw: Json | null
+          status: string | null
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          external_id: string
+          gross?: number
+          id?: string
+          net?: number
+          payment_date?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          raw?: Json | null
+          status?: string | null
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          external_id?: string
+          gross?: number
+          id?: string
+          net?: number
+          payment_date?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          raw?: Json | null
+          status?: string | null
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ifood_settlements_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "ifood_stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ifood_stores: {
         Row: {
           active: boolean
