@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DistributionFunnel } from '@/components/factory/DistributionFunnel';
 import { StoreSales } from '@/components/sales/StoreSales';
+import { ItemSalesAnalysis } from '@/components/sales/ItemSalesAnalysis';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -142,10 +143,11 @@ export default function Factory() {
         <p className="text-sm text-muted-foreground">Pedidos e distribuição, produtos, fichas técnicas, ingredientes e sugestão de produção.</p>
       </div>
       <Tabs value={tab} onValueChange={v => navigate(v === 'producao' ? '/fabrica' : `/fabrica/${v}`)}>
-        <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="pedidos">Distribuição & pedidos</TabsTrigger><TabsTrigger value="producao">Sugestão de produção</TabsTrigger><TabsTrigger value="fornadas">Fornadas</TabsTrigger><TabsTrigger value="fichas">Fichas técnicas</TabsTrigger><TabsTrigger value="ingredientes">Ingredientes</TabsTrigger><TabsTrigger value="estoque">Estoque</TabsTrigger><TabsTrigger value="produtos">Produtos</TabsTrigger><TabsTrigger value="entregas">Entregadores</TabsTrigger><TabsTrigger value="funil">Funil de distribuição</TabsTrigger><TabsTrigger value="canais">Vendas por canal</TabsTrigger></TabsList>
+        <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="pedidos">Distribuição & pedidos</TabsTrigger><TabsTrigger value="producao">Sugestão de produção</TabsTrigger><TabsTrigger value="fornadas">Fornadas</TabsTrigger><TabsTrigger value="fichas">Fichas técnicas</TabsTrigger><TabsTrigger value="ingredientes">Ingredientes</TabsTrigger><TabsTrigger value="estoque">Estoque</TabsTrigger><TabsTrigger value="produtos">Produtos</TabsTrigger><TabsTrigger value="entregas">Entregadores</TabsTrigger><TabsTrigger value="funil">Funil de distribuição</TabsTrigger><TabsTrigger value="canais">Vendas por canal</TabsTrigger><TabsTrigger value="itens">Análise de itens</TabsTrigger></TabsList>
         <TabsContent value="pedidos"><CrmOrders companies={companies.data} unitFilter="all" search="" /></TabsContent>
         <TabsContent value="produtos"><CrmProducts /></TabsContent>
         <TabsContent value="funil"><DistributionFunnel /></TabsContent>
+        <TabsContent value="itens"><ItemSalesAnalysis /></TabsContent>
         <TabsContent value="canais"><StoreSales units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="fornadas"><FactoryBatches products={products} recipes={recipeList} ingredients={ingredients} plannedToday={{ date, items: plan.products.map(p => ({ product_id: p.product_id, units: p.units })) }} /></TabsContent>
