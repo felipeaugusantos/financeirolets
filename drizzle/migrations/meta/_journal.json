@@ -127,6 +127,13 @@
       "when": 1796310899982,
       "tag": "0017_ifood_settlements",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796330065393,
+      "tag": "0018_store_item_reports",
+      "breakpoints": true
     }
   ]
 }

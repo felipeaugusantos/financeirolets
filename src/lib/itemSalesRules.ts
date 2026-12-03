@@ -58,3 +58,30 @@ export function flavorRanking(options: SoldOption[]) {
 export function matchProduct<P extends { name: string }>(name: string, products: P[]): P | undefined {
   const k = norm(name); return products.find(p => norm(p.name) === k);
 }
+
+/** Mês de referência (AAAA-MM) a partir da data inicial "dd/mm/aaaa" do relatório. */
+export function reportMonth(from: string | null): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(from ?? '').trim());
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}` : null;
+}
+
+export interface SavedReport { month: string; unit_id: string; items: SoldItem[] }
+/** Evolução por item: quantidade e faturamento por mês (somando lojas filtradas), com variação do último mês contra o anterior. */
+export function itemsTimeline(reports: SavedReport[]) {
+  const months = [...new Set(reports.map(r => r.month.slice(0, 7)))].sort();
+  const map = new Map<string, { name: string; byMonth: Record<string, { quantity: number; total: number }> }>();
+  for (const r of reports) {
+    const mo = r.month.slice(0, 7);
+    for (const i of r.items) {
+      const k = norm(i.name); const row = map.get(k) ?? { name: i.name, byMonth: {} };
+      const b = (row.byMonth[mo] ??= { quantity: 0, total: 0 }); b.quantity += i.quantity; b.total = Math.round((b.total + i.total) * 100) / 100;
+      map.set(k, row);
+    }
+  }
+  const last = months[months.length - 1], prev = months[months.length - 2];
+  const rows = [...map.values()].map(r => {
+    const l = r.byMonth[last]?.quantity ?? 0, p = prev ? r.byMonth[prev]?.quantity ?? 0 : 0;
+    return { ...r, total: Object.values(r.byMonth).reduce((s, b) => s + b.total, 0), change: prev && p ? (l - p) / p * 100 : null };
+  }).sort((a, b) => b.total - a.total);
+  return { months, rows };
+}

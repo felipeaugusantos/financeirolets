@@ -147,7 +147,7 @@ export default function Factory() {
         <TabsContent value="pedidos"><CrmOrders companies={companies.data} unitFilter="all" search="" /></TabsContent>
         <TabsContent value="produtos"><CrmProducts /></TabsContent>
         <TabsContent value="funil"><DistributionFunnel /></TabsContent>
-        <TabsContent value="itens"><ItemSalesAnalysis /></TabsContent>
+        <TabsContent value="itens"><ItemSalesAnalysis units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="canais"><StoreSales units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="fornadas"><FactoryBatches products={products} recipes={recipeList} ingredients={ingredients} plannedToday={{ date, items: plan.products.map(p => ({ product_id: p.product_id, units: p.units })) }} /></TabsContent>

@@ -29,3 +29,18 @@ describe('itens vendidos', () => {
     expect(flavorRanking(parseItemsSold(rows).options)[0]).toMatchObject({ quantity: 9 });
   });
 });
+
+import { itemsTimeline, reportMonth } from '@/lib/itemSalesRules';
+describe('histórico de relatórios', () => {
+  it('mês vem da data inicial do relatório', () => { expect(reportMonth('01/10/2026')).toBe('2026-10'); expect(reportMonth(null)).toBeNull(); });
+  it('soma lojas no mesmo mês e calcula variação contra o mês anterior', () => {
+    const t = itemsTimeline([
+      { month: '2026-10-01', unit_id: 'a', items: [{ name: 'Nutella', quantity: 10, total: 100 }] },
+      { month: '2026-10-01', unit_id: 'b', items: [{ name: 'nutella', quantity: 10, total: 100 }] },
+      { month: '2026-11-01', unit_id: 'a', items: [{ name: 'Nutella', quantity: 30, total: 300 }] },
+    ]);
+    expect(t.months).toEqual(['2026-10', '2026-11']);
+    expect(t.rows[0].byMonth['2026-10'].quantity).toBe(20);
+    expect(t.rows[0].change).toBe(50);
+  });
+});

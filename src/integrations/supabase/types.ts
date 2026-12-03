@@ -2306,6 +2306,63 @@ export type Database = {
         }
         Relationships: []
       }
+      store_item_reports: {
+        Row: {
+          created_at: string
+          id: string
+          imported_by: string | null
+          items: NonNullable<Json>
+          month: string
+          options: NonNullable<Json>
+          period_from: string | null
+          period_to: string | null
+          revenue: number
+          source_file: string | null
+          unit_id: string
+          units: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          imported_by?: string | null
+          items?: NonNullable<Json>
+          month: string
+          options?: NonNullable<Json>
+          period_from?: string | null
+          period_to?: string | null
+          revenue?: number
+          source_file?: string | null
+          unit_id: string
+          units?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          imported_by?: string | null
+          items?: NonNullable<Json>
+          month?: string
+          options?: NonNullable<Json>
+          period_from?: string | null
+          period_to?: string | null
+          revenue?: number
+          source_file?: string | null
+          unit_id?: string
+          units?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_item_reports_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_sales: {
         Row: {
           channel: string
