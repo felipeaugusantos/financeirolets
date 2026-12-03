@@ -13,7 +13,7 @@ async function ifoodToken(clientId: string, clientSecret: string): Promise<strin
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grantType: 'client_credentials', clientId, clientSecret }),
   });
-  if (!res.ok) return { status: res.status };
+  if (!res.ok) { console.error('[ifood-financial-sync] token status', res.status, (await res.text()).slice(0, 300)); return { status: res.status }; }
   const body = await res.json();
   cachedToken = { value: body.accessToken, expires: Date.now() + (Number(body.expiresIn ?? 3600) - 60) * 1000 };
   return cachedToken.value;
