@@ -42,12 +42,17 @@ export function parseSaiposSheet(rows: unknown[][]): SaiposSale[] {
   const seen = new Set<string>(); const out: SaiposSale[] = [];
   for (const r of rows.slice(h + 1)) {
     const id = String(r[c.id] ?? '').trim();
-    if (!id || seen.has(id) || /^total/i.test(id)) continue;
-    seen.add(id);
+    if (!id || /^total/i.test(id)) continue;
+    // A Saipos reinicia o número do pedido todo dia: a chave junta data, canal e número.
+    const day = c.date >= 0 ? String(r[c.date] ?? '').trim() : '';
+    const kind = c.type >= 0 ? String(r[c.type] ?? '').trim() : '';
+    const key = [day, kind, id].filter(Boolean).join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
     const m = (k: string) => (c[k] >= 0 ? Math.abs(parseMoney(r[c[k]])) : 0);
     const s = (k: string) => (c[k] >= 0 ? String(r[c[k]] ?? '').trim() || null : null);
     const gross = m('gross'), discount = m('discount'), deliveryFee = m('delivery');
-    out.push({ externalId: id, soldAt: c.date >= 0 ? parseSheetDate(r[c.date]) : null, gross, discount, deliveryFee,
+    out.push({ externalId: key, soldAt: c.date >= 0 ? parseSheetDate(r[c.date]) : null, gross, discount, deliveryFee,
       net: c.net >= 0 ? m('net') : Math.round((gross - discount) * 100) / 100, payment: s('payment'), saleType: s('type'), status: s('status') });
   }
   return out;

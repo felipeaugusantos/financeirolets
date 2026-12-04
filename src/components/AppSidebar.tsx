@@ -52,6 +52,7 @@ const navItems = [
   { title: 'Depreciação e CSLL', url: '/lancamentos-contabeis', icon: Receipt },
   { title: 'Relatórios', url: '/relatorios', icon: BarChart3 },
   { title: 'iFood', url: '/ifood', icon: Bike },
+  { title: 'Integrar ao financeiro', url: '/integrar', icon: Receipt },
   { title: 'Fábrica & Operações', url: '/fabrica', icon: ChefHat },
   { title: 'CRM', url: '/crm/agenda', icon: Building2 },
   { title: 'Chamados', url: '/chamados', icon: LifeBuoy },
@@ -61,7 +62,7 @@ const navItems = [
 const pick = (...urls: string[]) => navItems.filter((i) => urls.includes(i.url));
 const overviewItems = pick('/');
 const reportItems = reportViews.map((r) => ({ title: r.title, url: reportUrl(r.key) }));
-const financeItems = pick('/lancamentos', '/lancamentos-contabeis');
+const financeItems = pick('/lancamentos', '/lancamentos-contabeis', '/integrar');
 const operationsItems = pick('/fabrica', '/crm/agenda', '/ifood');
 const supportItems = pick('/manual', '/chamados');
 

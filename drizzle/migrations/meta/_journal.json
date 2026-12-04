@@ -134,6 +134,20 @@
       "when": 1796330065393,
       "tag": "0018_store_item_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796400338266,
+      "tag": "0019_saipos_sales_postings",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796400423582,
+      "tag": "0020_saipos_postings_perf",
+      "breakpoints": true
     }
   ]
 }

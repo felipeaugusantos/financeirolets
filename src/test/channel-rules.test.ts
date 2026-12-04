@@ -10,7 +10,7 @@ describe('funil e canais', () => {
   it('lê planilha Saipos sem duplicar pedidos e calcula líquido', () => {
     const s = parseSaiposSheet([['Relatório'], ['Pedido', 'Data', 'Total', 'Desconto', 'Forma de pagamento'], ['101', '05/11/2026', 'R$ 50,00', '5,00', 'Pix'], ['101', '05/11/2026', '50', '0', 'Pix'], ['Total', '', '50', '', '']]);
     expect(s).toHaveLength(1);
-    expect(s[0]).toMatchObject({ externalId: '101', soldAt: '2026-11-05', gross: 50, net: 45, payment: 'Pix' });
+    expect(s[0]).toMatchObject({ externalId: '05/11/2026|101', soldAt: '2026-11-05', gross: 50, net: 45, payment: 'Pix' });
   });
   it('totais por canal ignoram cancelados', () => {
     const t = channelTotals([{ channel: 'saipos', gross: 10, net: 9, status: 'Concluído' }, { channel: 'saipos', gross: 20, net: 20, status: 'Cancelado' }, { channel: 'ifood', gross: 30, net: 25, status: null }]);

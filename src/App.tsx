@@ -1,3 +1,4 @@
+import Integrate from './pages/Integrate';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -98,6 +99,7 @@ const App = () => (
 
             <Route path="/fabrica" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
             <Route path="/fabrica/:tab" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
+            <Route path="/integrar" element={<ProtectedRoute><Integrate /></ProtectedRoute>} />
             <Route path="/ifood" element={<ProtectedRoute><Ifood /></ProtectedRoute>} />
             <Route path="/novidades" element={<ProtectedRoute><Releases /></ProtectedRoute>} />
             <Route path="/auditoria" element={<ProtectedRoute><AuditPage /></ProtectedRoute>} />

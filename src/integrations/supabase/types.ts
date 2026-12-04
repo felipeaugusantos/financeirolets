@@ -2306,6 +2306,55 @@ export type Database = {
         }
         Relationships: []
       }
+      saipos_sales_postings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          gross: number
+          id: string
+          month: string
+          orders: number
+          transaction_id: string
+          unit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          gross?: number
+          id?: string
+          month: string
+          orders?: number
+          transaction_id: string
+          unit_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          gross?: number
+          id?: string
+          month?: string
+          orders?: number
+          transaction_id?: string
+          unit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saipos_sales_postings_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saipos_sales_postings_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_item_reports: {
         Row: {
           created_at: string
