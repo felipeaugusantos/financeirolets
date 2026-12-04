@@ -25,6 +25,7 @@ import { HelpdeskDialog } from '@/components/HelpdeskDialog';
 import { NavLink } from '@/components/NavLink';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useCurrentUserRoles } from '@/hooks/useUserRoles';
 import { canAccessPath } from '@/lib/routeAccess';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -88,6 +89,7 @@ const adminNavItems = [
 ];
 
 export function AppSidebar() {
+  const readOnly = useReadOnlyProfile();
   const { state, toggleSidebar } = useSidebar();
   const collapsed = state === 'collapsed';
   const location = useLocation();
@@ -439,12 +441,12 @@ export function AppSidebar() {
         )}
         <HelpdeskDialog open={helpOpen} onOpenChange={setHelpOpen} />
         <SidebarMenu>
-          <SidebarMenuItem>
+          {!readOnly && <SidebarMenuItem>
             <SidebarMenuButton onClick={() => setHelpOpen(true)}>
               <LifeBuoy className="h-4 w-4" />
               {!collapsed && <span>Abrir chamado</span>}
             </SidebarMenuButton>
-          </SidebarMenuItem>
+          </SidebarMenuItem>}
           <SidebarMenuItem>
             <SidebarMenuButton onClick={signOut} className="text-destructive hover:bg-destructive/10">
               <LogOut className="h-4 w-4" />

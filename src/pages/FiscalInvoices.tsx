@@ -189,7 +189,7 @@ function ImportPanel({ kind }: { kind: 'compras' | 'vendas' }) {
                   <Select value={unitId} onValueChange={setUnitId}><SelectTrigger><SelectValue placeholder="Escolha a unidade" /></SelectTrigger>
                     <SelectContent>{units.map((u) => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}</SelectContent></Select></div>
               </div>
-              <Button disabled={busy || !rows.some((r) => r.nfe && !r.duplicate && !r.posted)} onClick={generate} className="w-full">
+              <Button mutation disabled={busy || !rows.some((r) => r.nfe && !r.duplicate && !r.posted)} onClick={generate} className="w-full">
                 {busy ? 'Gerando...' : `Gerar contas a pagar (${rows.filter((r) => r.nfe && !r.duplicate && !r.posted).length} nota(s))`}
               </Button>
               <p className="text-xs text-muted-foreground">Cria uma conta pendente por parcela da nota, com o fornecedor pelo CNPJ (cadastrado se não existir). Notas já enviadas não são repetidas.</p>

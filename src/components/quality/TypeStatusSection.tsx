@@ -17,7 +17,7 @@ export function TypeStatusSection() {
       onExport={() => exportTxs('tipo_status', q.typeStatusMismatch, 'tipo/status incompatível')}
     >
       <BulkBar block="ts" ids={q.typeStatusMismatch.map((t) => t.id)}>
-        <Button
+        <Button mutation
           size="sm" className="h-7 text-xs"
           disabled={selected('ts').size === 0}
           onClick={() => {

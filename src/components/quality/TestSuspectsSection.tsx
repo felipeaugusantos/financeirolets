@@ -30,7 +30,7 @@ export function TestSuspectsSection() {
               <Button variant="outline" size="sm" className="h-7 gap-1 text-xs" onClick={() => openTx(t)}>
                 <ExternalLink className="h-3 w-3" /> Abrir lançamento
               </Button>
-              <Button
+              <Button mutation
                 variant="outline" size="sm" className="h-7 text-xs"
                 onClick={() => setConfirm({
                   title: 'Cancelar lançamento',
@@ -43,7 +43,7 @@ export function TestSuspectsSection() {
               >
                 Cancelar lançamento
               </Button>
-              <Button
+              <Button mutation
                 variant="destructive" size="sm" className="h-7 text-xs"
                 onClick={() => setConfirm({
                   title: 'Excluir lançamento definitivamente',

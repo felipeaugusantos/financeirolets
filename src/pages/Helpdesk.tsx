@@ -58,7 +58,7 @@ export default function Helpdesk() {
         <h1 className="text-2xl font-semibold">Chamados</h1>
         <div className="flex gap-2">
           <Button variant="outline" onClick={load} disabled={loading}><RefreshCw className="h-4 w-4 mr-1" />Atualizar</Button>
-          <Button onClick={() => setOpen(true)}><LifeBuoy className="h-4 w-4 mr-1" />Abrir chamado</Button>
+          <Button mutation onClick={() => setOpen(true)}><LifeBuoy className="h-4 w-4 mr-1" />Abrir chamado</Button>
         </div>
       </div>
       <HelpdeskDialog open={open} onOpenChange={v => { setOpen(v); if (!v) void load(); }} />
@@ -92,7 +92,7 @@ export default function Helpdesk() {
                   <input ref={imageInput} type="file" accept="image/*" multiple className="hidden" aria-label="Imagens da resposta"
                     disabled={sending} onChange={e => { addImages(e.target.files); e.target.value = ''; }} />
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm" variant="outline" disabled={sending || images.length >= 3} onClick={() => imageInput.current?.click()}>
+                    <Button mutation size="sm" variant="outline" disabled={sending || images.length >= 3} onClick={() => imageInput.current?.click()}>
                       <ImagePlus className="h-4 w-4 mr-1" />Anexar imagem
                     </Button>
                     <span className="text-xs text-muted-foreground">Até 3 imagens, 5 MB cada · acesso por 7 dias</span>
@@ -100,19 +100,19 @@ export default function Helpdesk() {
                   {previews.length > 0 && <div className="flex flex-wrap gap-3 py-2">
                     {previews.map(({ file, url }, i) => <div key={url} className="relative">
                       <img src={url} alt={file.name} className="h-20 w-20 rounded-md object-cover border border-border" />
-                      <Button type="button" size="icon" variant="destructive" title={`Remover ${file.name}`} aria-label={`Remover ${file.name}`}
+                      <Button mutation type="button" size="icon" variant="destructive" title={`Remover ${file.name}`} aria-label={`Remover ${file.name}`}
                         disabled={sending} className="absolute -top-2 -right-2 h-6 w-6" onClick={() => setImages(current => current.filter((_, j) => j !== i))}>
                         <X className="h-3 w-3" />
                       </Button>
                     </div>)}
                   </div>}
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={() => send(t.numero)} disabled={sending || text.trim().length < 2}>{sending ? 'Enviando…' : 'Enviar resposta'}</Button>
+                    <Button mutation size="sm" onClick={() => send(t.numero)} disabled={sending || text.trim().length < 2}>{sending ? 'Enviando…' : 'Enviar resposta'}</Button>
                     <Button size="sm" variant="ghost" disabled={sending} onClick={() => { setReplying(null); setText(''); setImages([]); }}>Cancelar</Button>
                   </div>
                 </div>
               ) : isHelpdeskOpen(t.status) && (
-                <Button size="sm" variant="outline" className="mt-1" disabled={sending} onClick={() => { setReplying(t.numero); setText(''); setImages([]); }}>Responder</Button>
+                <Button mutation size="sm" variant="outline" className="mt-1" disabled={sending} onClick={() => { setReplying(t.numero); setText(''); setImages([]); }}>Responder</Button>
               )}
             </CardContent>
           </Card>

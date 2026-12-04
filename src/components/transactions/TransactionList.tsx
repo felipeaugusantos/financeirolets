@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -71,6 +72,7 @@ function VisibilityBadges({ tx }: { tx: TransactionRow }) {
 }
 
 export default function TransactionList({ data, loading, onEdit, onDelete, onMarkAs }: Props) {
+  const readOnly = useReadOnlyProfile();
   const isMobile = useIsMobile();
   const [confirmDelete, setConfirmDelete] = useState<TransactionRow | null>(null);
 
@@ -87,13 +89,13 @@ export default function TransactionList({ data, loading, onEdit, onDelete, onMar
       <Card className="shadow-card rounded-2xl border-border">
         <CardContent className="py-16 text-center">
           <p className="text-muted-foreground">Nenhum lançamento encontrado.</p>
-          <p className="text-sm text-muted-foreground mt-1">Clique em "+ Novo" para começar.</p>
+          {!readOnly && <p className="text-sm text-muted-foreground mt-1">Clique em "+ Novo" para começar.</p>}
         </CardContent>
       </Card>
     );
   }
 
-  const Actions = ({ tx }: { tx: TransactionRow }) => (
+  const Actions = ({ tx }: { tx: TransactionRow }) => readOnly ? null : (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button>

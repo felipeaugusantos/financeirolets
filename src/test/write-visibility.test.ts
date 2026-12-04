@@ -10,4 +10,5 @@ describe('Consulta total: write action visibility', () => {
     }
   });
   it('does not flash write actions while permissions load', () => expect(isReadOnlyProfile([], true)).toBe(true));
+  it('keeps write actions hidden when no role could be loaded', () => expect(isReadOnlyProfile([])).toBe(true));
 });

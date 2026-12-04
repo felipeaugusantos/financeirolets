@@ -52,7 +52,7 @@ export function AllocationIssuesSection() {
                 <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => openTx(tx)}>
                   <ExternalLink className="h-3 w-3" /> Abrir
                 </Button>
-                <Button
+                <Button mutation
                   variant="outline" size="sm" className="h-7 text-xs gap-1"
                   onClick={() => setAllocTarget({
                     id: tx.id,

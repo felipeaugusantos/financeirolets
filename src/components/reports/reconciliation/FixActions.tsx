@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { ReactNode, useState } from 'react';
 import { BucketKey, FlagKey, TxDetail } from '@/hooks/useReconciliation';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,8 @@ export function FixActions({
   lookups: Lookups;
   api: FixApi;
 }) {
+  const readOnly = useReadOnlyProfile();
+  if (readOnly) return null;
   const isBusy = api.fixing === item.id;
   const paidStatus = side === 'receita' ? 'recebido' : 'pago';
 

@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ interface CrudTableProps<T extends { id: string; active?: boolean }> {
 }
 
 export function CrudTable<T extends { id: string; active?: boolean }>({ columns, data, loading, onEdit, onDelete, onToggleActive, onAdd, title, hasActive = true }: CrudTableProps<T>) {
+  const readOnly = useReadOnlyProfile();
   if (loading) {
     return (
       <div className="space-y-3">
@@ -47,12 +49,12 @@ export function CrudTable<T extends { id: string; active?: boolean }>({ columns,
             <TableRow className="bg-muted/30">
               {columns.map(c => <TableHead key={c.key} className="font-heading text-xs">{c.label}</TableHead>)}
               {hasActive && <TableHead className="font-heading text-xs w-20">Status</TableHead>}
-              <TableHead className="font-heading text-xs w-24">Ações</TableHead>
+              {!readOnly && <TableHead className="font-heading text-xs w-24">Ações</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.length === 0 ? (
-              <TableRow><TableCell colSpan={columns.length + 2} className="text-center text-muted-foreground py-8">Nenhum registro encontrado</TableCell></TableRow>
+              <TableRow><TableCell colSpan={columns.length + (hasActive ? 1 : 0) + (readOnly ? 0 : 1)} className="text-center text-muted-foreground py-8">Nenhum registro encontrado</TableCell></TableRow>
             ) : data.map(row => (
               <TableRow key={row.id}>
                 {columns.map(c => (
@@ -64,14 +66,14 @@ export function CrudTable<T extends { id: string; active?: boolean }>({ columns,
                   <TableCell>
                     <Badge
                       variant={row.active ? 'default' : 'secondary'}
-                      className="cursor-pointer rounded-full text-xs"
-                      onClick={() => onToggleActive?.(row.id, !!row.active)}
+                      className={`${readOnly ? "" : "cursor-pointer"} rounded-full text-xs`}
+                      onClick={readOnly ? undefined : () => onToggleActive?.(row.id, !!row.active)}
                     >
                       {row.active ? 'Ativo' : 'Inativo'}
                     </Badge>
                   </TableCell>
                 )}
-                <TableCell>
+                {!readOnly && <TableCell>
                   <div className="flex gap-1">
                     <Button mutation variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(row)}>
                       <Pencil className="h-3.5 w-3.5" />
@@ -80,7 +82,7 @@ export function CrudTable<T extends { id: string; active?: boolean }>({ columns,
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
-                </TableCell>
+                </TableCell>}
               </TableRow>
             ))}
           </TableBody>

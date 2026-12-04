@@ -107,7 +107,7 @@ export default function Ifood() {
           <SelectTrigger className="w-52"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="all">Todas as lojas</SelectItem>{stores.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
         </Select>
-        {canPost && store && <Button variant="outline" size="sm" disabled={busy} onClick={async () => {
+        {canPost && store && <Button mutation variant="outline" size="sm" disabled={busy} onClick={async () => {
           setBusy(true);
           const [y, m] = month.split('-').map(Number);
           const to = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
@@ -134,7 +134,7 @@ export default function Ifood() {
             <TableCell className="text-right">{money(w.gross)}</TableCell><TableCell className="text-right">{money(w.commission)}</TableCell><TableCell className="text-right">{money(w.paymentFee)}</TableCell><TableCell className="text-right">{money(w.promo)}</TableCell>
             <TableCell className="text-right font-medium">{money(w.net)}</TableCell>
             <TableCell><span className="block text-xs text-muted-foreground">{w.payoutDate ? `repasse ${dateLabel(w.payoutDate)}` : 'sem data'}{w.received ? ` · banco ${money(w.received)}` : ''}</span><Badge variant={payoutLabel[w.status].variant}>{payoutLabel[w.status].text}</Badge></TableCell>
-            <TableCell>{storeId === 'all' ? <span className="text-xs text-muted-foreground">escolha a loja</span> : isPosted(w.start) ? <Badge variant="secondary">Lançado</Badge> : canPost ? <Button size="sm" variant="outline" onClick={() => setPosting(w)}>Lançar</Button> : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
+            <TableCell>{storeId === 'all' ? <span className="text-xs text-muted-foreground">escolha a loja</span> : isPosted(w.start) ? <Badge variant="secondary">Lançado</Badge> : canPost ? <Button mutation size="sm" variant="outline" onClick={() => setPosting(w)}>Lançar</Button> : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
           </TableRow>)}</TableBody></Table></div>}
       </section>
       <Dialog open={!!posting} onOpenChange={o => !o && setPosting(null)}>
@@ -147,7 +147,7 @@ export default function Ifood() {
               {pick('revenue', 'receita', 'Receita bruta', l.revenue)}
               {l.expenses.map(e => <div key={e.kind}>{pick(e.kind, 'despesa', e.label, e.amount)}</div>)}
             </div>; })()}
-          <DialogFooter><Button variant="outline" onClick={() => setPosting(null)}>Voltar</Button><Button disabled={busy} onClick={() => void post()}>Lançar</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setPosting(null)}>Voltar</Button><Button mutation disabled={busy} onClick={() => void post()}>Lançar</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

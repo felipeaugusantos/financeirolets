@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Receipt, Cookie, TrendingDown, TrendingUp } from 'lucide-react';
@@ -26,6 +27,7 @@ const dateLabel = (d: string | null) => (d ? d.split('-').reverse().join('/') : 
 interface Props { companies: Company[]; unitFilter: string; search: string }
 
 export function CrmOrders({ companies, unitFilter, search }: Props) {
+  const readOnly = useReadOnlyProfile();
   const { user } = useAuth();
   const { toast } = useToast();
   const orders = useSupabaseCrud<Order>('crm_orders', 'order_date');
@@ -101,7 +103,7 @@ export function CrmOrders({ companies, unitFilter, search }: Props) {
     { key: 'quantity_boxes', label: 'Produtos', render: (v: number, o) => <Button size="sm" variant="ghost" className="gap-1" onClick={() => setItemsFor(o)}><Cookie className="h-3 w-3" />{v} cx</Button> },
     { key: 'total_amount', label: 'Valor', render: (v: number, o) => <span>{money(Number(v))}{Number(o.total_cost) > 0 && <span className="block text-xs text-muted-foreground">custo {money(Number(o.total_cost))}</span>}</span> },
     { key: 'payment_terms', label: 'Condição', render: (v: string, o) => <span>{PAYMENT_TERMS[v]?.label ?? v}<span className="block text-xs text-muted-foreground">vence {dateLabel(o.due_date)}</span></span> },
-    { key: 'status', label: 'Situação', render: (v: string, o) => v === 'faturado' || v === 'cancelado'
+    { key: 'status', label: 'Situação', render: (v: string, o) => readOnly || v === 'faturado' || v === 'cancelado'
       ? <Badge variant={v === 'faturado' ? 'secondary' : 'outline'}>{statusLabel[v]}</Badge>
       : <div className="flex flex-wrap gap-1">
           {v === 'pendente' && <Button mutation size="sm" variant="secondary" onClick={() => void orders.update(o.id, { status: 'em_producao' })}>Produzir</Button>}
@@ -130,7 +132,7 @@ export function CrmOrders({ companies, unitFilter, search }: Props) {
     </div>
 
     {editor && <CrudDialog open onClose={() => setEditor(null)} title={editor.id ? 'Editar pedido' : 'Novo pedido'} fields={fields} initialData={editor} onSave={save} contentClassName="rounded-lg max-w-2xl max-h-[85vh] overflow-y-auto" />}
-    {itemsFor && <OrderItemsDialog orderId={itemsFor.id} locked={itemsFor.status === 'faturado'} onClose={() => setItemsFor(null)} onSaved={() => void orders.fetch()} />}
+    {itemsFor && <OrderItemsDialog orderId={itemsFor.id} locked={readOnly || itemsFor.status === 'faturado'} onClose={() => setItemsFor(null)} onSaved={() => void orders.fetch()} />}
     <Dialog open={!!invoicing} onOpenChange={o => !o && setInvoicing(null)}>
       <DialogContent>
         <DialogHeader><DialogTitle>Faturar pedido</DialogTitle></DialogHeader>

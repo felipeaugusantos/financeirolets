@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,6 +21,7 @@ const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 
 const kindLabel: Record<string, string> = { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste' };
 
 export function FactoryStock({ ingredients, onChanged }: { ingredients: StockIngredient[]; onChanged: () => void }) {
+  const readOnly = useReadOnlyProfile();
   const { toast } = useToast();
   const [moves, setMoves] = useState<Movement[]>([]);
   const [filter, setFilter] = useState<'all' | 'ingrediente' | 'embalagem' | 'alerta'>('all');
@@ -69,7 +71,7 @@ export function FactoryStock({ ingredients, onChanged }: { ingredients: StockIng
         <TableCell className="font-medium">{r.name}</TableCell>
         <TableCell className="text-xs">{r.kind === 'embalagem' ? 'Embalagem' : 'Ingrediente'}</TableCell>
         <TableCell className="text-right">{num(r.bal)} {r.unit}</TableCell>
-        <TableCell className="text-right"><Input aria-label={`Mínimo de ${r.name}`} className="ml-auto w-24 text-right" defaultValue={r.min_stock ?? 0} onBlur={e => Number(e.target.value) !== Number(r.min_stock ?? 0) && setMin(r.id, Number(e.target.value))} /></TableCell>
+        <TableCell className="text-right"><Input readOnly={readOnly} aria-label={`Mínimo de ${r.name}`} className="ml-auto w-24 text-right" defaultValue={r.min_stock ?? 0} onBlur={e => Number(e.target.value) !== Number(r.min_stock ?? 0) && setMin(r.id, Number(e.target.value))} /></TableCell>
         <TableCell className="text-right">{money(r.value)}</TableCell>
         <TableCell>{r.status === 'ok' ? <Badge variant="secondary">OK</Badge> : <Badge variant="destructive"><AlertTriangle className="mr-1 h-3 w-3" />{r.status === 'zerado' ? 'Sem estoque' : 'Comprar'}</Badge>}</TableCell>
         <TableCell><Button size="sm" variant="outline" onClick={() => setKardex(r)}>Extrato</Button></TableCell>

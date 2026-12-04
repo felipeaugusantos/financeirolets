@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
@@ -50,6 +51,7 @@ export default function SelectWithAdd({
   className,
   triggerClassName,
 }: SelectWithAddProps) {
+  const readOnly = useReadOnlyProfile();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState('');
   const [extras, setExtras] = useState<Record<string, string>>({});
@@ -57,6 +59,7 @@ export default function SelectWithAdd({
 
   const handleSelect = (v: string) => {
     if (v === '__add__') {
+      if (readOnly) return;
       setDialogOpen(true);
       return;
     }
@@ -64,7 +67,7 @@ export default function SelectWithAdd({
   };
 
   const handleSave = async () => {
-    if (!name.trim()) return;
+    if (readOnly || !name.trim()) return;
     setSaving(true);
     try {
       const newId = await onAdd({ name: name.trim(), ...extras });
@@ -92,13 +95,13 @@ export default function SelectWithAdd({
           {options.map(o => (
             <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>
           ))}
-          <div
+          {!readOnly && <div
             className="relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 px-2 text-sm text-primary hover:bg-accent mt-1 border-t border-border"
             onClick={() => setDialogOpen(true)}
           >
             <Plus className="h-3.5 w-3.5 mr-2" />
             {addLabel}
-          </div>
+          </div>}
         </SelectContent>
       </Select>
 

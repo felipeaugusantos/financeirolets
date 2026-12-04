@@ -119,7 +119,7 @@ export default function DreTransfersPanel({
               <Checkbox checked={onlyRelevant} onCheckedChange={(v) => setOnlyRelevant(!!v)} />
               Ocultar centavos (rendimentos abaixo de R$ 1,00)
             </label>
-            <Button
+            <Button mutation
               size="sm"
               className="ml-auto"
               disabled={selected.length === 0 || busy}
@@ -168,7 +168,7 @@ export default function DreTransfersPanel({
                         >
                           <ExternalLink className="h-3 w-3" /> Abrir
                         </Button>
-                        <Button
+                        <Button mutation
                           variant="ghost" size="sm" className="h-7 text-xs"
                           disabled={busy}
                           onClick={() => remove([r])}

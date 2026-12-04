@@ -16,7 +16,7 @@ export function TransfersInDreSection() {
       onExport={() => exportTxs('transferencias_dre', q.transfersInDre, 'transferência com affects_dre = true')}
     >
       <BulkBar block="transf" ids={q.transfersInDre.map((t) => t.id)}>
-        <Button
+        <Button mutation
           size="sm" className="h-7 text-xs"
           disabled={selected('transf').size === 0}
           onClick={() => {

@@ -93,7 +93,7 @@ export function FilterPresets<T>({ storageKey, currentFilters, onApply }: Props<
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button variant="outline" size="icon" title="Salvar filtros atuais como preset">
+          <Button mutation variant="outline" size="icon" title="Salvar filtros atuais como preset">
             <Save className="h-4 w-4" />
           </Button>
         </DialogTrigger>
@@ -113,11 +113,11 @@ export function FilterPresets<T>({ storageKey, currentFilters, onApply }: Props<
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSave} disabled={!name.trim()}>Salvar</Button>
+            <Button mutation onClick={handleSave} disabled={!name.trim()}>Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <Button
+      <Button mutation
         variant="outline"
         size="icon"
         onClick={handleDelete}

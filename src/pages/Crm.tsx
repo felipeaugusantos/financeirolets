@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Building2, Package, CalendarDays, ChevronRight, ListFilter, Plus, Search, Check, Users, Cookie } from 'lucide-react';
@@ -34,6 +35,7 @@ const dateLabel = (date: string | null) => date ? date.split('-').reverse().join
 const nav = [{ path: '/crm/eventos', label: 'Eventos', icon: CalendarDays }, { path: '/crm/agenda', label: 'Minha agenda', icon: CalendarDays }, { path: '/crm/buscar', label: 'Buscar empresas', icon: Search }, { path: '/crm/clientes', label: 'Clientes', icon: Users }, { path: '/crm/empresas', label: 'Leads e empresas', icon: Building2 }, { path: '/crm/funil', label: 'Funil', icon: ListFilter }];
 
 export default function Crm() {
+  const readOnly = useReadOnlyProfile();
   const { user } = useAuth();
   const { roles, loading: rolesLoading } = useCurrentUserRoles();
   const { toast } = useToast();
@@ -154,7 +156,7 @@ export default function Crm() {
   const activityColumns: ColumnConfig<Activity>[] = [
     { key: 'due_date', label: 'Data', render: (v: string) => dateLabel(v) },
     { key: 'title', label: 'Próxima ação' }, { key: 'company_id', label: 'Empresa', render: (v: string) => <Link className="text-primary" to={`/crm/empresas/${v}`}>{companyName(v)}</Link> },
-    { key: 'completed', label: 'Situação', render: (v: boolean, a) => <Button size="sm" variant={v ? 'secondary' : 'outline'} onClick={() => void activities.update(a.id, { completed: !v })} className="gap-1"><Check className="h-3 w-3" />{v ? 'Concluída' : a.due_date && a.due_date < new Date().toLocaleDateString('en-CA') ? 'Atrasada' : 'Pendente'}</Button> }
+    { key: 'completed', label: 'Situação', render: (v: boolean, a) => readOnly ? <Badge variant="outline">{v ? 'Concluída' : a.due_date && a.due_date < new Date().toLocaleDateString('en-CA') ? 'Atrasada' : 'Pendente'}</Badge> : <Button mutation size="sm" variant={v ? 'secondary' : 'outline'} onClick={() => void activities.update(a.id, { completed: !v })} className="gap-1"><Check className="h-3 w-3" />{v ? 'Concluída' : a.due_date && a.due_date < new Date().toLocaleDateString('en-CA') ? 'Atrasada' : 'Pendente'}</Button> }
   ];
   if (rolesLoading) return <p className="text-muted-foreground">Carregando CRM…</p>;
   if (!canUse) return <div className="space-y-2"><h1 className="font-heading text-2xl font-semibold">CRM</h1><p className="text-muted-foreground">Seu perfil não tem acesso à carteira comercial.</p></div>;

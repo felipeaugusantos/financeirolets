@@ -26,7 +26,7 @@ export function DuplicatesSection() {
                 {g.severity === 'forte' ? 'Duplicidade forte' : g.severity === 'conferir' ? 'Precisa conferir' : 'Provavelmente legítimo'}
               </Badge>
               <span className="text-xs text-muted-foreground">{g.items.length} lançamentos</span>
-              <Button
+              <Button mutation
                 variant="outline" size="sm" className="h-7 text-xs ml-auto"
                 onClick={() => g.items.forEach((t) => setReviewStatus(t.id, 'revisado'))}
               >
@@ -49,7 +49,7 @@ export function DuplicatesSection() {
                     <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => openTx(t)}>
                       <ExternalLink className="h-3 w-3" /> Abrir
                     </Button>
-                    <Button
+                    <Button mutation
                       variant="outline" size="sm" className="h-7 text-xs gap-1"
                       onClick={() => setAllocTarget({
                         id: t.id,
@@ -61,7 +61,7 @@ export function DuplicatesSection() {
                     >
                       <Split className="h-3 w-3" /> Usar rateio
                     </Button>
-                    <Button
+                    <Button mutation
                       variant="outline" size="sm" className="h-7 text-xs"
                       onClick={() => setConfirm({
                         title: 'Cancelar lançamento',
@@ -74,7 +74,7 @@ export function DuplicatesSection() {
                     >
                       Cancelar
                     </Button>
-                    <Button
+                    <Button mutation
                       variant="destructive" size="sm" className="h-7 text-xs"
                       onClick={() => setConfirm({
                         title: 'Excluir lançamento definitivamente',

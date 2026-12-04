@@ -103,7 +103,7 @@ export default function Integrate() {
                   <TableCell className="text-right">{r.orders}</TableCell><TableCell className="text-right">{money(r.net)}</TableCell>
                   <TableCell className="text-right">{p
                     ? <Badge variant={Number(p.gross) === r.net ? 'secondary' : 'destructive'}>{Number(p.gross) === r.net ? 'Integrado' : `Integrado ${money(p.gross)}`}</Badge>
-                    : <Button size="sm" disabled={!canPost} onClick={() => { setCat(''); setTarget(r); }}>Integrar</Button>}</TableCell>
+                    : <Button mutation size="sm" disabled={!canPost} onClick={() => { setCat(''); setTarget(r); }}>Integrar</Button>}</TableCell>
                 </TableRow>); })}</TableBody></Table>
           )}
         </CardContent>
@@ -118,7 +118,7 @@ export default function Integrate() {
             <Select value={cat} onValueChange={setCat}><SelectTrigger><SelectValue placeholder="Categoria de receita" /></SelectTrigger>
               <SelectContent>{cats.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
           </div>}
-          <DialogFooter><Button variant="outline" onClick={() => setTarget(null)}>Cancelar</Button><Button disabled={busy} onClick={integrate}>Integrar</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setTarget(null)}>Cancelar</Button><Button mutation disabled={busy} onClick={integrate}>Integrar</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

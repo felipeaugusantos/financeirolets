@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CreditCard, Upload, PlusCircle, Loader2, CheckCircle2, AlertTriangle, Send } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -68,6 +69,7 @@ async function sha1(text: string) {
 
 /** Conciliação de Cartão: importa a planilha da operadora e vira lançamento. */
 export default function CardReconciliation() {
+  const readOnly = useReadOnlyProfile();
   const { user } = useAuth();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -316,6 +318,7 @@ export default function CardReconciliation() {
   };
 
   const patchEntry = async (id: string, patch: Partial<CardEntry>) => {
+    if (readOnly) return;
     setEntries(prev => prev.map(e => (e.id === id ? { ...e, ...patch } as CardEntry : e)));
     const { error } = await supabase.from('card_statement_entries').update(patch as TablesUpdate<'card_statement_entries'>).eq('id', id);
     if (error) toast({ title: 'Erro ao salvar', description: error.message, variant: 'destructive' });
@@ -472,7 +475,8 @@ export default function CardReconciliation() {
                 </thead>
                 <tbody>
                   {visible.map(e => {
-                    const done = e.status !== 'pendente';
+                    const done = readOnly || e.status !== 'pendente';
+                    const posted = e.status !== 'pendente';
                     const catList = categories.filter(c => (Number(e.amount) >= 0 ? c.type === 'receita' : c.type === 'despesa'));
                     return (
                       <tr key={e.id} className="border-b border-border/60 last:border-0 align-middle">
@@ -555,8 +559,8 @@ export default function CardReconciliation() {
                           </Select>
                         </td>
                         <td className="py-1.5 px-2">
-                          <Badge variant={done ? 'default' : 'outline'} className="text-[10px]">
-                            {done ? 'Lançado' : 'Pendente'}
+                          <Badge variant={posted ? 'default' : 'outline'} className="text-[10px]">
+                            {posted ? 'Lançado' : 'Pendente'}
                           </Badge>
                         </td>
                       </tr>

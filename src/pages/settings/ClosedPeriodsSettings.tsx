@@ -197,7 +197,7 @@ export default function ClosedPeriodsSettings({ onBack }: { onBack: () => void }
             </p>
           )}
 
-          <Button onClick={close} disabled={!canClose || saving || alreadyClosed} className="gap-2">
+          <Button mutation onClick={close} disabled={!canClose || saving || alreadyClosed} className="gap-2">
             <Lock className="h-4 w-4" />
             {alreadyClosed ? 'Mês já está fechado' : 'Fechar mês'}
           </Button>
@@ -229,7 +229,7 @@ export default function ClosedPeriodsSettings({ onBack }: { onBack: () => void }
                 </p>
               </div>
               {isAdmin && (
-                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setReopening(p)}>
+                <Button mutation variant="outline" size="sm" className="gap-1.5" onClick={() => setReopening(p)}>
                   <Unlock className="h-4 w-4" /> Reabrir
                 </Button>
               )}

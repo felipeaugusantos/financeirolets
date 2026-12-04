@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ interface CrudDialogProps {
 }
 
 export function CrudDialog({ open, onClose, onSave, title, fields, initialData, contentClassName, onDraftChange }: CrudDialogProps) {
+  const readOnly = useReadOnlyProfile();
   const [form, setForm] = useState<FormValues>({});
   const [saving, setSaving] = useState(false);
 
@@ -55,6 +57,7 @@ export function CrudDialog({ open, onClose, onSave, title, fields, initialData, 
   }, [open, initialData, fields]);
 
   const handleSave = async () => {
+    if (readOnly) return;
     setSaving(true);
     const ok = await onSave(form);
     setSaving(false);
@@ -65,21 +68,21 @@ export function CrudDialog({ open, onClose, onSave, title, fields, initialData, 
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className={contentClassName ?? "rounded-2xl max-w-md"}>
         <DialogHeader>
-          <DialogTitle className="font-heading">{title}</DialogTitle>
+          <DialogTitle className="font-heading">{readOnly ? title.replace(/^Editar /, 'Consultar ') : title}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
           {fields.map(f => (
             <div key={f.name} className="space-y-1.5">
               <Label htmlFor={f.name} className="text-xs font-medium">{f.label}</Label>
               {f.type === 'select' ? (
-                <Select value={String(form[f.name] || '')} onValueChange={v => setForm(p => ({ ...p, [f.name]: v }))}>
+                <Select disabled={readOnly} value={String(form[f.name] || '')} onValueChange={v => setForm(p => ({ ...p, [f.name]: v }))}>
                   <SelectTrigger id={f.name}><SelectValue placeholder="Selecione..." /></SelectTrigger>
                   <SelectContent>
                     {f.options?.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
               ) : f.type === 'textarea' ? (
-                <Textarea
+                <Textarea readOnly={readOnly}
                   id={f.name}
                   value={String(form[f.name] || '')}
                   onChange={e => setForm(p => ({ ...p, [f.name]: e.target.value }))}
@@ -87,7 +90,7 @@ export function CrudDialog({ open, onClose, onSave, title, fields, initialData, 
                   className="rounded-xl"
                 />
               ) : (
-                <Input
+                <Input readOnly={readOnly}
                   id={f.name}
                   type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
                   value={String(form[f.name] || '')}

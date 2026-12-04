@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ function formatCurrency(v: number) {
 }
 
 export default function Transactions({ accountingCategory }: { accountingCategory?: Tables<'categories'> } = {}) {
+  const readOnly = useReadOnlyProfile();
   const [searchParams, setSearchParams] = useSearchParams();
   // Permite abrir a tela já filtrada: Conferência de lançamentos (q) e cartões do Dashboard (tipo, período, regime).
   const [filters, setFilters] = useState<TFilters>(() => filtersFromUrl(searchParams));
@@ -47,7 +49,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
 
   // Atalho do topo: /lancamentos?novo=1 abre o formulário direto.
   useEffect(() => {
-    if (searchParams.get('novo') !== '1' || accountingCategory) return;
+    if (readOnly || searchParams.get('novo') !== '1' || accountingCategory) return;
     setEditingTx(null);
     setDialogOpen(true);
     // Consome o comando, preservando filtros e permitindo novos cliques no atalho.
@@ -56,7 +58,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
       next.delete('novo');
       return next;
     }, { replace: true });
-  }, [searchParams, setSearchParams, accountingCategory]);
+  }, [searchParams, setSearchParams, accountingCategory, readOnly]);
 
   const handleNew = () => {
     setEditingTx(null);
@@ -298,7 +300,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
 
       {/* Form dialog */}
       <TransactionFormDialog
-        open={dialogOpen}
+        open={!readOnly && dialogOpen}
         onOpenChange={setDialogOpen}
         onSave={handleSave}
         initialData={editingTx ? {
@@ -324,7 +326,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
         } : accountingCategory ? { type: 'despesa', category_id: accountingCategory.id } : undefined}
       />
 
-      <CardSaleDialog open={cardSaleOpen} onOpenChange={setCardSaleOpen} onCreated={fetchData} />
+      <CardSaleDialog open={!readOnly && cardSaleOpen} onOpenChange={setCardSaleOpen} onCreated={fetchData} />
     </div>
   );
 }

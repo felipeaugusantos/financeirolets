@@ -110,7 +110,7 @@ export default function ConfirmChangeDialog({
           <Button variant="outline" onClick={onClose} disabled={busy}>
             Cancelar
           </Button>
-          <Button
+          <Button mutation
             variant={payload.destructive ? 'destructive' : 'default'}
             disabled={blocked || busy}
             onClick={async () => {

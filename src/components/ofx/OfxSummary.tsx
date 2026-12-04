@@ -86,7 +86,7 @@ export function DescriptionLinkAlert({ autoLinkableCount, divergenceCount, busy,
             <strong> vinculadas automaticamente</strong>, sem conciliar nem alterar o lançamento.
             {divergenceCount > 0 && ` ${divergenceCount} linha(s) têm descrição igual, mas divergem da regra e ficam para decisão manual.`}
           </p>
-          <Button
+          <Button mutation
             size="sm"
             className="gap-1.5 rounded-xl h-8"
             disabled={autoLinkableCount === 0 || busy}

@@ -32,7 +32,7 @@ export function PagoSemDataSection() {
                 value={payDates[t.id] || ''}
                 onChange={(e) => setPayDates((p) => ({ ...p, [t.id]: e.target.value }))}
               />
-              <Button
+              <Button mutation
                 size="sm" className="h-8 text-xs" disabled={!payDates[t.id]}
                 onClick={() => setConfirm({
                   title: 'Informar data de pagamento',

@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useEffect, useState, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -44,6 +45,7 @@ const parseInput = (s: string): number => {
 };
 
 export default function BudgetSettings({ onBack }: { onBack: () => void }) {
+  const readOnly = useReadOnlyProfile();
   const [dreLines, setDreLines] = useState<DreLine[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [year, setYear] = useState(new Date().getFullYear());
@@ -182,7 +184,7 @@ export default function BudgetSettings({ onBack }: { onBack: () => void }) {
                         const val = budgetMap.get(`${line.id}:${month}`) || 0;
                         return (
                           <TableCell key={month} className="p-1">
-                            <Input
+                            <Input readOnly={readOnly}
                               type="text"
                               inputMode="decimal"
                               defaultValue={fmtInput(val)}
@@ -190,7 +192,7 @@ export default function BudgetSettings({ onBack }: { onBack: () => void }) {
                               className="h-8 text-right tabular-nums text-sm border-transparent hover:border-input focus:border-input"
                               onBlur={e => {
                                 const newVal = parseInput(e.target.value);
-                                if (newVal !== val) {
+                                if (!readOnly && newVal !== val) {
                                   upsertBudget(line.id, month, newVal);
                                   e.target.value = fmtInput(newVal);
                                 }

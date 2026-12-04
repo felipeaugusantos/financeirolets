@@ -62,7 +62,7 @@ export function IfoodSheetImport({ storeId, storeName, onDone }: { storeId: stri
 
   return (
     <>
-      <Button variant="outline" onClick={() => ref.current?.click()}><FileUp className="mr-2 h-4 w-4" />Importar planilha do portal</Button>
+      <Button mutation variant="outline" onClick={() => ref.current?.click()}><FileUp className="mr-2 h-4 w-4" />Importar planilha do portal</Button>
       <input ref={ref} type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={(e) => read(e.target.files?.[0])} />
       <Dialog open={!!orders} onOpenChange={(o) => !o && setOrders(null)}>
         <DialogContent>
@@ -76,7 +76,7 @@ export function IfoodSheetImport({ storeId, storeName, onDone }: { storeId: stri
             {missing.length > 0 && <p className="text-xs text-destructive">Coluna não encontrada: {missing.join(', ')}. O líquido será calculado.</p>}
             <p className="pt-2 text-xs text-muted-foreground">Só alimenta os indicadores e o painel de repasses. Nada vai para o financeiro até alguém clicar em Lançar.</p>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setOrders(null)}>Cancelar</Button><Button disabled={busy} onClick={save}>{busy ? 'Importando...' : 'Importar'}</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setOrders(null)}>Cancelar</Button><Button mutation disabled={busy} onClick={save}>{busy ? 'Importando...' : 'Importar'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </>

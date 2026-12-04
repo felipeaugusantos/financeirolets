@@ -1,5 +1,6 @@
 import { LayoutDashboard, Receipt, CreditCard, BarChart3, Settings, Building2 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 
 const tabs = [
   { label: 'Início', url: '/', icon: LayoutDashboard },
@@ -11,6 +12,7 @@ const tabs = [
 ];
 
 export function BottomTabs() {
+  const readOnly = useReadOnlyProfile();
   const location = useLocation();
 
   return (
@@ -24,7 +26,7 @@ export function BottomTabs() {
             className={`bottom-tab ${active ? 'active' : ''}`}
           >
             <tab.icon className="h-5 w-5" />
-            <span>{tab.label}</span>
+            <span>{readOnly && tab.url === '/lancamentos' ? 'Consultar' : tab.label}</span>
           </Link>
         );
       })}

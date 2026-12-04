@@ -177,7 +177,7 @@ export default function PixTriagePanel({
                 <strong>{fmt(snapshot.resultado + delta)}</strong>
               </span>
             )}
-            <Button
+            <Button mutation
               size="sm"
               className="ml-auto"
               disabled={pending.length === 0 || busy}
@@ -285,7 +285,7 @@ export default function PixTriagePanel({
                       >
                         <ExternalLink className="h-3 w-3" /> Abrir
                       </Button>
-                      <Button
+                      <Button mutation
                         variant="ghost"
                         size="sm"
                         className="h-7 text-xs"

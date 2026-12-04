@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { REVIEW_LABEL } from './qualityFormat';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ export function ReviewBadge({
   id: string; value: ReviewStatus; note?: string | null;
   onChange: (id: string, s: ReviewStatus, note?: string | null) => void;
 }) {
+  const readOnly = useReadOnlyProfile();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState<ReviewStatus>(value);
@@ -21,6 +23,8 @@ export function ReviewBadge({
     setDraft(note ?? '');
     setOpen(true);
   };
+
+  if (readOnly) return <div className="flex flex-wrap items-center gap-1.5"><span className="text-xs">{REVIEW_LABEL[value]}</span>{note && <span className="text-xs text-muted-foreground" title={note}>{note}</span>}</div>;
 
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
@@ -53,7 +57,7 @@ export function ReviewBadge({
           <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button
+            <Button mutation
               onClick={() => {
                 onChange(id, pending, draft.trim() || null);
                 setOpen(false);

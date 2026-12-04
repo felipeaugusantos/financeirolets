@@ -51,7 +51,7 @@ export function OrphanCategoriesSection() {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
+                <Button mutation
                   size="sm" className="h-7 text-xs"
                   disabled={selected(block).size === 0 || !bulkCategory}
                   onClick={() => {

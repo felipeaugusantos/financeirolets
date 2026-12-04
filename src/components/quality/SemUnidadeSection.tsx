@@ -45,7 +45,7 @@ export function SemUnidadeSection() {
             {q.units.map((u) => <SelectItem key={u.id} value={u.id} className="text-xs">{u.name}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Button
+        <Button mutation
           size="sm" className="h-7 text-xs"
           disabled={selected('semuni').size === 0 || !bulkUnit}
           onClick={() => {

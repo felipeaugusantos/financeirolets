@@ -26,7 +26,7 @@ export function SemCategoriaSection() {
             ))}
           </SelectContent>
         </Select>
-        <Button
+        <Button mutation
           size="sm" className="h-7 text-xs"
           disabled={selected('semcat').size === 0 || !bulkCategory}
           onClick={() => {

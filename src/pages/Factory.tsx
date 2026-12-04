@@ -1,3 +1,4 @@
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSupabaseCrud } from '@/hooks/useSupabaseCrud';
@@ -31,6 +32,7 @@ type ProductRow = Row & { cookies_per_package: number; price: number };
 type RecipeRow = { id: string; product_id: string; yield_units: number; labor_cost: number; overhead_cost: number; loss_pct: number; factory_recipe_items: { id: string; ingredient_id: string; quantity: number }[] };
 
 export default function Factory() {
+  const readOnly = useReadOnlyProfile();
   const { toast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
@@ -166,9 +168,9 @@ export default function Factory() {
           <Table><TableHeader><TableRow><TableHead>Ingrediente</TableHead><TableHead className="text-right">Embalagem</TableHead><TableHead className="text-right">Preço</TableHead><TableHead className="text-right">Custo por medida</TableHead><TableHead>Última compra</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{ingredients.map(i => <TableRow key={i.id}>
               <TableCell>{i.name}{i.kind === 'embalagem' && <Badge variant="outline" className="ml-2">Embalagem</Badge>}</TableCell><TableCell className="text-right">{num(i.package_size)} {i.unit}</TableCell>
-              <TableCell className="text-right"><Input className="ml-auto w-28 text-right" defaultValue={i.package_cost} onBlur={e => Number(e.target.value) !== Number(i.package_cost) && updateIngredient(i.id, { package_cost: Number(e.target.value) })} /></TableCell>
+              <TableCell className="text-right"><Input readOnly={readOnly} className="ml-auto w-28 text-right" defaultValue={i.package_cost} onBlur={readOnly ? undefined : (e => Number(e.target.value) !== Number(i.package_cost) && updateIngredient(i.id, { package_cost: Number(e.target.value) }))} /></TableCell>
               <TableCell className="text-right">{money(ingredientCostPerUnit(i), 4)} / {i.unit}</TableCell>
-              <TableCell><Button mutation size="sm" variant="outline" onClick={() => setBuyFor(i)}>Pela conta a pagar</Button>{linked[i.id]?.date && <span className="block text-xs text-muted-foreground">{linked[i.id]!.date!.split('-').reverse().join('/')} · {payables.find(p => p.id === linked[i.id]?.tx)?.description ?? 'conta vinculada'}</span>}</TableCell>
+              <TableCell><Button mutation size="sm" variant="outline" onClick={() => setBuyFor(i)}>Pela conta a pagar</Button>{linked[i.id]?.date && <span className="block text-xs text-muted-foreground">{linked[i.id]?.date?.split('-').reverse().join('/')} · {payables.find(p => p.id === linked[i.id]?.tx)?.description ?? 'conta vinculada'}</span>}</TableCell>
               <TableCell><Button mutation size="icon" variant="ghost" aria-label="Arquivar" onClick={() => updateIngredient(i.id, { active: false })}><Trash2 className="h-4 w-4" /></Button></TableCell>
             </TableRow>)}</TableBody></Table>
         </TabsContent>
@@ -178,10 +180,10 @@ export default function Factory() {
           {!products.length && <p className="text-sm text-muted-foreground">Cadastre os produtos em CRM › Produtos.</p>}
           {productId && <>
             <div className="flex flex-wrap items-end gap-4">
-              <div><Label>Rendimento da receita (cookies)</Label><Input key={productId + (recipe?.yield_units ?? 1)} type="number" className="w-40" defaultValue={recipe?.yield_units ?? 1} onBlur={e => setYield(Number(e.target.value))} /></div>
-              <div><Label>Mão de obra por receita (R$)</Label><Input key={'l' + productId + (recipe?.labor_cost ?? 0)} type="number" className="w-36" defaultValue={recipe?.labor_cost ?? 0} onBlur={e => Number(e.target.value) !== Number(recipe?.labor_cost ?? 0) && setRecipeField({ labor_cost: Number(e.target.value) })} /></div>
-              <div><Label>Custos indiretos (gás, energia) R$</Label><Input key={'o' + productId + (recipe?.overhead_cost ?? 0)} type="number" className="w-36" defaultValue={recipe?.overhead_cost ?? 0} onBlur={e => Number(e.target.value) !== Number(recipe?.overhead_cost ?? 0) && setRecipeField({ overhead_cost: Number(e.target.value) })} /></div>
-              <div><Label>Perda esperada (%)</Label><Input key={'p' + productId + (recipe?.loss_pct ?? 0)} type="number" className="w-28" defaultValue={recipe?.loss_pct ?? 0} onBlur={e => Number(e.target.value) !== Number(recipe?.loss_pct ?? 0) && setRecipeField({ loss_pct: Number(e.target.value) })} /></div>
+              <div><Label>Rendimento da receita (cookies)</Label><Input readOnly={readOnly} key={productId + (recipe?.yield_units ?? 1)} type="number" className="w-40" defaultValue={recipe?.yield_units ?? 1} onBlur={readOnly ? undefined : (e => setYield(Number(e.target.value)))} /></div>
+              <div><Label>Mão de obra por receita (R$)</Label><Input readOnly={readOnly} key={'l' + productId + (recipe?.labor_cost ?? 0)} type="number" className="w-36" defaultValue={recipe?.labor_cost ?? 0} onBlur={readOnly ? undefined : (e => Number(e.target.value) !== Number(recipe?.labor_cost ?? 0) && setRecipeField({ labor_cost: Number(e.target.value) }))} /></div>
+              <div><Label>Custos indiretos (gás, energia) R$</Label><Input readOnly={readOnly} key={'o' + productId + (recipe?.overhead_cost ?? 0)} type="number" className="w-36" defaultValue={recipe?.overhead_cost ?? 0} onBlur={readOnly ? undefined : (e => Number(e.target.value) !== Number(recipe?.overhead_cost ?? 0) && setRecipeField({ overhead_cost: Number(e.target.value) }))} /></div>
+              <div><Label>Perda esperada (%)</Label><Input readOnly={readOnly} key={'p' + productId + (recipe?.loss_pct ?? 0)} type="number" className="w-28" defaultValue={recipe?.loss_pct ?? 0} onBlur={readOnly ? undefined : (e => Number(e.target.value) !== Number(recipe?.loss_pct ?? 0) && setRecipeField({ loss_pct: Number(e.target.value) }))} /></div>
               {recipe && product && (() => { const c = recipeCost({ product_id: productId, yield_units: recipe.yield_units, labor_cost: recipe.labor_cost, overhead_cost: recipe.overhead_cost, loss_pct: recipe.loss_pct, items: recipe.factory_recipe_items }, ingredients); const pkg = c.perUnit * product.cookies_per_package; return <>
                 <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo da receita</p><p className="text-lg font-bold">{money(c.total)}</p><p className="text-xs text-muted-foreground">insumos {money(c.ingredients)} · mão de obra {money(c.labor)} · indiretos {money(c.overhead)}</p><p className="text-xs text-muted-foreground">rende {num(c.goodYield)} bons</p></CardContent></Card>
                 <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo por cookie</p><p className="text-lg font-bold text-primary">{money(c.perUnit, 4)}</p></CardContent></Card>
@@ -191,11 +193,11 @@ export default function Factory() {
             <Table><TableHeader><TableRow><TableHead>Ingrediente</TableHead><TableHead className="text-right">Quantidade na receita</TableHead><TableHead className="text-right">Custo</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{recipe?.factory_recipe_items.map(it => { const ing = ingById(it.ingredient_id); return <TableRow key={it.id}>
                 <TableCell>{ing?.name ?? '—'}</TableCell>
-                <TableCell className="text-right"><div className="flex items-center justify-end gap-1"><Input className="w-28 text-right" defaultValue={it.quantity} onBlur={e => Number(e.target.value) !== Number(it.quantity) && setItemQty(it.id, Number(e.target.value))} /><span className="text-xs text-muted-foreground">{ing?.unit}</span></div></TableCell>
+                <TableCell className="text-right"><div className="flex items-center justify-end gap-1"><Input readOnly={readOnly} className="w-28 text-right" defaultValue={it.quantity} onBlur={readOnly ? undefined : (e => Number(e.target.value) !== Number(it.quantity) && setItemQty(it.id, Number(e.target.value)))} /><span className="text-xs text-muted-foreground">{ing?.unit}</span></div></TableCell>
                 <TableCell className="text-right">{money(ing ? ingredientCostPerUnit(ing) * it.quantity : 0)}</TableCell>
                 <TableCell><Button mutation size="icon" variant="ghost" aria-label="Remover" onClick={() => removeItem(it.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>
               </TableRow>; })}</TableBody></Table>
-            <Select value="" onValueChange={addItem}><SelectTrigger className="w-72"><SelectValue placeholder="+ Adicionar ingrediente" /></SelectTrigger><SelectContent>{ingredients.filter(i => !recipe?.factory_recipe_items.some(it => it.ingredient_id === i.id)).map(i => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}</SelectContent></Select>
+            {!readOnly && <Select value="" onValueChange={addItem}><SelectTrigger className="w-72"><SelectValue placeholder="+ Adicionar ingrediente" /></SelectTrigger><SelectContent>{ingredients.filter(i => !recipe?.factory_recipe_items.some(it => it.ingredient_id === i.id)).map(i => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}</SelectContent></Select>}
           </>}
         </TabsContent>
 
@@ -214,7 +216,7 @@ export default function Factory() {
               <TableHeader><TableRow><TableHead>Produto</TableHead>{units.map(u => <TableHead key={u.id} className="text-right">{u.name}</TableHead>)}<TableHead className="text-right">Total</TableHead></TableRow></TableHeader>
               <TableBody>{products.map(p => <TableRow key={p.id}>
                 <TableCell className="font-medium">{p.name}</TableCell>
-                {units.map(u => <TableCell key={u.id} className="text-right"><Input key={date + qty(u.id, p.id)} type="number" min={0} className="ml-auto w-20 text-right" defaultValue={qty(u.id, p.id) || ''} onBlur={e => Number(e.target.value || 0) !== qty(u.id, p.id) && setForecast(u.id, p.id, Number(e.target.value || 0))} /></TableCell>)}
+                {units.map(u => <TableCell key={u.id} className="text-right"><Input readOnly={readOnly} key={date + qty(u.id, p.id)} type="number" min={0} className="ml-auto w-20 text-right" defaultValue={qty(u.id, p.id) || ''} onBlur={readOnly ? undefined : (e => Number(e.target.value || 0) !== qty(u.id, p.id) && setForecast(u.id, p.id, Number(e.target.value || 0)))} /></TableCell>)}
                 <TableCell className="text-right font-semibold">{num(forecasts.filter(f => f.product_id === p.id).reduce((s, f) => s + Number(f.quantity), 0))}</TableCell>
               </TableRow>)}</TableBody></Table>}</CardContent></Card>
 

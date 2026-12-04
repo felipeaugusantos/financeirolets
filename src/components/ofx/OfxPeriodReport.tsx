@@ -192,7 +192,7 @@ export default function OfxPeriodReport({
               {interactive && selectedCount > 0 && (
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="text-[11px]">{selectedCount} selecionada(s)</Badge>
-                  <Button size="sm" className="gap-1.5 rounded-xl h-8" disabled={busy} onClick={onCreateSelected}>
+                  <Button mutation size="sm" className="gap-1.5 rounded-xl h-8" disabled={busy} onClick={onCreateSelected}>
                     <PlusCircle className="h-3.5 w-3.5" /> Criar lançamentos
                   </Button>
                 </div>
@@ -271,7 +271,7 @@ export default function OfxPeriodReport({
                         </td>
                         {interactive && (
                           <td className="py-1.5 text-right whitespace-nowrap">
-                            <Button
+                            <Button mutation
                               size="sm"
                               variant="outline"
                               className="gap-1.5 rounded-xl h-7"
@@ -297,7 +297,7 @@ export default function OfxPeriodReport({
                   Linhas processadas ({data.criados.length + data.vinculados.length + data.ignorados.length})
                 </p>
                 {onDeleteAllLinks && (data.criados.length + data.vinculados.length) > 0 && (
-                  <Button
+                  <Button mutation
                     size="sm"
                     variant="outline"
                     className="gap-1.5 rounded-xl h-8 border-destructive/40 text-destructive"
@@ -347,12 +347,12 @@ export default function OfxPeriodReport({
                                 </Button>
                               )}
                               {onUnlink && (
-                                <Button size="sm" variant="ghost" className="gap-1.5 rounded-xl h-7" disabled={busy} onClick={() => onUnlink(e)}>
+                                <Button mutation size="sm" variant="ghost" className="gap-1.5 rounded-xl h-7" disabled={busy} onClick={() => onUnlink(e)}>
                                   <Link2Off className="h-3.5 w-3.5" /> {criado ? 'Cancelar/estornar' : 'Reabrir'}
                                 </Button>
                               )}
                               {onDeleteLink && e.transaction_id && (
-                                <Button
+                                <Button mutation
                                   size="sm"
                                   variant="ghost"
                                   className="gap-1.5 rounded-xl h-7 text-destructive"
