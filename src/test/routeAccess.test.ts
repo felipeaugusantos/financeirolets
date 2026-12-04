@@ -11,6 +11,11 @@ describe('routeAccess', () => {
       expect(canAccessPath(p, [])).toBe(false);
     }
   });
+  it('consulta total vê conciliação e auditoria', () => {
+    expect(canAccessPath('/conciliacao', ['consulta'])).toBe(true);
+    expect(canAccessPath('/auditoria', ['consulta'])).toBe(true);
+  });
+
   it('auditoria é só admin', () => {
     expect(canAccessPath('/auditoria', ['admin'])).toBe(true);
     expect(canAccessPath('/auditoria', ['financeiro'])).toBe(false);

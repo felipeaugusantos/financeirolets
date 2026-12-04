@@ -148,6 +148,20 @@
       "when": 1796400423582,
       "tag": "0020_saipos_postings_perf",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796404984964,
+      "tag": "0021_add_consulta_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796405005496,
+      "tag": "0022_consulta_read_policies",
+      "breakpoints": true
     }
   ]
 }

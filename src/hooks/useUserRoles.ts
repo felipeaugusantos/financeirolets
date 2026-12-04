@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-export type AppRole = 'admin' | 'financeiro' | 'gerente_unidade' | 'operador' | 'vendedor';
+export type AppRole = 'admin' | 'financeiro' | 'gerente_unidade' | 'operador' | 'vendedor' | 'consulta';
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: 'Administrador',
@@ -10,6 +10,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   gerente_unidade: 'Gerente de Unidade',
   operador: 'Operador',
   vendedor: 'Vendedor',
+  consulta: 'Consulta total (somente leitura)',
 };
 
 export const ROLE_OPTIONS: { value: AppRole; label: string }[] = [
@@ -18,6 +19,7 @@ export const ROLE_OPTIONS: { value: AppRole; label: string }[] = [
   { value: 'gerente_unidade', label: ROLE_LABELS.gerente_unidade },
   { value: 'operador', label: ROLE_LABELS.operador },
   { value: 'vendedor', label: ROLE_LABELS.vendedor },
+  { value: 'consulta', label: ROLE_LABELS.consulta },
 ];
 
 export interface UserWithRoles {
@@ -139,5 +141,6 @@ export function useCurrentUserRoles() {
 
   const isAdmin = roles.includes('admin');
   const isFinanceiro = roles.includes('financeiro');
-  return { roles, loading, isAdmin, isFinanceiro };
+  const isConsulta = roles.includes('consulta');
+  return { roles, loading, isAdmin, isFinanceiro, isConsulta };
 }

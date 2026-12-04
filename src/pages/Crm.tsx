@@ -71,7 +71,7 @@ export default function Crm() {
   const isOrders = location.pathname.endsWith('/pedidos');
   const isProducts = location.pathname.endsWith('/produtos');
   const isClients = location.pathname.endsWith('/clientes');
-  const canUse = roles.some(r => ['admin', 'gerente_unidade', 'vendedor'].includes(r));
+  const canUse = roles.some(r => ['admin', 'gerente_unidade', 'vendedor', 'consulta'].includes(r));
   const loading = companies.loading || opportunities.loading || activities.loading || contacts.loading;
   const unitOptions = useMemo(() => units.data.filter(u => u.active).map(u => ({ value: u.id, label: u.name })), [units.data]);
   const companyOptions = useMemo(() => companies.data.filter(c => c.active && !c.do_not_contact).map(c => ({ value: c.id, label: c.name })), [companies.data]);

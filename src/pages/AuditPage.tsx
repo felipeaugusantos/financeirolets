@@ -4,8 +4,9 @@ import { useCurrentUserRoles } from '@/hooks/useUserRoles';
 
 export default function AuditPage() {
   const navigate = useNavigate();
-  const { isAdmin, loading } = useCurrentUserRoles();
+  const { isAdmin: adminRole, isConsulta, loading } = useCurrentUserRoles();
   if (loading) return null;
+  const isAdmin = adminRole || isConsulta;
   if (!isAdmin) {
     return (
       <div className="p-8 text-center text-muted-foreground">

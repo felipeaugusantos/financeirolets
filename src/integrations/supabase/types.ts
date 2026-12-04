@@ -3035,6 +3035,7 @@ export type Database = {
         | "gerente_unidade"
         | "operador"
         | "vendedor"
+        | "consulta"
       category_type: "receita" | "despesa"
       partner_type: "fornecedor" | "cliente" | "ambos"
       payment_method:
@@ -3189,6 +3190,7 @@ export const Constants = {
         "gerente_unidade",
         "operador",
         "vendedor",
+        "consulta",
       ],
       category_type: ["receita", "despesa"],
       partner_type: ["fornecedor", "cliente", "ambos"],

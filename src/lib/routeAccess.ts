@@ -5,12 +5,12 @@ import type { AppRole } from '@/hooks/useUserRoles';
  * Admin/Financeiro e a auditoria é só Admin. A RLS continua sendo a barreira real; isto só evita
  * telas quebradas/vazias e vazamento de navegação. Rotas fora da lista seguem abertas a qualquer logado.
  */
-export const RECONCILIATION_ROLES: AppRole[] = ['admin', 'financeiro'];
+export const RECONCILIATION_ROLES: AppRole[] = ['admin', 'financeiro', 'consulta'];
 export const ADMIN_ROLES: AppRole[] = ['admin'];
 
 const RESTRICTED_PREFIXES: { prefix: string; roles: AppRole[] }[] = [
   { prefix: '/conciliacao', roles: RECONCILIATION_ROLES },
-  { prefix: '/auditoria', roles: ADMIN_ROLES },
+  { prefix: '/auditoria', roles: [...ADMIN_ROLES, 'consulta'] },
 ];
 
 export function rolesRequiredForPath(pathname: string): AppRole[] | null {
