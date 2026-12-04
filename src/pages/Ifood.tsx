@@ -107,6 +107,15 @@ export default function Ifood() {
           <SelectTrigger className="w-52"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="all">Todas as lojas</SelectItem>{stores.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
         </Select>
+        {canPost && store && <Button variant="outline" size="sm" disabled={busy} onClick={async () => {
+          setBusy(true);
+          const [y, m] = month.split('-').map(Number);
+          const to = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+          const { data, error } = await supabase.functions.invoke('ifood-financial-sync', { body: { storeId: store.id, from: `${month}-01`, to: to > today ? today : to } });
+          setBusy(false);
+          if (error || data?.error) toast({ title: 'Sincronização falhou', description: data?.error ?? 'O iFood não respondeu como esperado.', variant: 'destructive' });
+          else { toast({ title: 'iFood sincronizado' }); setReload(r => r + 1); }
+        }}>Sincronizar API</Button>}
         {canPost && store && <IfoodSheetImport storeId={store.id} storeName={store.name} onDone={() => setReload((r) => r + 1)} />}
         {canPost && !store && <span className="text-xs text-muted-foreground">{stores.length ? 'Escolha uma loja para importar a planilha' : 'Cadastre as lojas em Configurações › Lojas iFood'}</span>}
       </div>
