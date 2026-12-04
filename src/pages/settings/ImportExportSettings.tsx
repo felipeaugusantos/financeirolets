@@ -296,7 +296,7 @@ export default function ImportExportSettings({ onBack }: { onBack: () => void })
               reimportados</strong>. Nada é apagado — as linhas suspeitas ficam listadas para revisão.
             </p>
             <input ref={fileRef} type="file" accept=".csv,text/csv,.txt" className="hidden" onChange={handleImportCSV} />
-            <Button
+            <Button mutation
               variant="outline"
               className="w-full gap-2 rounded-xl"
               onClick={() => {

@@ -35,7 +35,7 @@ export function DistributionFunnel() {
             <div className="font-medium">{o.crm_companies?.name ?? 'Cliente'}</div>
             <div className="text-xs text-muted-foreground">{o.quantity_boxes} cx · {money(Number(o.total_amount))}</div>
             {o.delivery_date && <div className="text-xs">Entrega {o.delivery_date.split('-').reverse().join('/')} {d.kind === 'late' && <Badge variant="destructive">atrasado</Badge>}{d.kind === 'today' && <Badge>hoje</Badge>}</div>}
-            {s.next && <Button size="sm" variant="secondary" className="w-full" onClick={() => void move(o, s.next!)}>{s.next === 'em_producao' ? 'Enviar à produção' : 'Saiu para entrega'}</Button>}
+            {s.next && <Button mutation size="sm" variant="secondary" className="w-full" onClick={() => void move(o, s.next!)}>{s.next === 'em_producao' ? 'Enviar à produção' : 'Saiu para entrega'}</Button>}
           </div>; })}
         </CardContent></Card>)}
     </div>

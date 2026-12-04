@@ -57,11 +57,11 @@ export function StoreSales({ units }: { units: { id: string; name: string }[] })
       <div><label className="text-xs">Mês</label><Input type="month" value={month} onChange={e => setMonth(e.target.value)} className="w-40" /></div>
       <div><label className="text-xs">Loja da planilha Saipos</label><Select value={unit} onValueChange={setUnit}><SelectTrigger className="w-48"><SelectValue placeholder="Escolha a loja" /></SelectTrigger><SelectContent>{units.map(u => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}</SelectContent></Select></div>
       <input ref={ref} type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={e => void read(e.target.files?.[0])} />
-      <Button disabled={!unit} onClick={() => ref.current?.click()}><FileUp className="h-4 w-4 mr-1" />Importar vendas Saipos</Button>
+      <Button mutation disabled={!unit} onClick={() => ref.current?.click()}><FileUp className="h-4 w-4 mr-1" />Importar vendas Saipos</Button>
     </div>
     {preview && <Card><CardContent className="pt-4 flex flex-wrap items-center gap-3 text-sm">
       <span>{preview.sales.length} vendas em <b>{preview.file}</b> · total {money(preview.sales.reduce((a, s) => a + s.gross, 0))} para {unitName(unit)}</span>
-      <Button size="sm" onClick={() => void save()}>Confirmar importação</Button><Button size="sm" variant="ghost" onClick={() => setPreview(null)}>Cancelar</Button>
+      <Button mutation size="sm" onClick={() => void save()}>Confirmar importação</Button><Button size="sm" variant="ghost" onClick={() => setPreview(null)}>Cancelar</Button>
     </CardContent></Card>}
     <div className="grid gap-3 md:grid-cols-3">
       {(['saipos', 'ifood'] as const).map(c => <Card key={c}><CardHeader className="pb-1"><CardTitle className="text-sm">{c === 'saipos' ? 'Saipos (balcão/delivery próprio)' : 'iFood'}</CardTitle></CardHeader>

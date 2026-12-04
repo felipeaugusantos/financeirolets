@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { WriteVisibilityProvider } from '@/contexts/WriteVisibilityContext';
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AppLayout } from "@/components/AppLayout";
 import { RoleRoute } from "@/components/RoleRoute";
@@ -49,6 +50,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (loading) return <PageFallback />;
   if (!user) return <Navigate to="/login" replace />;
   return (
+    <WriteVisibilityProvider key={user.id}>
     <AppLayout>
       <RoleRoute>
         <ErrorBoundary resetKey={pathname}>
@@ -56,6 +58,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
         </ErrorBoundary>
       </RoleRoute>
     </AppLayout>
+    </WriteVisibilityProvider>
   );
 }
 

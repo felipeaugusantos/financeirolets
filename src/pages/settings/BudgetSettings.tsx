@@ -141,7 +141,7 @@ export default function BudgetSettings({ onBack }: { onBack: () => void }) {
               </Select>
             </div>
             <div className="md:col-span-2 flex items-end justify-end">
-              <Button variant="outline" onClick={() => setCopyOpen(true)} className="gap-2">
+              <Button mutation variant="outline" onClick={() => setCopyOpen(true)} className="gap-2">
                 <Copy className="h-4 w-4" /> Copiar de {year - 1}
               </Button>
             </div>
@@ -240,7 +240,7 @@ export default function BudgetSettings({ onBack }: { onBack: () => void }) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCopyOpen(false)}>Cancelar</Button>
-            <Button onClick={handleCopy}>Aplicar</Button>
+            <Button mutation onClick={handleCopy}>Aplicar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

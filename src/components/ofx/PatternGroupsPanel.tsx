@@ -111,7 +111,7 @@ export default function PatternGroupsPanel({
                       {brl(g.total)}
                     </td>
                     <td className="p-2 text-right space-x-1 whitespace-nowrap">
-                      <Button
+                      <Button mutation
                         size="sm"
                         variant="outline"
                         className="h-7 rounded-xl gap-1 text-[11px]"
@@ -123,7 +123,7 @@ export default function PatternGroupsPanel({
                       >
                         <Wand2 className="h-3 w-3" /> Criar regra
                       </Button>
-                      <Button
+                      <Button mutation
                         size="sm"
                         variant="ghost"
                         className="h-7 rounded-xl gap-1 text-[11px]"

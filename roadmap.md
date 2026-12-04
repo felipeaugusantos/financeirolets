@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Hide all write controls for Consulta total; keep read/export controls and database policies unchanged; validate automated regressions and authenticated read-only navigation.
 - [x] Add CRM events with date, location, notes and status; link opportunities/proposals; automated validation and authenticated desktop/mobile form checks without financial writes. Real event creation/PDF validation awaits event details from the user.
 - [x] Sprint 2a: PDF/spreadsheet tools load on demand; batch OFX rule from selected lines (admin/financeiro), tests added.
 - [x] Sprint 3a: card statement preview table extracted into its own component (behavior unchanged, tests pass).

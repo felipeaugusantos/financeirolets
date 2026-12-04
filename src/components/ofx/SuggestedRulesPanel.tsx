@@ -112,7 +112,7 @@ export default function SuggestedRulesPanel({
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <Button
+              <Button mutation
                 size="sm"
                 variant="outline"
                 className="h-7 gap-1 rounded-xl text-[11px]"

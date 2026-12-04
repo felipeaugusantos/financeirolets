@@ -145,7 +145,7 @@ export default function SelectWithAdd({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSave} disabled={saving || !name.trim()}>
+            <Button mutation onClick={handleSave} disabled={saving || !name.trim()}>
               {saving ? 'Salvando...' : 'Salvar'}
             </Button>
           </DialogFooter>

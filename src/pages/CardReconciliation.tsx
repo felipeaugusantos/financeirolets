@@ -424,7 +424,7 @@ export default function CardReconciliation() {
                 className="hidden"
                 onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
               />
-              <Button variant="outline" className="w-full gap-1.5" disabled={busy} onClick={() => fileRef.current?.click()}>
+              <Button mutation variant="outline" className="w-full gap-1.5" disabled={busy} onClick={() => fileRef.current?.click()}>
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                 Escolher planilha
               </Button>
@@ -441,7 +441,7 @@ export default function CardReconciliation() {
               {pending.length} pendente(s) · {brl(totalPending)}
             </Badge>
           </CardTitle>
-          <Button size="sm" className="gap-1.5" disabled={busy || selected.size === 0} onClick={createSelected}>
+          <Button mutation size="sm" className="gap-1.5" disabled={busy || selected.size === 0} onClick={createSelected}>
             <PlusCircle className="h-4 w-4" /> Criar lançamentos
           </Button>
         </CardHeader>
@@ -703,10 +703,10 @@ export default function CardReconciliation() {
               {!checked && preview && <span className="text-xs text-muted-foreground self-center">Verificando linhas já importadas…</span>}
               {progress && <span className="text-xs text-muted-foreground self-center">Lançando {progress.done}/{progress.total}…</span>}
               <Button variant="outline" disabled={busy} onClick={closeImport}>Cancelar</Button>
-              <Button variant="outline" disabled={busy || !checked || included.length === 0} onClick={() => confirmImport(false)}>
+              <Button mutation variant="outline" disabled={busy || !checked || included.length === 0} onClick={() => confirmImport(false)}>
                 Salvar como pendentes
               </Button>
-              <Button disabled={busy || !checked || readyToLaunch.length === 0} onClick={() => confirmImport(true)} className="gap-1.5">
+              <Button mutation disabled={busy || !checked || readyToLaunch.length === 0} onClick={() => confirmImport(true)} className="gap-1.5">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 Lançar {readyToLaunch.length} valor(es)
               </Button>

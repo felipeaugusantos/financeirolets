@@ -161,15 +161,15 @@ export default function Factory() {
             <div><Label>Tipo</Label><Select value={newIng.kind} onValueChange={kind => setNewIng({ ...newIng, kind })}><SelectTrigger className="w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="ingrediente">Ingrediente</SelectItem><SelectItem value="embalagem">Embalagem</SelectItem></SelectContent></Select></div>
             <div><Label>Tamanho da embalagem</Label><Input type="number" className="w-36" value={newIng.package_size} onChange={e => setNewIng({ ...newIng, package_size: e.target.value })} /></div>
             <div><Label>Preço da embalagem (R$)</Label><Input className="w-36" value={newIng.package_cost} onChange={e => setNewIng({ ...newIng, package_cost: e.target.value })} /></div>
-            <Button onClick={addIngredient}><Plus className="mr-1 h-4 w-4" />Adicionar</Button>
+            <Button mutation onClick={addIngredient}><Plus className="mr-1 h-4 w-4" />Adicionar</Button>
           </div>
           <Table><TableHeader><TableRow><TableHead>Ingrediente</TableHead><TableHead className="text-right">Embalagem</TableHead><TableHead className="text-right">Preço</TableHead><TableHead className="text-right">Custo por medida</TableHead><TableHead>Última compra</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{ingredients.map(i => <TableRow key={i.id}>
               <TableCell>{i.name}{i.kind === 'embalagem' && <Badge variant="outline" className="ml-2">Embalagem</Badge>}</TableCell><TableCell className="text-right">{num(i.package_size)} {i.unit}</TableCell>
               <TableCell className="text-right"><Input className="ml-auto w-28 text-right" defaultValue={i.package_cost} onBlur={e => Number(e.target.value) !== Number(i.package_cost) && updateIngredient(i.id, { package_cost: Number(e.target.value) })} /></TableCell>
               <TableCell className="text-right">{money(ingredientCostPerUnit(i), 4)} / {i.unit}</TableCell>
-              <TableCell><Button size="sm" variant="outline" onClick={() => setBuyFor(i)}>Pela conta a pagar</Button>{linked[i.id]?.date && <span className="block text-xs text-muted-foreground">{linked[i.id]!.date!.split('-').reverse().join('/')} · {payables.find(p => p.id === linked[i.id]?.tx)?.description ?? 'conta vinculada'}</span>}</TableCell>
-              <TableCell><Button size="icon" variant="ghost" aria-label="Arquivar" onClick={() => updateIngredient(i.id, { active: false })}><Trash2 className="h-4 w-4" /></Button></TableCell>
+              <TableCell><Button mutation size="sm" variant="outline" onClick={() => setBuyFor(i)}>Pela conta a pagar</Button>{linked[i.id]?.date && <span className="block text-xs text-muted-foreground">{linked[i.id]!.date!.split('-').reverse().join('/')} · {payables.find(p => p.id === linked[i.id]?.tx)?.description ?? 'conta vinculada'}</span>}</TableCell>
+              <TableCell><Button mutation size="icon" variant="ghost" aria-label="Arquivar" onClick={() => updateIngredient(i.id, { active: false })}><Trash2 className="h-4 w-4" /></Button></TableCell>
             </TableRow>)}</TableBody></Table>
         </TabsContent>
 
@@ -193,7 +193,7 @@ export default function Factory() {
                 <TableCell>{ing?.name ?? '—'}</TableCell>
                 <TableCell className="text-right"><div className="flex items-center justify-end gap-1"><Input className="w-28 text-right" defaultValue={it.quantity} onBlur={e => Number(e.target.value) !== Number(it.quantity) && setItemQty(it.id, Number(e.target.value))} /><span className="text-xs text-muted-foreground">{ing?.unit}</span></div></TableCell>
                 <TableCell className="text-right">{money(ing ? ingredientCostPerUnit(ing) * it.quantity : 0)}</TableCell>
-                <TableCell><Button size="icon" variant="ghost" aria-label="Remover" onClick={() => removeItem(it.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>
+                <TableCell><Button mutation size="icon" variant="ghost" aria-label="Remover" onClick={() => removeItem(it.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>
               </TableRow>; })}</TableBody></Table>
             <Select value="" onValueChange={addItem}><SelectTrigger className="w-72"><SelectValue placeholder="+ Adicionar ingrediente" /></SelectTrigger><SelectContent>{ingredients.filter(i => !recipe?.factory_recipe_items.some(it => it.ingredient_id === i.id)).map(i => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}</SelectContent></Select>
           </>}
@@ -202,7 +202,7 @@ export default function Factory() {
         <TabsContent value="producao" className="space-y-4">
           <div><Label>Dia da produção</Label><Input type="date" className="w-44" value={date} onChange={e => setDate(e.target.value)} /></div>
           <Card className="rounded-2xl"><CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"><CardTitle className="text-base">Pedidos com entrega até {horizon.split('-').reverse().join('/')}</CardTitle>
-            <div className="flex gap-2"><Button size="sm" variant="outline" className="gap-1" onClick={() => void printRomaneio()}><FileDown className="h-4 w-4" />Romaneio do dia</Button>{demandOrders.some(o => o.status === 'pendente') && <Button size="sm" onClick={() => void startProduction()}>Iniciar produção</Button>}</div></CardHeader>
+            <div className="flex gap-2"><Button size="sm" variant="outline" className="gap-1" onClick={() => void printRomaneio()}><FileDown className="h-4 w-4" />Romaneio do dia</Button>{demandOrders.some(o => o.status === 'pendente') && <Button mutation size="sm" onClick={() => void startProduction()}>Iniciar produção</Button>}</div></CardHeader>
             <CardContent>{!demandOrders.length ? <p className="text-sm text-muted-foreground">Nenhum pedido pendente para esta fornada.</p> : <Table>
               <TableHeader><TableRow><TableHead>Entrega</TableHead><TableHead>Unidade</TableHead><TableHead>Produtos</TableHead><TableHead>Situação</TableHead></TableRow></TableHeader>
               <TableBody>{demandOrders.map(o => <TableRow key={o.id}><TableCell>{(o.delivery_date ?? '').split('-').reverse().join('/')}</TableCell><TableCell>{units.find(u => u.id === o.unit_id)?.name ?? '—'}</TableCell>
@@ -242,7 +242,7 @@ export default function Factory() {
             <div><Label>Quantidade comprada ({buyFor?.unit})</Label><Input type="number" min={0} value={buy.qty} onChange={e => setBuy({ ...buy, qty: e.target.value })} placeholder="ex.: 50000 para 50 kg" /></div>
             {(() => { const tx = payables.find(p => p.id === buy.tx); const c = tx && purchaseToIngredient(Number(tx.amount), Number(buy.qty)); return c ? <p>Novo custo: <strong>{money(c.costPerUnit, 4)} por {buyFor?.unit}</strong>. A conta a pagar não é alterada.</p> : null; })()}
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setBuyFor(null)}>Voltar</Button><Button onClick={() => void registerPurchase()}>Atualizar custo</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setBuyFor(null)}>Voltar</Button><Button mutation onClick={() => void registerPurchase()}>Atualizar custo</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

@@ -134,11 +134,11 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
           <BillFilters filters={filters} onChange={setFilters} />
         </div>
         <div className="flex gap-2 shrink-0">
-          <Button size="sm" variant="outline" className="gap-1.5" onClick={handleGenerate} disabled={generating}>
+          <Button mutation size="sm" variant="outline" className="gap-1.5" onClick={handleGenerate} disabled={generating}>
             <RefreshCw className={`h-4 w-4 ${generating ? 'animate-spin' : ''}`} />
             Gerar Recorrências
           </Button>
-          <Button size="sm" className="gap-1.5" onClick={() => setNewTxOpen(true)}>
+          <Button mutation size="sm" className="gap-1.5" onClick={() => setNewTxOpen(true)}>
             <Plus className="h-4 w-4" />
             Novo
           </Button>
@@ -201,7 +201,7 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
           {selected.size > 0 && (
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" onClick={clearSelection} className="text-xs h-7">Limpar</Button>
-              <Button size="sm" onClick={() => setBatchOpen(true)} className="gap-1 text-xs h-7">
+              <Button mutation size="sm" onClick={() => setBatchOpen(true)} className="gap-1 text-xs h-7">
                 <Banknote className="h-3 w-3" />
                 Baixar em lote
               </Button>
@@ -276,7 +276,7 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
                       <span className={`text-base font-bold font-heading ${tab === 'pagar' ? 'text-destructive' : 'text-success'}`}>
                         {fmt(Number(bill.net_amount))}
                       </span>
-                      <Button
+                      <Button mutation
                         size="sm"
                         variant="outline"
                         className="h-7 text-xs gap-1"
@@ -384,7 +384,7 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setPayDialog(null)}>Cancelar</Button>
-            <Button onClick={handlePay} disabled={paying}>
+            <Button mutation onClick={handlePay} disabled={paying}>
               <Banknote className="h-4 w-4 mr-1" />
               {paying ? 'Processando...' : 'Confirmar'}
             </Button>

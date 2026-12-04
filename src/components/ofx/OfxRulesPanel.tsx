@@ -224,7 +224,7 @@ export default function OfxRulesPanel({
             </p>
           </div>
         </div>
-        <Button size="sm" variant="outline" className="gap-1.5 rounded-xl" onClick={() => startNew(defaultPattern)}>
+        <Button mutation size="sm" variant="outline" className="gap-1.5 rounded-xl" onClick={() => startNew(defaultPattern)}>
           <Plus className="h-4 w-4" /> Nova regra
         </Button>
       </CardHeader>
@@ -266,29 +266,29 @@ export default function OfxRulesPanel({
               </p>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <Button
+              <Button mutation
                 size="icon" variant="ghost" onClick={() => movePriority(r, -10)}
                 aria-label="Aplicar antes (mais prioridade)" title="Aplicar antes das outras"
               >
                 <ArrowUp className="h-4 w-4 text-muted-foreground" />
               </Button>
-              <Button
+              <Button mutation
                 size="icon" variant="ghost" onClick={() => movePriority(r, 10)}
                 aria-label="Aplicar depois (menos prioridade)" title="Aplicar depois das outras"
               >
                 <ArrowDown className="h-4 w-4 text-muted-foreground" />
               </Button>
-              <Button
+              <Button mutation
                 size="icon" variant="ghost" onClick={() => toggleActive(r)}
                 aria-label={r.active === false ? 'Ativar regra' : 'Desativar regra'}
                 title={r.active === false ? 'Ativar regra' : 'Desativar regra'}
               >
                 <Power className={`h-4 w-4 ${r.active === false ? 'text-muted-foreground' : 'text-secondary'}`} />
               </Button>
-              <Button size="icon" variant="ghost" onClick={() => startEdit(r)} aria-label="Editar regra">
+              <Button mutation size="icon" variant="ghost" onClick={() => startEdit(r)} aria-label="Editar regra">
                 <Pencil className="h-4 w-4 text-muted-foreground" />
               </Button>
-              <Button size="icon" variant="ghost" onClick={() => setConfirmDelete(r)} aria-label="Excluir regra">
+              <Button mutation size="icon" variant="ghost" onClick={() => setConfirmDelete(r)} aria-label="Excluir regra">
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </div>
@@ -446,7 +446,7 @@ export default function OfxRulesPanel({
                     Divide o lançamento entre unidades/frentes. Precisa fechar 100%.
                   </p>
                 </div>
-                <Button
+                <Button mutation
                   size="sm" variant="outline" className="rounded-xl"
                   onClick={() => setAllocs([...allocs, { unit_id: null, front_id: null, percentage: 50 }])}
                 >
@@ -483,7 +483,7 @@ export default function OfxRulesPanel({
                     onChange={e => setAllocs(allocs.map((x, j) =>
                       j === i ? { ...x, percentage: e.target.value === '' ? 0 : Number(e.target.value) } : x))}
                   />
-                  <Button
+                  <Button mutation
                     size="icon" variant="ghost" aria-label="Remover linha do rateio"
                     onClick={() => setAllocs(allocs.filter((_, j) => j !== i))}
                   >
@@ -502,7 +502,7 @@ export default function OfxRulesPanel({
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={save} disabled={saving}>
+            <Button mutation onClick={save} disabled={saving}>
               {saving ? 'Salvando...' : editing ? 'Salvar alterações' : 'Salvar regra'}
             </Button>
           </DialogFooter>

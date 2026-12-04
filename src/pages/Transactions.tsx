@@ -160,11 +160,11 @@ export default function Transactions({ accountingCategory }: { accountingCategor
           <p className="text-sm text-muted-foreground">{accountingCategory ? 'DRE contábil' : 'Receitas e despesas'}</p>
         </div>
         <div className="flex gap-2">
-          {!accountingCategory && <Button variant="outline" className="rounded-xl gap-2" onClick={() => setCardSaleOpen(true)}>
+          {!accountingCategory && <Button mutation variant="outline" className="rounded-xl gap-2" onClick={() => setCardSaleOpen(true)}>
             <CreditCard className="h-4 w-4" />
             <span className="hidden sm:inline">Venda no cartão</span>
           </Button>}
-          <Button className="rounded-xl gap-2" onClick={handleNew} aria-label="Novo lançamento">
+          <Button mutation className="rounded-xl gap-2" onClick={handleNew} aria-label="Novo lançamento">
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">Novo</span>
           </Button>
@@ -253,7 +253,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
               </span>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <Button
+              <Button mutation
                 size="sm"
                 variant="outline"
                 className="rounded-xl gap-1"
@@ -263,7 +263,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
                 <Undo2 className="h-3 w-3" /> Desfazer
                 {history.undoStack.length > 1 && <span className="text-muted-foreground">({history.undoStack.length})</span>}
               </Button>
-              <Button
+              <Button mutation
                 size="sm"
                 variant="outline"
                 className="rounded-xl gap-1"
@@ -273,7 +273,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
                 <Redo2 className="h-3 w-3" /> Refazer
                 {history.redoStack.length > 1 && <span className="text-muted-foreground">({history.redoStack.length})</span>}
               </Button>
-              <Button
+              <Button mutation
                 size="sm"
                 variant="ghost"
                 className="rounded-xl gap-1 text-muted-foreground hover:text-destructive"

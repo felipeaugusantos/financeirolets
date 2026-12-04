@@ -95,8 +95,8 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
       <div><Label>Até</Label><Input type="date" className="w-40" value={to} onChange={e => setTo(e.target.value)} /></div>
       <div><Label>Situação</Label><Select value={status} onValueChange={setStatus}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas</SelectItem>{Object.entries(statusInfo).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent></Select></div>
       <div className="ml-auto flex flex-wrap gap-2">
-        {plannedCount > 0 && <Button variant="outline" onClick={() => void fromPlan()}>Registrar plano de {dateLabel(plannedToday.date)} ({plannedCount})</Button>}
-        <Button onClick={() => setAdding(true)}><Plus className="mr-1 h-4 w-4" />Nova fornada</Button>
+        {plannedCount > 0 && <Button mutation variant="outline" onClick={() => void fromPlan()}>Registrar plano de {dateLabel(plannedToday.date)} ({plannedCount})</Button>}
+        <Button mutation onClick={() => setAdding(true)}><Plus className="mr-1 h-4 w-4" />Nova fornada</Button>
       </div>
     </div>
 
@@ -121,10 +121,10 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
           <TableCell className="text-right">{b.status === 'concluida' ? <span>{money(Number(b.real_cost))}{Math.abs(diff) >= 0.01 && <span className={`block text-xs ${diff > 0 ? 'text-destructive' : 'text-muted-foreground'}`}>{diff > 0 ? '+' : ''}{money(diff)}</span>}</span> : '—'}</TableCell>
           <TableCell><Badge variant={statusInfo[b.status]?.variant ?? 'outline'}>{statusInfo[b.status]?.label ?? b.status}</Badge></TableCell>
           <TableCell><div className="flex justify-end gap-1">
-            {b.status === 'planejada' && <Button size="sm" variant="secondary" onClick={() => void setStatusOf(b, 'produzindo')}><Play className="mr-1 h-3 w-3" />Iniciar</Button>}
+            {b.status === 'planejada' && <Button mutation size="sm" variant="secondary" onClick={() => void setStatusOf(b, 'produzindo')}><Play className="mr-1 h-3 w-3" />Iniciar</Button>}
             {(b.status === 'planejada' || b.status === 'produzindo') && <>
-              <Button size="sm" onClick={() => { setFinishing(b); setForm({ produced: String(b.planned_units), lost: '0', notes: '' }); }}><CheckCircle2 className="mr-1 h-3 w-3" />Concluir</Button>
-              <Button size="icon" variant="ghost" aria-label="Cancelar fornada" onClick={() => window.confirm('Cancelar esta fornada?') && void setStatusOf(b, 'cancelada')}><XCircle className="h-4 w-4" /></Button>
+              <Button mutation size="sm" onClick={() => { setFinishing(b); setForm({ produced: String(b.planned_units), lost: '0', notes: '' }); }}><CheckCircle2 className="mr-1 h-3 w-3" />Concluir</Button>
+              <Button mutation size="icon" variant="ghost" aria-label="Cancelar fornada" onClick={() => window.confirm('Cancelar esta fornada?') && void setStatusOf(b, 'cancelada')}><XCircle className="h-4 w-4" /></Button>
             </>}
           </div></TableCell>
         </TableRow>; })}
@@ -142,7 +142,7 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
           <div className="col-span-2"><Label>Observações</Label><Input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} /></div>
         </div>
         {preview && <p className="text-sm">Custo real: <strong>{money(preview.total)}</strong> · {money(preview.perGoodUnit, 4)} por cookie bom</p>}
-        <DialogFooter><Button variant="outline" onClick={() => setFinishing(null)}>Voltar</Button><Button onClick={() => void finish()}>Concluir</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={() => setFinishing(null)}>Voltar</Button><Button mutation onClick={() => void finish()}>Concluir</Button></DialogFooter>
       </DialogContent>
     </Dialog>
 
@@ -156,7 +156,7 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
             <div><Label>Cookies planejados</Label><Input type="number" min={1} value={newBatch.units} onChange={e => setNewBatch({ ...newBatch, units: e.target.value })} /></div>
           </div>
         </div>
-        <DialogFooter><Button variant="outline" onClick={() => setAdding(false)}>Voltar</Button><Button disabled={!newBatch.product_id || !(Number(newBatch.units) > 0)} onClick={() => void addManual()}>Registrar</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={() => setAdding(false)}>Voltar</Button><Button mutation disabled={!newBatch.product_id || !(Number(newBatch.units) > 0)} onClick={() => void addManual()}>Registrar</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </div>;

@@ -77,7 +77,7 @@ export function ItemSalesAnalysis({ units }: { units: { id: string; name: string
       {report && <>
         <Select value={unit} onValueChange={setUnit}><SelectTrigger className="w-48" aria-label="Loja do relatório"><SelectValue placeholder="Loja do relatório" /></SelectTrigger><SelectContent>{units.map(u => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}</SelectContent></Select>
         <Input type="month" aria-label="Mês do relatório" value={month} onChange={e => setMonth(e.target.value)} className="w-40" />
-        <Button variant="secondary" disabled={!unit || !month} onClick={() => void save()}><Save className="mr-1 h-4 w-4" />Salvar relatório</Button>
+        <Button mutation variant="secondary" disabled={!unit || !month} onClick={() => void save()}><Save className="mr-1 h-4 w-4" />Salvar relatório</Button>
       </>}
       <p className="text-sm text-muted-foreground">{report ? `${report.file} · ${report.from ?? '?'} a ${report.to ?? '?'}` : 'Relatório "Itens vendidos" da Saipos (.xlsx). Salve por loja e mês para comparar ao longo do tempo. O DRE não muda.'}</p>
     </CardContent></Card>

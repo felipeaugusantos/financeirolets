@@ -61,7 +61,7 @@ export function FactoryStock({ ingredients, onChanged }: { ingredients: StockIng
     </div>
     <div className="flex flex-wrap items-end gap-2">
       <Select value={filter} onValueChange={v => setFilter(v as typeof filter)}><SelectTrigger className="w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos</SelectItem><SelectItem value="ingrediente">Ingredientes</SelectItem><SelectItem value="embalagem">Embalagens</SelectItem><SelectItem value="alerta">Só alertas</SelectItem></SelectContent></Select>
-      <Button onClick={() => setForm({ ingredient_id: '', kind: 'entrada', quantity: '', notes: '' })}><Plus className="mr-1 h-4 w-4" />Registrar movimento</Button>
+      <Button mutation onClick={() => setForm({ ingredient_id: '', kind: 'entrada', quantity: '', notes: '' })}><Plus className="mr-1 h-4 w-4" />Registrar movimento</Button>
       <p className="text-xs text-muted-foreground">Fornadas concluídas dão baixa automática pela ficha técnica.</p>
     </div>
     <Table><TableHeader><TableRow><TableHead>Insumo</TableHead><TableHead>Tipo</TableHead><TableHead className="text-right">Saldo</TableHead><TableHead className="text-right">Mínimo</TableHead><TableHead className="text-right">Valor</TableHead><TableHead>Situação</TableHead><TableHead /></TableRow></TableHeader>
@@ -83,7 +83,7 @@ export function FactoryStock({ ingredients, onChanged }: { ingredients: StockIng
         <div><Label>Quantidade</Label><Input value={form.quantity} onChange={e => setForm({ ...form, quantity: e.target.value })} placeholder={form.kind === 'ajuste' ? 'ex.: -250' : 'ex.: 5000'} /></div>
         <div><Label>Observação</Label><Input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} /></div>
       </div>}
-      <DialogFooter><Button variant="outline" onClick={() => setForm(null)}>Voltar</Button><Button onClick={() => void save()}>Salvar</Button></DialogFooter>
+      <DialogFooter><Button variant="outline" onClick={() => setForm(null)}>Voltar</Button><Button mutation onClick={() => void save()}>Salvar</Button></DialogFooter>
     </DialogContent></Dialog>
 
     <Dialog open={!!kardex} onOpenChange={o => !o && setKardex(null)}><DialogContent className="max-w-2xl">

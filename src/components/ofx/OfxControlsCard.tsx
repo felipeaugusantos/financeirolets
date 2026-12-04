@@ -73,7 +73,7 @@ export default function OfxControlsCard({
       </div>
       <div className="sm:col-span-4 flex flex-wrap gap-2">
         <input ref={fileRef} type="file" accept=".ofx,.OFX,text/plain,application/x-ofx" className="hidden" onChange={onFile} />
-        <Button
+        <Button mutation
           className="gap-2 rounded-xl"
           disabled={!accountId || importing}
           onClick={() => setTimeout(() => fileRef.current?.click(), 100)}
@@ -82,7 +82,7 @@ export default function OfxControlsCard({
           {importing ? 'Lendo arquivo...' : 'Selecionar arquivo OFX'}
         </Button>
         <input ref={reprocessRef} type="file" accept=".ofx,.OFX,text/plain,application/x-ofx" className="hidden" onChange={onReprocessFile} />
-        <Button
+        <Button mutation
           variant="outline"
           className="gap-2 rounded-xl"
           disabled={!accountId || importing}
@@ -92,7 +92,7 @@ export default function OfxControlsCard({
           <RefreshCw className="h-4 w-4" />
           {importing ? 'Processando...' : 'Reprocessar arquivo OFX'}
         </Button>
-        <Button
+        <Button mutation
           variant="outline"
           className="gap-2 rounded-xl"
           disabled={!accountId || importing}
@@ -110,7 +110,7 @@ export default function OfxControlsCard({
         >
           <RotateCcw className="h-4 w-4" /> Reaplicar regras
         </Button>
-        <Button
+        <Button mutation
           variant="secondary"
           className="gap-2 rounded-xl"
           disabled={!accountId || loading || batchRunning}
@@ -120,7 +120,7 @@ export default function OfxControlsCard({
           <Zap className="h-4 w-4" /> Revalidar importados ({autoLinkableCount})
         </Button>
         {canAutoPost && (
-        <Button
+        <Button mutation
           variant="secondary"
           className="gap-2 rounded-xl"
           disabled={!accountId || loading || batchRunning || autoPostCount === 0}

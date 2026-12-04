@@ -379,15 +379,15 @@ export default function ClassicReconciliation({
                 </table>
               </div>
               <div className="flex flex-wrap items-center gap-2 border-t border-border bg-muted/30 px-3 py-2 text-[11px]">
-                <Button size="sm" className="h-7 rounded-xl gap-1 text-[11px]" disabled={!canLink} onClick={linkSelected}
+                <Button mutation size="sm" className="h-7 rounded-xl gap-1 text-[11px]" disabled={!canLink} onClick={linkSelected}
                   title={canLink ? 'Vincular a linha do extrato ao lançamento marcado' : linkHint ?? ''}>
                   <Link2 className="h-3 w-3" /> Vincular lançamentos
                 </Button>
-                <Button size="sm" variant="outline" className="h-7 rounded-xl gap-1 text-[11px]"
+                <Button mutation size="sm" variant="outline" className="h-7 rounded-xl gap-1 text-[11px]"
                   disabled={selectedEntries.length === 0 || busy} onClick={ignoreSelected}>
                   <EyeOff className="h-3 w-3" /> Ignorar lançamentos
                 </Button>
-                <Button size="sm" variant="ghost" className="h-7 rounded-xl gap-1 text-[11px]"
+                <Button mutation size="sm" variant="ghost" className="h-7 rounded-xl gap-1 text-[11px]"
                   disabled={selectedEntries.length === 0 || busy}
                   onClick={() => {
                     const ids = selectedEntries.map(v => v.entry.id);
@@ -436,7 +436,7 @@ export default function ClassicReconciliation({
                         <td className="p-2"><span className="line-clamp-1">{item.entry.memo}</span></td>
                         <td className="p-2"><span className="line-clamp-1">{tx?.description ?? '—'}</span></td>
                         <td className="p-2 text-right">
-                          <Button size="sm" variant="ghost" className="h-6 rounded-lg gap-1 text-[11px]"
+                          <Button mutation size="sm" variant="ghost" className="h-6 rounded-lg gap-1 text-[11px]"
                             disabled={busy} onClick={() => onUnlink(item.entry.id)}>
                             <Link2Off className="h-3 w-3" /> Desvincular
                           </Button>

@@ -97,13 +97,13 @@ export function CrudDialog({ open, onClose, onSave, title, fields, initialData, 
                 />
               )}
               {f.hint && <p className="text-[11px] text-muted-foreground">{f.hint}</p>}
-              {f.onAdd && <Button variant="ghost" size="sm" onClick={() => { onDraftChange?.(form); f.onAdd?.(form); }}>+ Adicionar</Button>}
+              {f.onAdd && <Button mutation variant="ghost" size="sm" onClick={() => { onDraftChange?.(form); f.onAdd?.(form); }}>+ Adicionar</Button>}
             </div>
           ))}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} className="rounded-xl">Cancelar</Button>
-          <Button onClick={handleSave} disabled={saving} className="rounded-xl">{saving ? 'Salvando...' : 'Salvar'}</Button>
+          <Button mutation onClick={handleSave} disabled={saving} className="rounded-xl">{saving ? 'Salvando...' : 'Salvar'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

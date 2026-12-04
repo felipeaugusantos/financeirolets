@@ -38,7 +38,7 @@ export default function InternalTransfersPanel({ from, to, accountId, revision, 
       <Dialog open={!!review} onOpenChange={open => { if (!open && !saving) setReview(null); }}>
         <DialogContent className="max-w-md"><DialogHeader><DialogTitle>Confirmar transferência interna</DialogTitle></DialogHeader>
           {review && <div className="space-y-3 text-sm"><p className="break-words">{review.out.account_name} → {review.in.account_name}</p><p className="text-lg font-semibold">{brl(review.amount)}</p><p>Saída: {br(review.out.posted_at)} · Entrada: {br(review.in.posted_at)}</p><p className="text-muted-foreground">As duas linhas serão conciliadas juntas, cada uma na unidade padrão de sua conta. O valor movimenta o caixa, mas não compõe receitas ou despesas do DRE.</p></div>}
-          <DialogFooter><Button variant="outline" disabled={saving} onClick={() => setReview(null)}>Cancelar</Button><Button disabled={saving || !review} onClick={async () => { if (review && await registerTransfer(review)) { setReview(null); onRegistered(); } }}>{saving ? 'Confirmando…' : 'Confirmar transferência'}</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" disabled={saving} onClick={() => setReview(null)}>Cancelar</Button><Button mutation disabled={saving || !review} onClick={async () => { if (review && await registerTransfer(review)) { setReview(null); onRegistered(); } }}>{saving ? 'Confirmando…' : 'Confirmar transferência'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </section>

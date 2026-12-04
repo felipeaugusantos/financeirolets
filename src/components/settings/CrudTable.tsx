@@ -37,7 +37,7 @@ export function CrudTable<T extends { id: string; active?: boolean }>({ columns,
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="font-heading text-lg font-semibold text-card-foreground">{title}</h2>
-        <Button onClick={onAdd} size="sm" className="rounded-xl gap-1.5">
+        <Button mutation onClick={onAdd} size="sm" className="rounded-xl gap-1.5">
           <Plus className="h-4 w-4" /> Novo
         </Button>
       </div>
@@ -73,10 +73,10 @@ export function CrudTable<T extends { id: string; active?: boolean }>({ columns,
                 )}
                 <TableCell>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(row)}>
+                    <Button mutation variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(row)}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => onDelete(row.id)}>
+                    <Button mutation variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => onDelete(row.id)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>

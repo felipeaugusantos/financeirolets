@@ -104,9 +104,9 @@ export function CrmOrders({ companies, unitFilter, search }: Props) {
     { key: 'status', label: 'Situação', render: (v: string, o) => v === 'faturado' || v === 'cancelado'
       ? <Badge variant={v === 'faturado' ? 'secondary' : 'outline'}>{statusLabel[v]}</Badge>
       : <div className="flex flex-wrap gap-1">
-          {v === 'pendente' && <Button size="sm" variant="secondary" onClick={() => void orders.update(o.id, { status: 'em_producao' })}>Produzir</Button>}
-          {v === 'em_producao' && <Button size="sm" variant="secondary" onClick={() => void orders.update(o.id, { status: 'enviado' })}>Marcar enviado</Button>}
-          <Button size="sm" variant="outline" className="gap-1" onClick={() => setInvoicing(o)}><Receipt className="h-3 w-3" />{statusLabel[v]} · Faturar</Button>
+          {v === 'pendente' && <Button mutation size="sm" variant="secondary" onClick={() => void orders.update(o.id, { status: 'em_producao' })}>Produzir</Button>}
+          {v === 'em_producao' && <Button mutation size="sm" variant="secondary" onClick={() => void orders.update(o.id, { status: 'enviado' })}>Marcar enviado</Button>}
+          <Button mutation size="sm" variant="outline" className="gap-1" onClick={() => setInvoicing(o)}><Receipt className="h-3 w-3" />{statusLabel[v]} · Faturar</Button>
         </div> },
   ];
 
@@ -119,7 +119,7 @@ export function CrmOrders({ companies, unitFilter, search }: Props) {
       <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Clientes sem pedido no mês</p><p className="font-heading text-xl font-semibold">{inactive.length}</p><p className="text-xs text-muted-foreground">compraram nos últimos 3 meses</p></CardContent></Card>
     </div>
 
-    <div className="flex justify-between items-center gap-2"><h2 className="font-heading text-lg font-semibold">Pedidos de distribuição</h2><Button size="sm" onClick={() => setEditor({ order_date: today, payment_terms: 'boleto_7', status: 'pendente' })}><Plus className="h-4 w-4 mr-1" />Novo pedido</Button></div>
+    <div className="flex justify-between items-center gap-2"><h2 className="font-heading text-lg font-semibold">Pedidos de distribuição</h2><Button mutation size="sm" onClick={() => setEditor({ order_date: today, payment_terms: 'boleto_7', status: 'pendente' })}><Plus className="h-4 w-4 mr-1" />Novo pedido</Button></div>
     <CrudTable title="Pedidos" hasActive={false} columns={columns} data={visible} loading={orders.loading} onAdd={() => setEditor({ order_date: today, payment_terms: 'boleto_7', status: 'pendente' })} onEdit={o => setEditor({ ...o })} onDelete={id => { if (window.confirm('Arquivar este pedido? O histórico será preservado.')) void orders.update(id, { active: false }); }} />
 
     <div className="grid md:grid-cols-2 gap-5">
@@ -139,7 +139,7 @@ export function CrmOrders({ companies, unitFilter, search }: Props) {
           <div><Label>Categoria da receita</Label>
             <Select value={categoryId} onValueChange={setCategoryId}><SelectTrigger aria-label="Categoria da receita"><SelectValue placeholder="Escolha a categoria" /></SelectTrigger><SelectContent>{incomeCategories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select></div>
         </div>}
-        <DialogFooter><Button variant="outline" onClick={() => setInvoicing(null)}>Voltar</Button><Button disabled={!categoryId || busy} onClick={() => void invoice()}>Gerar conta a receber</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={() => setInvoicing(null)}>Voltar</Button><Button mutation disabled={!categoryId || busy} onClick={() => void invoice()}>Gerar conta a receber</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </div>;

@@ -44,7 +44,7 @@ export function HeaderUserMenu() {
 
   return (
     <div className="flex items-center gap-2">
-      <Button size="sm" className="rounded-xl h-8 gap-1" onClick={() => navigate('/lancamentos?novo=1')} aria-label="Novo lançamento">
+      <Button mutation size="sm" className="rounded-xl h-8 gap-1" onClick={() => navigate('/lancamentos?novo=1')} aria-label="Novo lançamento">
         <Plus className="h-4 w-4" /><span className="hidden sm:inline">Lançamento</span>
       </Button>
       <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[11px] text-muted-foreground max-w-[180px]" title={units.join(', ')}>
