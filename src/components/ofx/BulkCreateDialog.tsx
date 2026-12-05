@@ -374,7 +374,7 @@ export default function BulkCreateDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button className="gap-1.5" disabled={included.length === 0 || !splitValid || busy} onClick={confirm}>
+          <Button mutation className="gap-1.5" disabled={included.length === 0 || !splitValid || busy} onClick={confirm}>
             <PlusCircle className="h-4 w-4" />
             {grouped ? `Criar 1 lançamento de ${brl(total)}` : `Criar ${included.length} lançamento(s)`}
           </Button>

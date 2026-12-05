@@ -138,7 +138,7 @@ export default function SimpleRuleDialog({ open, onOpenChange, categories, units
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={save} disabled={saving}>{saving ? 'Salvando...' : 'Criar regra'}</Button>
+          <Button mutation onClick={save} disabled={saving}>{saving ? 'Salvando...' : 'Criar regra'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -82,7 +82,7 @@ export function OrderItemsDialog({ orderId, locked, onClose, onSaved }: Props) {
         <div><p className="text-muted-foreground">Margem</p><p className="font-semibold text-primary">{money(totals.margin)} ({totals.marginPct}%)</p></div>
       </div>
       {missingCost > 0 && <p className="text-xs text-muted-foreground">{missingCost} produto(s) sem ficha técnica: o custo entra como zero.</p>}
-      <DialogFooter><Button variant="outline" onClick={onClose}>Fechar</Button>{!locked && <Button disabled={busy} onClick={() => void save()}>Salvar produtos</Button>}</DialogFooter>
+      <DialogFooter><Button variant="outline" onClick={onClose}>Fechar</Button>{!locked && <Button mutation disabled={busy} onClick={() => void save()}>Salvar produtos</Button>}</DialogFooter>
     </DialogContent>
   </Dialog>;
 }

@@ -51,7 +51,7 @@ export default function IgnoreEntriesDialog({ open, onOpenChange, items, reason,
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={onConfirm} disabled={!reason.trim() || busy}>
+          <Button mutation onClick={onConfirm} disabled={!reason.trim() || busy}>
             Ignorar com justificativa
           </Button>
         </DialogFooter>

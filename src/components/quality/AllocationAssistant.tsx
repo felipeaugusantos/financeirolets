@@ -144,7 +144,7 @@ export default function AllocationAssistant({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>Cancelar</Button>
-          <Button
+          <Button mutation
             disabled={!valid || busy}
             onClick={async () => {
               const ok = await onSave(

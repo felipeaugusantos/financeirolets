@@ -102,7 +102,7 @@ export default function UsersSettings({ onBack }: Props) {
                     )}
                   </div>
                 </div>
-                <Button variant="outline" size="sm" className="rounded-xl shrink-0" onClick={() => openEdit(u)}>
+                <Button mutation variant="outline" size="sm" className="rounded-xl shrink-0" onClick={() => openEdit(u)}>
                   Editar
                 </Button>
               </CardContent>
@@ -169,7 +169,7 @@ export default function UsersSettings({ onBack }: Props) {
             <Button variant="outline" className="rounded-xl" onClick={() => setEditing(null)}>
               Cancelar
             </Button>
-            <Button className="rounded-xl" onClick={handleSave} disabled={saving}>
+            <Button mutation className="rounded-xl" onClick={handleSave} disabled={saving}>
               {saving ? 'Salvando...' : 'Salvar'}
             </Button>
           </DialogFooter>

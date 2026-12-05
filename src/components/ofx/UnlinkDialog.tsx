@@ -44,7 +44,7 @@ export default function UnlinkDialog({ target, busy, onClose, onUnlinkOnly, onUn
         <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={() => onClose()}>Cancelar</Button>
           <Button variant="outline" disabled={busy} onClick={onUnlinkOnly}>{internal ? 'Desfazer transferência' : 'Só desvincular'}</Button>
-          {!internal && <Button variant="destructive" disabled={busy} onClick={onUnlinkAndDelete}>
+          {!internal && <Button mutation variant="destructive" disabled={busy} onClick={onUnlinkAndDelete}>
             Desvincular e excluir lançamento
           </Button>}
         </DialogFooter>

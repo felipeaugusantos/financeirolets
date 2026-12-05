@@ -102,7 +102,7 @@ export default function BankApiImportDialog({ open, onOpenChange, accountId, acc
             <Button type="button" variant="outline" size="sm" className="gap-1.5 rounded-xl" onClick={() => fileRef.current?.click()}>
               <Upload className="h-4 w-4" /> Abrir arquivo .json
             </Button>
-            <Button type="button" size="sm" className="rounded-xl" disabled={busy || !text.trim() || !accountId} onClick={() => void analyze()}>
+            <Button mutation type="button" size="sm" className="rounded-xl" disabled={busy || !text.trim() || !accountId} onClick={() => void analyze()}>
               {busy && !plan ? 'Analisando...' : 'Analisar'}
             </Button>
           </div>
@@ -181,7 +181,7 @@ export default function BankApiImportDialog({ open, onOpenChange, accountId, acc
 
         <DialogFooter>
           <Button variant="ghost" className="rounded-xl" onClick={() => close(false)}>Cancelar</Button>
-          <Button
+          <Button mutation
             className="rounded-xl"
             disabled={busy || !plan || (extrato !== null && extrato.toInsert.length === 0)}
             onClick={() => void confirm()}

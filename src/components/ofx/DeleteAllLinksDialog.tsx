@@ -20,7 +20,7 @@ export default function DeleteAllLinksDialog({ open, onOpenChange, linkedCount, 
         </p>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button variant="destructive" disabled={busy} onClick={onConfirm}>Excluir conciliações</Button>
+          <Button mutation variant="destructive" disabled={busy} onClick={onConfirm}>Excluir conciliações</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

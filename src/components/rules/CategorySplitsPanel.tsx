@@ -96,7 +96,7 @@ export default function CategorySplitsPanel({ categories, units, accounts, canEd
           automaticamente. A divisão de uma conta específica vence a divisão geral.
         </p>
         {canEdit && (
-          <Button className="gap-2 rounded-xl" onClick={() => setEditing({ allocations: [], active: true })}>
+          <Button mutation className="gap-2 rounded-xl" onClick={() => setEditing({ allocations: [], active: true })}>
             <Plus className="h-4 w-4" /> Nova divisão
           </Button>
         )}
@@ -123,10 +123,10 @@ export default function CategorySplitsPanel({ categories, units, accounts, canEd
                   {canEdit && <Switch checked={r.active} onCheckedChange={v => toggle(r, v)} aria-label="Ativa" />}
                   {canEdit && (
                     <>
-                      <Button variant="ghost" size="icon" onClick={() => setEditing({ ...r, allocations: cleanSplit(r.allocations) })} aria-label="Editar">
+                      <Button mutation variant="ghost" size="icon" onClick={() => setEditing({ ...r, allocations: cleanSplit(r.allocations) })} aria-label="Editar">
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => remove(r)} aria-label="Excluir">
+                      <Button mutation variant="ghost" size="icon" onClick={() => remove(r)} aria-label="Excluir">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </>
@@ -185,7 +185,7 @@ export default function CategorySplitsPanel({ categories, units, accounts, canEd
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>Cancelar</Button>
-            <Button onClick={save} disabled={saving}>{saving ? 'Salvando...' : 'Salvar'}</Button>
+            <Button mutation onClick={save} disabled={saving}>{saving ? 'Salvando...' : 'Salvar'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

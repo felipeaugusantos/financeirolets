@@ -240,7 +240,7 @@ export default function AutoPostDialog({
           </div>
           <div className="flex gap-2">
             <Button variant="ghost" className="rounded-xl" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button
+            <Button mutation
               className="gap-2 rounded-xl"
               disabled={selection.length === 0 || missingCat > 0 || busy}
               onClick={confirm}

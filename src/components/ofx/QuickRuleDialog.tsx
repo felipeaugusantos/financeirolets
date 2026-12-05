@@ -122,7 +122,7 @@ export default function QuickRuleDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button className="gap-1.5" disabled={saving} onClick={save}>
+          <Button mutation className="gap-1.5" disabled={saving} onClick={save}>
             <Wand2 className="h-4 w-4" /> Salvar regra
           </Button>
         </DialogFooter>

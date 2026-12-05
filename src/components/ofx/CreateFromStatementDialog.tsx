@@ -141,7 +141,7 @@ export default function CreateFromStatementDialog({
         )}
         <DialogFooter className="shrink-0 gap-2">
           <Button variant="ghost" onClick={() => onClose()}>Cancelar</Button>
-          <Button onClick={() => onConfirm(saveRule ? pattern.trim() : null)} disabled={busy || ruleInvalid || (split && !manualSplitValid)}>Criar e vincular</Button>
+          <Button mutation onClick={() => onConfirm(saveRule ? pattern.trim() : null)} disabled={busy || ruleInvalid || (split && !manualSplitValid)}>Criar e vincular</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
