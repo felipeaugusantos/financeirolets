@@ -27,3 +27,21 @@ export function batchConsumption(recipe: Recipe | undefined, produced: number, l
   const factor = (Number(produced) + Number(lost)) / y;
   return recipe.items.map(it => ({ ingredient_id: it.ingredient_id, quantity: r4(Number(it.quantity) * factor) })).filter(x => x.quantity > 0);
 }
+
+export type PurchaseLevel = 'ruptura' | 'urgente' | 'atencao';
+export interface PurchaseInput { id: string; name: string; unit: string; package_size: number; package_cost: number; min_stock?: number }
+export interface PurchaseSuggestion { id: string; name: string; unit: string; balance: number; minStock: number; deficit: number; packages: number; quantity: number; cost: number; level: PurchaseLevel; daysLeft: number | null }
+
+/** Compra sugerida para repor o mínimo, em embalagens inteiras. Só planejamento: nunca lança no financeiro. */
+export function purchaseSuggestions(items: PurchaseInput[], balances: Map<string, number>, consumption30d: Map<string, number> = new Map()): PurchaseSuggestion[] {
+  const order: Record<PurchaseLevel, number> = { ruptura: 0, urgente: 1, atencao: 2 };
+  return items.flatMap(i => {
+    const min = Number(i.min_stock ?? 0), bal = balances.get(i.id) ?? 0;
+    if (!(min > 0) || bal >= min) return [];
+    const deficit = r4(min - bal), size = Number(i.package_size) > 0 ? Number(i.package_size) : 1;
+    const packages = Math.ceil(deficit / size);
+    const daily = (consumption30d.get(i.id) ?? 0) / 30;
+    const level: PurchaseLevel = bal <= 0 ? 'ruptura' : bal < min / 2 ? 'urgente' : 'atencao';
+    return [{ id: i.id, name: i.name, unit: i.unit, balance: bal, minStock: min, deficit, packages, quantity: r4(packages * size), cost: Math.round(packages * Number(i.package_cost || 0) * 100) / 100, level, daysLeft: daily > 0 ? Math.max(0, Math.floor(bal / daily)) : null }];
+  }).sort((a, b) => order[a.level] - order[b.level] || a.name.localeCompare(b.name));
+}
