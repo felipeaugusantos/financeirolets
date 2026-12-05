@@ -1,4 +1,5 @@
-import { LayoutDashboard, Receipt, CreditCard, BarChart3, Settings, Building2 } from 'lucide-react';
+import { LayoutDashboard, Receipt, CreditCard, BarChart3, Menu } from 'lucide-react';
+import { useSidebar } from '@/components/ui/sidebar';
 import { Link, useLocation } from 'react-router-dom';
 import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 
@@ -7,18 +8,17 @@ const tabs = [
   { label: 'Lançar', url: '/lancamentos', icon: Receipt },
   { label: 'Contas', url: '/contas', icon: CreditCard },
   { label: 'DRE', url: '/relatorios', icon: BarChart3 },
-  { label: 'Config', url: '/configuracoes', icon: Settings },
-  { label: 'CRM', url: '/crm/agenda', icon: Building2 },
 ];
 
 export function BottomTabs() {
   const readOnly = useReadOnlyProfile();
   const location = useLocation();
+  const { openMobile, setOpenMobile } = useSidebar();
 
   return (
     <nav className="bottom-tabs md:hidden border-border shadow-elevated">
       {tabs.map((tab) => {
-        const active = tab.label === 'CRM' ? location.pathname.startsWith('/crm') : location.pathname === tab.url;
+        const active = !openMobile && location.pathname === tab.url;
         return (
           <Link
             key={tab.url}
@@ -30,6 +30,11 @@ export function BottomTabs() {
           </Link>
         );
       })}
+      {/* Full process menu (Vendas, Compras, Produção…) lives in the sidebar sheet on mobile. */}
+      <button type="button" onClick={() => setOpenMobile(!openMobile)} aria-expanded={openMobile} className={`bottom-tab ${openMobile ? 'active' : ''}`}>
+        <Menu className="h-5 w-5" />
+        <span>Menu</span>
+      </button>
     </nav>
   );
 }

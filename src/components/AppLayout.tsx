@@ -16,7 +16,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full overflow-x-hidden">
-        {!isMobile && <AppSidebar />}
+        <AppSidebar />
 
         <div className="flex-1 flex flex-col min-w-0 w-0">
           {/* Header */}

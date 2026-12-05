@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { useMenuFavorites } from '@/hooks/useMenuFavorites';
 import { reportViews, reportUrl } from '@/lib/reportViews';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HelpdeskDialog } from '@/components/HelpdeskDialog';
 import { NavLink } from '@/components/NavLink';
 import { Link, useLocation } from 'react-router-dom';
@@ -111,9 +111,11 @@ const adminNavItems = [
 
 export function AppSidebar() {
   const readOnly = useReadOnlyProfile();
-  const { state, toggleSidebar } = useSidebar();
-  const collapsed = state === 'collapsed';
+  const { state, toggleSidebar, isMobile, setOpenMobile } = useSidebar();
+  const collapsed = !isMobile && state === 'collapsed';
   const location = useLocation();
+  // Close the mobile menu sheet after navigating so the chosen screen is visible.
+  useEffect(() => { setOpenMobile(false); }, [location.pathname, location.search, setOpenMobile]);
   const { signOut, user } = useAuth();
   const [helpOpen, setHelpOpen] = useState(false);
   const { isAdmin, roles } = useCurrentUserRoles();
