@@ -18,3 +18,17 @@ describe('transferências fábrica → lojas', () => {
     expect(d).toEqual([{ product_id: 'a', kind: 'envio', diff: -2 }, { product_id: 'a', kind: 'recebimento', diff: -1 }]);
   });
 });
+
+import { productBalances, balanceKey } from '@/lib/transferRules';
+describe('estoque de produtos prontos', () => {
+  it('despacho baixa na fábrica e recebimento entra na loja', () => {
+    const b = productBalances([
+      { product_id: 'p', unit_id: null, kind: 'entrada', quantity: 100 },
+      { product_id: 'p', unit_id: null, kind: 'saida', quantity: 30 },
+      { product_id: 'p', unit_id: 'loja', kind: 'entrada', quantity: 28 },
+      { product_id: 'p', unit_id: 'loja', kind: 'ajuste', quantity: -3 },
+    ]);
+    expect(b.get(balanceKey('p', null))).toBe(70);
+    expect(b.get(balanceKey('p', 'loja'))).toBe(25);
+  });
+});

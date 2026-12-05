@@ -76,6 +76,7 @@ const productionItems = [
   { title: 'Sugestão de produção', url: '/fabrica/producao', icon: FactoryIcon },
   { title: 'Fornadas', url: '/fabrica/fornadas', icon: ChefHat },
   { title: 'Fichas técnicas', url: '/fabrica/fichas', icon: BookOpen },
+  { title: 'Estoque de prontos', url: '/fabrica/prontos', icon: Package },
   { title: 'Produtos', url: '/fabrica/produtos', icon: Package },
 ];
 const salesItems = [

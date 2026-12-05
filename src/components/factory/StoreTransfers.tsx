@@ -66,13 +66,8 @@ export function StoreTransfers() {
     const to = mode === 'despachar' ? 'despachada' : 'recebida';
     if (!canMoveTo(transfer.status, to)) return;
     setBusy(true);
-    const col = mode === 'despachar' ? 'dispatched_qty' : 'received_qty';
-    for (const i of transfer.store_transfer_items) {
-      const { error } = await supabase.from('store_transfer_items').update({ [col]: Number(qty[i.id] ?? 0) }).eq('id', i.id);
-      if (error) { setBusy(false); toast({ title: 'Erro ao salvar quantidades', description: error.message, variant: 'destructive' }); return; }
-    }
-    const stamp = mode === 'despachar' ? { dispatched_at: new Date().toISOString() } : { received_at: new Date().toISOString() };
-    const { error } = await supabase.from('store_transfers').update({ status: to, ...stamp }).eq('id', transfer.id);
+    // One database call updates quantities, status and the stock movements together.
+    const { error } = await supabase.rpc('advance_store_transfer', { p_transfer: transfer.id, p_step: mode, p_qty: qty });
     toast(error ? { title: 'Erro', description: error.message, variant: 'destructive' } : { title: `${transfer.number}: ${statusLabel[to]}` });
     setBusy(false); setStep(null); void load();
   };
@@ -96,7 +91,7 @@ export function StoreTransfers() {
     <Card className="rounded-2xl">
       <CardHeader className="flex-row items-center justify-between gap-2 pb-2">
         <div><CardTitle className="text-base">Transferências para as lojas</CardTitle>
-          <p className="text-xs text-muted-foreground">A loja pede, a fábrica despacha e a loja confirma o que chegou. Não gera lançamentos nem altera o DRE.</p></div>
+          <p className="text-xs text-muted-foreground">A loja pede, a fábrica despacha e a loja confirma o que chegou. Despachar baixa o estoque da Fábrica e receber dá entrada na loja. Não gera lançamentos nem altera o DRE.</p></div>
         <Button mutation size="sm" onClick={() => setDraft({ unit_id: '', requested_date: today, notes: '', items: [{ product_id: '', qty: 0 }] })}><Plus className="mr-1 h-4 w-4" />Nova transferência</Button>
       </CardHeader>
       <CardContent>

@@ -2251,6 +2251,68 @@ export type Database = {
         }
         Relationships: []
       }
+      product_stock_movements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          movement_date: string
+          notes: string | null
+          product_id: string
+          quantity: number
+          transfer_id: string | null
+          unit_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          movement_date?: string
+          notes?: string | null
+          product_id: string
+          quantity: number
+          transfer_id?: string | null
+          unit_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          movement_date?: string
+          notes?: string | null
+          product_id?: string
+          quantity?: number
+          transfer_id?: string | null
+          unit_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "crm_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_stock_movements_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "store_transfers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_stock_movements_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -3029,6 +3091,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      advance_store_transfer: {
+        Args: { p_qty: Json; p_step: string; p_transfer: string }
+        Returns: undefined
+      }
       create_transaction_from_card_entry: {
         Args: { p_entry_id: string }
         Returns: string

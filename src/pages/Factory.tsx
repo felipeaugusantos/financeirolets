@@ -9,6 +9,7 @@ import { DeliveryCouriers } from '@/components/delivery/DeliveryCouriers';
 import { FactoryBatches } from '@/components/factory/FactoryBatches';
 import { PurchaseOrders } from '@/components/factory/PurchaseOrders';
 import { FactoryStock } from '@/components/factory/FactoryStock';
+import { ProductStock } from '@/components/factory/ProductStock';
 import { StoreTransfers } from '@/components/factory/StoreTransfers';
 import { ChefHat, FileDown, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -147,12 +148,13 @@ export default function Factory() {
         <p className="text-sm text-muted-foreground">Pedidos e distribuição, produtos, fichas técnicas, ingredientes e sugestão de produção.</p>
       </div>
       <Tabs value={tab} onValueChange={v => navigate(v === 'producao' ? '/fabrica' : `/fabrica/${v}`)}>
-        <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="pedidos">Distribuição & pedidos</TabsTrigger><TabsTrigger value="producao">Sugestão de produção</TabsTrigger><TabsTrigger value="fornadas">Fornadas</TabsTrigger><TabsTrigger value="fichas">Fichas técnicas</TabsTrigger><TabsTrigger value="ingredientes">Ingredientes</TabsTrigger><TabsTrigger value="estoque">Estoque</TabsTrigger><TabsTrigger value="compras">Compras & críticos</TabsTrigger><TabsTrigger value="produtos">Produtos</TabsTrigger><TabsTrigger value="transferencias">Transferências</TabsTrigger><TabsTrigger value="entregas">Entregadores</TabsTrigger><TabsTrigger value="funil">Funil de distribuição</TabsTrigger><TabsTrigger value="canais">Vendas por canal</TabsTrigger><TabsTrigger value="itens">Análise de itens</TabsTrigger></TabsList>
+        <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="pedidos">Distribuição & pedidos</TabsTrigger><TabsTrigger value="producao">Sugestão de produção</TabsTrigger><TabsTrigger value="fornadas">Fornadas</TabsTrigger><TabsTrigger value="fichas">Fichas técnicas</TabsTrigger><TabsTrigger value="ingredientes">Ingredientes</TabsTrigger><TabsTrigger value="estoque">Estoque</TabsTrigger><TabsTrigger value="compras">Compras & críticos</TabsTrigger><TabsTrigger value="produtos">Produtos</TabsTrigger><TabsTrigger value="prontos">Estoque de prontos</TabsTrigger><TabsTrigger value="transferencias">Transferências</TabsTrigger><TabsTrigger value="entregas">Entregadores</TabsTrigger><TabsTrigger value="funil">Funil de distribuição</TabsTrigger><TabsTrigger value="canais">Vendas por canal</TabsTrigger><TabsTrigger value="itens">Análise de itens</TabsTrigger></TabsList>
         <TabsContent value="pedidos"><CrmOrders companies={companies.data} unitFilter="all" search="" /></TabsContent>
         <TabsContent value="produtos"><CrmProducts /></TabsContent>
         <TabsContent value="funil"><DistributionFunnel /></TabsContent>
         <TabsContent value="itens"><ItemSalesAnalysis units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="canais"><StoreSales units={units as { id: string; name: string }[]} /></TabsContent>
+        <TabsContent value="prontos"><ProductStock /></TabsContent>
         <TabsContent value="transferencias"><StoreTransfers /></TabsContent>
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="fornadas"><FactoryBatches products={products} recipes={recipeList} ingredients={ingredients} plannedToday={{ date, items: plan.products.map(p => ({ product_id: p.product_id, units: p.units })) }} /></TabsContent>

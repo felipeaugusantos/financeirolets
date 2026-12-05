@@ -27,3 +27,17 @@ export function transferDivergences(items: TransferItem[]) {
 
 export const totalQty = (items: TransferItem[], key: 'requested_qty' | 'dispatched_qty' | 'received_qty') =>
   items.reduce((s, i) => s + Number(i[key] ?? 0), 0);
+
+export type ProductMovement = { product_id: string; unit_id: string | null; kind: string; quantity: number };
+/** Saldo por produto e local (unit_id null = Fábrica): entrada soma, saída subtrai, ajuste soma com sinal. */
+export function productBalances(movs: ProductMovement[]) {
+  const map = new Map<string, number>();
+  for (const m of movs) {
+    const k = `${m.product_id}|${m.unit_id ?? ''}`;
+    const q = Number(m.quantity);
+    const delta = m.kind === 'saida' ? -Math.abs(q) : m.kind === 'entrada' ? Math.abs(q) : q;
+    map.set(k, (map.get(k) ?? 0) + delta);
+  }
+  return map;
+}
+export const balanceKey = (productId: string, unitId: string | null) => `${productId}|${unitId ?? ''}`;
