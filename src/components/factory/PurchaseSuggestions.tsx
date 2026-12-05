@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ClipboardCopy } from 'lucide-react';
+import { AlertTriangle, ClipboardCopy, ShoppingCart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { movementDelta, purchaseSuggestions, stockBalances, type PurchaseInput, type StockMovement } from '@/lib/stockRules';
+import { movementDelta, purchaseSuggestions, stockBalances, type PurchaseInput, type PurchaseSuggestion, type StockMovement } from '@/lib/stockRules';
 
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const levelLabel = { ruptura: 'Sem estoque', urgente: 'Urgente', atencao: 'Atenção' } as const;
 
 /** Sugestão de compras pelo estoque mínimo. Somente leitura: não cria contas a pagar. */
-export function PurchaseSuggestions({ ingredients }: { ingredients: PurchaseInput[] }) {
+export function PurchaseSuggestions({ ingredients, onGenerate }: { ingredients: PurchaseInput[]; onGenerate?: (list: PurchaseSuggestion[]) => void }) {
   const { toast } = useToast();
   const [moves, setMoves] = useState<(StockMovement & { movement_date: string })[]>([]);
   useEffect(() => { void (async () => {
@@ -47,6 +47,7 @@ export function PurchaseSuggestions({ ingredients }: { ingredients: PurchaseInpu
     </div>
     <div className="flex flex-wrap items-center gap-2">
       <Button variant="outline" disabled={!list.length} onClick={() => void copy()}><ClipboardCopy className="mr-1 h-4 w-4" />Copiar lista de compras</Button>
+      {onGenerate && <Button mutation disabled={!list.length} onClick={() => onGenerate(list)}><ShoppingCart className="mr-1 h-4 w-4" />Gerar ordem de compra</Button>}
       <p className="text-xs text-muted-foreground">Custo pelo último preço da embalagem. Não cria contas a pagar.{noMin > 0 && ` ${noMin} insumo(s) sem mínimo definido (aba Estoque).`}</p>
     </div>
     {!list.length ? <p className="text-sm text-muted-foreground">Nenhum insumo abaixo do mínimo.</p> :

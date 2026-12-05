@@ -10,12 +10,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FileUp, AlertTriangle, FileText, Trash2 } from 'lucide-react';
+import { invoiceDivergence, openOrdersForSupplier, receiptMovements, type PoItem } from '@/lib/purchaseOrderRules';
 import { parseNfeXml, isValidAccessKey, nfePayables, nfeKeyNote, type ParsedNfe } from '@/lib/nfeParser';
 
 const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtDate = (d: string | null) => (d ? d.split('-').reverse().join('/') : '—');
 
-interface Row { file: string; nfe?: ParsedNfe; error?: string; duplicate?: boolean; posted?: boolean }
+interface Row { file: string; nfe?: ParsedNfe; error?: string; duplicate?: boolean; posted?: boolean; orderId?: string }
+type OpenOrder = { id: string; number: string; status: string; partner_id: string | null; total: number; purchase_order_items: PoItem[] };
 
 function ImportPanel({ kind }: { kind: 'compras' | 'vendas' }) {
   const [rows, setRows] = useState<Row[]>([]);
@@ -29,10 +31,17 @@ function ImportPanel({ kind }: { kind: 'compras' | 'vendas' }) {
   const [catId, setCatId] = useState('');
   const [unitId, setUnitId] = useState('');
   const [busy, setBusy] = useState(false);
+  const [orders, setOrders] = useState<OpenOrder[]>([]);
+  const [suppliers, setSuppliers] = useState<{ id: string; document: string | null }[]>([]);
+  const loadOrders = () => {
+    supabase.from('purchase_orders').select('id,number,status,partner_id,total,purchase_order_items(ingredient_id,packages,quantity,package_cost)').in('status', ['rascunho', 'enviada']).then(({ data }) => setOrders((data ?? []) as OpenOrder[]));
+    supabase.from('partners').select('id,document').eq('active', true).then(({ data }) => setSuppliers(data ?? []));
+  };
   useEffect(() => {
     if (kind !== 'compras') return;
     supabase.from('categories').select('id,name').eq('active', true).eq('type', 'despesa').order('name').then(({ data }) => setCats(data ?? []));
     supabase.from('units').select('id,name').eq('active', true).order('name').then(({ data }) => setUnits(data ?? []));
+    loadOrders();
   }, [kind]);
 
   // Marca as notas que já viraram conta a pagar (pela chave gravada na observação)
@@ -81,10 +90,21 @@ function ImportPanel({ kind }: { kind: 'compras' | 'vendas' }) {
           notes: `${nfeKeyNote(nfe.accessKey)} · importado do XML`, created_by: user.id,
         })));
         if (error) throw error;
+        if (r.orderId) {
+          const po = orders.find((o) => o.id === r.orderId);
+          if (po) {
+            const note = `NF ${nfe.number} · ${po.number}`;
+            const { error: me } = await supabase.from('factory_stock_movements').insert(receiptMovements(po.id, po.purchase_order_items, nfe.issueDate ?? new Date().toLocaleDateString('en-CA'), note).map((m) => ({ ...m, created_by: user.id })));
+            if (me) throw new Error(`conta criada, mas estoque não recebido: ${me.message}`);
+            const { error: ue } = await supabase.from('purchase_orders').update({ status: 'recebida', nfe_access_key: nfe.accessKey, received_at: new Date().toISOString() }).eq('id', po.id);
+            if (ue) throw new Error(`estoque recebido, mas ${po.number} não foi marcada: ${ue.message}`);
+          }
+        }
         ok++;
       } catch (e) { fails.push(`NF ${nfe.number}: ${(e as Error).message}`); }
     }
     setRows(await markPosted(rows));
+    loadOrders();
     setBusy(false);
     toast({ title: `${ok} nota(s) enviada(s) para Contas a Pagar`, description: fails.length ? fails.join(' · ') : 'Contas pendentes criadas com os vencimentos das parcelas.', variant: fails.length ? 'destructive' : 'default' });
   };
@@ -164,6 +184,21 @@ function ImportPanel({ kind }: { kind: 'compras' | 'vendas' }) {
                       {r.error && <p className="text-xs text-destructive">{r.error}</p>}
                       {r.duplicate && <Badge variant="destructive" className="mt-1">Nota repetida neste lote</Badge>}
                       {r.posted && <Badge variant="secondary" className="mt-1">Já está em Contas a Pagar</Badge>}
+                      {kind === 'compras' && canPost && r.nfe && !r.posted && !r.duplicate && (() => {
+                        const matches = openOrdersForSupplier(orders, suppliers, r.nfe.issuerDocument);
+                        if (!matches.length) return null;
+                        const sel = matches.find((o) => o.id === r.orderId);
+                        const div = sel ? invoiceDivergence(Number(sel.total), r.nfe.total) : null;
+                        return <div className="mt-2 space-y-1">
+                          <Select value={r.orderId ?? 'none'} onValueChange={(v) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, orderId: v === 'none' ? undefined : v } : x)))}>
+                            <SelectTrigger className="h-8 max-w-xs" aria-label="Ordem de compra"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem value="none">Sem ordem de compra</SelectItem>{matches.map((o) => <SelectItem key={o.id} value={o.id}>{o.number} · {fmt(Number(o.total))}</SelectItem>)}</SelectContent>
+                          </Select>
+                          {div && (div.divergent
+                            ? <p className="text-xs text-destructive flex items-center gap-1"><AlertTriangle className="h-3 w-3" />Nota {div.diff > 0 ? 'acima' : 'abaixo'} da ordem em {fmt(Math.abs(div.diff))} ({div.pct}%)</p>
+                            : <p className="text-xs text-muted-foreground">Valor confere com a ordem. Ao gerar, os itens entram no estoque.</p>)}
+                        </div>;
+                      })()}
                       {r.nfe && !isValidAccessKey(r.nfe.accessKey) && (
                         <p className="text-xs text-warning flex items-center gap-1"><AlertTriangle className="h-3 w-3" />Chave de acesso fora do padrão de 44 dígitos</p>
                       )}
@@ -192,7 +227,7 @@ function ImportPanel({ kind }: { kind: 'compras' | 'vendas' }) {
               <Button mutation disabled={busy || !rows.some((r) => r.nfe && !r.duplicate && !r.posted)} onClick={generate} className="w-full">
                 {busy ? 'Gerando...' : `Gerar contas a pagar (${rows.filter((r) => r.nfe && !r.duplicate && !r.posted).length} nota(s))`}
               </Button>
-              <p className="text-xs text-muted-foreground">Cria uma conta pendente por parcela da nota, com o fornecedor pelo CNPJ (cadastrado se não existir). Notas já enviadas não são repetidas.</p>
+              <p className="text-xs text-muted-foreground">Cria uma conta pendente por parcela da nota, com o fornecedor pelo CNPJ (cadastrado se não existir). Notas já enviadas não são repetidas. Com ordem de compra escolhida, os itens da ordem entram no estoque e ela fica como recebida.</p>
             </CardContent></Card>
           ) : (
             <p className="text-xs text-muted-foreground">

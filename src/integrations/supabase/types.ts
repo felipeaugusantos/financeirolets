@@ -1685,6 +1685,7 @@ export type Database = {
           kind: string
           movement_date: string
           notes: string | null
+          purchase_order_id: string | null
           quantity: number
           unit_cost: number | null
         }
@@ -1698,6 +1699,7 @@ export type Database = {
           kind: string
           movement_date?: string
           notes?: string | null
+          purchase_order_id?: string | null
           quantity: number
           unit_cost?: number | null
         }
@@ -1710,6 +1712,7 @@ export type Database = {
           kind?: string
           movement_date?: string
           notes?: string | null
+          purchase_order_id?: string | null
           quantity?: number
           unit_cost?: number | null
         }
@@ -1726,6 +1729,13 @@ export type Database = {
             columns: ["ingredient_id"]
             isOneToOne: false
             referencedRelation: "factory_ingredients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "factory_stock_movements_purchase_order_id_fkey"
+            columns: ["purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -2268,6 +2278,106 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      purchase_order_items: {
+        Row: {
+          created_at: string
+          id: string
+          ingredient_id: string
+          order_id: string
+          package_cost: number
+          packages: number
+          quantity: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          ingredient_id: string
+          order_id: string
+          package_cost?: number
+          packages?: number
+          quantity?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ingredient_id?: string
+          order_id?: string
+          package_cost?: number
+          packages?: number
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_order_items_ingredient_id_fkey"
+            columns: ["ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "factory_ingredients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_orders: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expected_date: string | null
+          id: string
+          nfe_access_key: string | null
+          notes: string | null
+          number: string
+          partner_id: string | null
+          received_at: string | null
+          status: string
+          total: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expected_date?: string | null
+          id?: string
+          nfe_access_key?: string | null
+          notes?: string | null
+          number?: string
+          partner_id?: string | null
+          received_at?: string | null
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expected_date?: string | null
+          id?: string
+          nfe_access_key?: string | null
+          notes?: string | null
+          number?: string
+          partner_id?: string | null
+          received_at?: string | null
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       report_templates: {
         Row: {
