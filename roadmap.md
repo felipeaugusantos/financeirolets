@@ -1,4 +1,5 @@
 # Tasks
+- [x] Integrate newly completed batches with automatic, atomic finished-product receipts at the Factory; isolated PostgreSQL receipt/loss/history/idempotency/rollback/RLS checks and 26 regression tests pass; authenticated screens checked read-only, without production record writes.
 - [x] Hide write controls for Consulta total, retaining queries/exports and existing database policies; 49 focused tests pass and authenticated desktop/mobile navigation verified without write requests.
 - [x] Add CRM events with date, location, notes and status; link opportunities/proposals; automated validation and authenticated desktop/mobile form checks without financial writes. Real event creation/PDF validation awaits event details from the user.
 - [x] Sprint 2a: PDF/spreadsheet tools load on demand; batch OFX rule from selected lines (admin/financeiro), tests added.

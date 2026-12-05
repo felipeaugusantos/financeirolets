@@ -183,6 +183,13 @@
       "when": 1796511593433,
       "tag": "0025_product_stock",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796512787396,
+      "tag": "0026_batch_finished_product_stock",
+      "breakpoints": true
     }
   ]
 }

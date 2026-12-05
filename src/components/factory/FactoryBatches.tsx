@@ -40,6 +40,7 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
   const [status, setStatus] = useState('all');
   const [batches, setBatches] = useState<Batch[]>([]);
   const [finishing, setFinishing] = useState<Batch | null>(null);
+  const [savingFinish, setSavingFinish] = useState(false);
   const [form, setForm] = useState({ produced: '', lost: '0', notes: '' });
   const [adding, setAdding] = useState(false);
   const [newBatch, setNewBatch] = useState({ product_id: '', date: new Date().toLocaleDateString('en-CA'), units: '' });
@@ -72,18 +73,21 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
   const addManual = async () => { if (await insert([{ product_id: newBatch.product_id, production_date: newBatch.date, planned_units: Number(newBatch.units) }])) { setAdding(false); setNewBatch({ ...newBatch, product_id: '', units: '' }); } };
   const setStatusOf = async (b: Batch, s: string) => { if (fail((await supabase.from('factory_batches').update({ status: s }).eq('id', b.id)).error)) void load(); };
   const finish = async () => {
-    if (!finishing) return;
+    if (!finishing || savingFinish) return;
     const produced = Number(form.produced), lost = Number(form.lost || 0);
-    if (!(produced >= 0) || !(lost >= 0) || produced + lost <= 0) { toast({ title: 'Informe quantos cookies saíram', variant: 'destructive' }); return; }
+    if (!Number.isFinite(produced) || !Number.isFinite(lost) || !(produced >= 0) || !(lost >= 0) || produced + lost <= 0) { toast({ title: 'Informe quantos cookies saíram', variant: 'destructive' }); return; }
     const cost = realCost(finishing.product_id, produced, lost);
+    setSavingFinish(true);
+    try {
     if (fail((await supabase.from('factory_batches').update({ status: 'concluida', produced_units: produced, lost_units: lost, real_cost: cost.total, notes: form.notes || finishing.notes, finished_at: new Date().toISOString() }).eq('id', finishing.id)).error)) {
       const used = batchConsumption(recipes.find(r => r.product_id === finishing.product_id), produced, lost);
       if (used.length) {
         const { error } = await supabase.from('factory_stock_movements').insert(used.map(u => { const ing = ingredients.find(i => i.id === u.ingredient_id); return { ingredient_id: u.ingredient_id, kind: 'saida', quantity: u.quantity, unit_cost: ing ? ingredientCostPerUnit(ing) : null, batch_id: finishing.id, movement_date: new Date().toLocaleDateString('en-CA'), notes: `Fornada ${productName(finishing.product_id)}` }; }));
         if (error) toast({ title: 'Fornada concluída, mas a baixa de estoque falhou', description: error.message, variant: 'destructive' });
       }
-      toast({ title: 'Fornada concluída', description: `Custo real ${money(cost.total)} · ${money(cost.perGoodUnit, 4)} por cookie` }); setFinishing(null); void load();
+      toast({ title: 'Fornada concluída', description: `${num(produced)} cookies bons no estoque da Fábrica · Custo real ${money(cost.total)}` }); setFinishing(null); void load();
     }
+    } finally { setSavingFinish(false); }
   };
 
   const preview = finishing ? realCost(finishing.product_id, Number(form.produced || 0), Number(form.lost || 0)) : null;
@@ -133,7 +137,7 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
     </Table></div>
     <p className="text-xs text-muted-foreground">Custo real = ingredientes usados (cookies bons + perdidos) ao custo atual das fichas técnicas, gravado no momento em que a fornada é concluída. Nada é lançado no financeiro.</p>
 
-    <Dialog open={!!finishing} onOpenChange={o => !o && setFinishing(null)}>
+    <Dialog open={!!finishing} onOpenChange={o => !o && !savingFinish && setFinishing(null)}>
       <DialogContent>
         <DialogHeader><DialogTitle>Concluir fornada — {finishing && productName(finishing.product_id)}</DialogTitle></DialogHeader>
         <div className="grid grid-cols-2 gap-3">
@@ -142,7 +146,7 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
           <div className="col-span-2"><Label>Observações</Label><Input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} /></div>
         </div>
         {preview && <p className="text-sm">Custo real: <strong>{money(preview.total)}</strong> · {money(preview.perGoodUnit, 4)} por cookie bom</p>}
-        <DialogFooter><Button variant="outline" onClick={() => setFinishing(null)}>Voltar</Button><Button mutation onClick={() => void finish()}>Concluir</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" disabled={savingFinish} onClick={() => setFinishing(null)}>Voltar</Button><Button mutation disabled={savingFinish} onClick={() => void finish()}>{savingFinish ? 'Concluindo…' : 'Concluir'}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
 

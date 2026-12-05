@@ -2253,6 +2253,7 @@ export type Database = {
       }
       product_stock_movements: {
         Row: {
+          batch_id: string | null
           created_at: string
           created_by: string | null
           id: string
@@ -2266,6 +2267,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          batch_id?: string | null
           created_at?: string
           created_by?: string | null
           id?: string
@@ -2278,6 +2280,7 @@ export type Database = {
           unit_id?: string | null
         }
         Update: {
+          batch_id?: string | null
           created_at?: string
           created_by?: string | null
           id?: string
@@ -2290,6 +2293,13 @@ export type Database = {
           unit_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "product_stock_movements_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "factory_batches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "product_stock_movements_product_id_fkey"
             columns: ["product_id"]
