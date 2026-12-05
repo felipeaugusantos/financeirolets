@@ -17,7 +17,7 @@ import {
   LifeBuoy,
   BookOpen,
   Star,
-  ShoppingCart, Factory as FactoryIcon, Store, Package,
+  Truck, ShoppingCart, Factory as FactoryIcon, Store, Package,
 } from 'lucide-react';
 import { useMenuFavorites } from '@/hooks/useMenuFavorites';
 import { reportViews, reportUrl } from '@/lib/reportViews';
@@ -85,6 +85,7 @@ const salesItems = [
   { title: 'Vendas por canal', url: '/fabrica/canais', icon: BarChart3 },
   { title: 'Análise de itens', url: '/fabrica/itens', icon: BarChart3 },
   { title: 'Funil de distribuição', url: '/fabrica/funil', icon: BarChart3 },
+  { title: 'Transferências p/ lojas', url: '/fabrica/transferencias', icon: Truck },
   { title: 'Entregadores', url: '/fabrica/entregas', icon: Bike },
 ];
 const supportItems = pick('/manual', '/chamados');

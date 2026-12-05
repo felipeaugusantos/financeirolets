@@ -2591,6 +2591,103 @@ export type Database = {
           },
         ]
       }
+      store_transfer_items: {
+        Row: {
+          created_at: string
+          dispatched_qty: number | null
+          id: string
+          product_id: string
+          received_qty: number | null
+          requested_qty: number
+          transfer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dispatched_qty?: number | null
+          id?: string
+          product_id: string
+          received_qty?: number | null
+          requested_qty?: number
+          transfer_id: string
+        }
+        Update: {
+          created_at?: string
+          dispatched_qty?: number | null
+          id?: string
+          product_id?: string
+          received_qty?: number | null
+          requested_qty?: number
+          transfer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_transfer_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "crm_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_transfer_items_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "store_transfers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_transfers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          dispatched_at: string | null
+          id: string
+          notes: string | null
+          number: string
+          received_at: string | null
+          requested_date: string
+          status: string
+          unit_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          dispatched_at?: string | null
+          id?: string
+          notes?: string | null
+          number?: string
+          received_at?: string | null
+          requested_date?: string
+          status?: string
+          unit_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          dispatched_at?: string | null
+          id?: string
+          notes?: string | null
+          number?: string
+          received_at?: string | null
+          requested_date?: string
+          status?: string
+          unit_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_transfers_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transaction_allocations: {
         Row: {
           allocation_type: Database["public"]["Enums"]["allocation_type"]
