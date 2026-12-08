@@ -48,17 +48,18 @@ Deno.serve(async req => {
     const clientSecret = Deno.env.get(`${prefix}_CLIENT_SECRET`) ?? Deno.env.get('IFOOD_CLIENT_SECRET');
     if (!clientId || !clientSecret) return json({ error: 'Credenciais do iFood ainda não configuradas' }, 503);
 
+    // Recusas do iFood voltam 200 com o aviso: são respostas esperadas, e a tela mostra o motivo.
     const token = await ifoodToken(clientId, clientSecret);
-    if (typeof token !== 'string') { const f = ifoodFailure(token.status); return json({ error: f.error }, f.status); }
+    if (typeof token !== 'string') { const f = ifoodFailure(token.status); return json({ error: f.error }); }
     const get = async (path: string, q: Record<string, string>) => {
       const r = await fetch(`${IFOOD_API}${path}?${new URLSearchParams(q)}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) { console.error('[ifood-financial-sync] status', r.status, path.split('/').slice(0, 3).join('/')); return { fail: ifoodFailure(r.status) }; }
       return { body: await r.json() };
     };
     const sales = await get(ENDPOINTS.sales(store.merchant_id), { beginSalesDate: from, endSalesDate: to });
-    if ('fail' in sales) { await client.from('ifood_stores').update({ last_error: sales.fail!.error }).eq('id', storeId); return json({ error: sales.fail!.error }, sales.fail!.status); }
+    if ('fail' in sales) { await client.from('ifood_stores').update({ last_error: sales.fail!.error }).eq('id', storeId); return json({ error: sales.fail!.error }); }
     const sets = await get(ENDPOINTS.settlements(store.merchant_id), { beginPaymentDate: from, endPaymentDate: to });
-    if ('fail' in sets) { await client.from('ifood_stores').update({ last_error: sets.fail!.error }).eq('id', storeId); return json({ error: sets.fail!.error }, sets.fail!.status); }
+    if ('fail' in sets) { await client.from('ifood_stores').update({ last_error: sets.fail!.error }).eq('id', storeId); return json({ error: sets.fail!.error }); }
 
     const saleRows = listOf(sales.body).map(s => mapSale(s, store.unit_id)).filter(Boolean);
     const setRows = listOf(sets.body).map(s => mapSettlement(s, storeId)).filter(Boolean);
