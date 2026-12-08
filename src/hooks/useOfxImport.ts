@@ -10,6 +10,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { resolveCategorySplit, type CategorySplitRule } from '@/lib/categorySplits';
 import { parseOfx, readOfxFile, OfxStatement } from '@/lib/ofx';
+import { planOfxImport } from '@/lib/ofxDedupe';
+import { isApiFitid } from '@/lib/bradescoApi';
 import {
   applyRules,
   suggestMatches,
@@ -58,6 +60,42 @@ async function fetchExistingByFitid(accountId: string, fitids: string[], cols: s
     out.push(...((data ?? []) as unknown as Partial<Tables<'bank_statement_entries'>>[]));
   }
   return out;
+}
+
+interface ExistingLine { id: string; fitid: string; posted_at: string; amount: number; memo: string | null; status: string }
+
+/** Linhas já gravadas da conta entre duas datas (paginado: o PostgREST devolve no máximo 1.000 por vez). */
+async function fetchExistingInRange(accountId: string, from: string, to: string): Promise<ExistingLine[]> {
+  const out: ExistingLine[] = [];
+  for (let start = 0; ; start += 1000) {
+    const { data, error } = await supabase
+      .from('bank_statement_entries').select('id, fitid, posted_at, amount, memo, status')
+      .eq('account_id', accountId).gte('posted_at', from).lte('posted_at', to)
+      .order('id').range(start, start + 999);
+    if (error) throw error;
+    const rows = (data ?? []) as unknown as ExistingLine[];
+    out.push(...rows.map(r => ({ ...r, amount: Number(r.amount) })));
+    if (rows.length < 1000) return out;
+  }
+}
+
+/**
+ * Separa as linhas do arquivo em novas e já gravadas, comparando pelo conteúdo (data, valor e descrição):
+ * o FITID do banco se repete entre meses e muda entre arquivos, então não identifica a movimentação.
+ */
+async function planImport<L extends { fitid: string; posted_at: string; amount: number; memo: string | null }>(
+  accountId: string, lines: L[],
+) {
+  if (lines.length === 0) return planOfxImport<L, ExistingLine>(lines, []);
+  const dates = lines.map(l => l.posted_at).sort();
+  const [inRange, sameFitid] = await Promise.all([
+    fetchExistingInRange(accountId, dates[0], dates[dates.length - 1]),
+    fetchExistingByFitid(accountId, lines.map(l => l.fitid), 'fitid'),
+  ]);
+  // Linhas vindas da API do Bradesco ficam fora desta comparação: dropRowsAlreadyFromApi cuida delas (data + valor).
+  return planOfxImport(lines, inRange.filter(r => !isApiFitid(r.fitid)), [
+    ...inRange.map(r => r.fitid), ...sameFitid.map(r => r.fitid as string),
+  ]);
 }
 
 export interface StatementEntry extends StatementLine {
@@ -262,16 +300,8 @@ export function useOfxImport(accountId: string | null, from: string, to: string)
       const statements = parseOfx(text);
       const lines = statements.flatMap(s => s.transactions);
 
-      const existing = await fetchExistingByFitid(targetAccountId, lines.map(l => l.fitid), 'fitid');
-      const known = new Set(((existing ?? []) as { fitid: string }[]).map(r => r.fitid));
-
-      const seen = new Set<string>();
-      const fresh = lines
-        .filter(l => {
-          if (known.has(l.fitid) || seen.has(l.fitid)) return false;
-          seen.add(l.fitid);
-          return true;
-        })
+      const plan = await planImport(targetAccountId, lines);
+      const fresh = plan.fresh
         .map(l => ({
           account_id: targetAccountId,
           fitid: l.fitid,
@@ -339,33 +369,23 @@ export function useOfxImport(accountId: string | null, from: string, to: string)
       const statements = parseOfx(text);
       const lines = statements.flatMap(s => s.transactions);
 
-      const existing = await fetchExistingByFitid(targetAccountId, lines.map(l => l.fitid), 'id, fitid, status');
-      const byFitid = new Map(
-        ((existing ?? []) as { id: string; fitid: string; status: string }[]).map(r => [r.fitid, r])
-      );
-
-      const seen = new Set<string>();
+      const plan = await planImport(targetAccountId, lines);
       const newRows: TablesInsert<'bank_statement_entries'>[] = [];
       let refreshed = 0;
 
-      for (const l of lines) {
-        if (seen.has(l.fitid)) continue;
-        seen.add(l.fitid);
-        const found = byFitid.get(l.fitid);
-        if (found) {
-          if (found.status === 'pendente') {
-            await supabase.from('bank_statement_entries').update({
-              posted_at: l.posted_at,
-              amount: l.amount,
-              memo: l.memo,
-              trn_type: l.trn_type,
-              check_number: l.check_number ?? null,
-              source_file: file.name,
-            }).eq('id', found.id);
-            refreshed++;
-          }
-          continue;
-        }
+      // A linha gravada tem a mesma data e o mesmo valor da linha do arquivo; só o texto e a origem são atualizados.
+      for (const { line: l, existing: found } of plan.matched) {
+        if (found.status !== 'pendente') continue;
+        await supabase.from('bank_statement_entries').update({
+          memo: l.memo,
+          trn_type: l.trn_type,
+          check_number: l.check_number ?? null,
+          source_file: file.name,
+        }).eq('id', found.id);
+        refreshed++;
+      }
+
+      for (const l of plan.fresh) {
         newRows.push({
           account_id: targetAccountId,
           fitid: l.fitid,
