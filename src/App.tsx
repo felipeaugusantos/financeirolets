@@ -32,6 +32,7 @@ const ReconciliationRules = lazy(() => import("./pages/ReconciliationRules"));
 const CardReconciliation = lazy(() => import("./pages/CardReconciliation"));
 
 const Ifood = lazy(() => import("./pages/Ifood"));
+const IfoodOperation = lazy(() => import("./pages/IfoodOperation"));
 const Factory = lazy(() => import("./pages/Factory"));
 const Releases = lazy(() => import("./pages/Releases"));
 import NotFound from "./pages/NotFound";
@@ -104,6 +105,7 @@ const App = () => (
             <Route path="/fabrica/:tab" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
             <Route path="/integrar" element={<ProtectedRoute><Integrate /></ProtectedRoute>} />
             <Route path="/ifood" element={<ProtectedRoute><Ifood /></ProtectedRoute>} />
+            <Route path="/ifood/operacao" element={<ProtectedRoute><IfoodOperation /></ProtectedRoute>} />
             <Route path="/novidades" element={<ProtectedRoute><Releases /></ProtectedRoute>} />
             <Route path="/auditoria" element={<ProtectedRoute><AuditPage /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />

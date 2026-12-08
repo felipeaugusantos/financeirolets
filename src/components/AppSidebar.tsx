@@ -83,6 +83,7 @@ const salesItems = [
   { title: 'CRM', url: '/crm/agenda', icon: Building2 },
   { title: 'Distribuição & pedidos', url: '/fabrica/pedidos', icon: Store },
   { title: 'iFood', url: '/ifood', icon: Bike },
+  { title: 'Operação iFood', url: '/ifood/operacao', icon: Store },
   { title: 'Vendas por canal', url: '/fabrica/canais', icon: BarChart3 },
   { title: 'Análise de itens', url: '/fabrica/itens', icon: BarChart3 },
   { title: 'Funil de distribuição', url: '/fabrica/funil', icon: BarChart3 },
@@ -174,7 +175,7 @@ export function AppSidebar() {
 
   const renderNav = (list: typeof navItems) => list.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={location.pathname === item.url || (item.url !== '/' && item.url.split('/').length === 2 && location.pathname.startsWith(item.url + '/')) || (item.url === '/crm/agenda' && location.pathname.startsWith('/crm/')) || (item.url === '/fabrica/pedidos' && location.pathname === '/fabrica')}>
+                  <SidebarMenuButton asChild isActive={location.pathname === item.url || (item.url !== '/' && item.url.split('/').length === 2 && location.pathname.startsWith(item.url + '/') && !allEntries.some((e) => e.url === location.pathname)) || (item.url === '/crm/agenda' && location.pathname.startsWith('/crm/')) || (item.url === '/fabrica/pedidos' && location.pathname === '/fabrica')}>
                     <NavLink
                       to={item.url}
                       end
