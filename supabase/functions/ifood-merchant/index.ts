@@ -56,8 +56,8 @@ Deno.serve(async req => {
     const token = await ifoodToken(clientId, clientSecret);
     if (typeof token !== 'string') {
       calls.push({ method: 'POST', path: ENDPOINTS.token, status: token.status, at: tokenAt });
-      const f = tokenFailure(token.status);
-      return json({ error: f.error, calls }, f.status);
+      // Recusa do iFood é resposta esperada, não falha do sistema: volta 200 com o aviso para a tela mostrar.
+      return json({ error: tokenFailure(token.status).error, calls });
     }
 
     const call = async (method: string, path: string, body?: unknown): Promise<{ data?: unknown; error?: string; status: number }> => {
@@ -79,7 +79,7 @@ Deno.serve(async req => {
       return { data, status: r.status };
     };
     const single = (r: { data?: unknown; error?: string; status: number }, extra: Record<string, unknown> = {}) =>
-      r.error ? json({ error: r.error, calls }, merchantFailure(r.status).status) : json({ data: r.data, calls, ...extra });
+      r.error ? json({ error: r.error, calls }) : json({ data: r.data, calls, ...extra });
 
     if (input.action === 'list') return single(await call('GET', ENDPOINTS.list));
     if (input.action === 'overview') {

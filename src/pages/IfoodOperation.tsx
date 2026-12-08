@@ -50,6 +50,7 @@ function detailRows(d: unknown): [string, string][] {
 
 async function callMerchant(body: Obj): Promise<{ data: Obj; calls: Call[] }> {
   const { data, error } = await supabase.functions.invoke('ifood-merchant', { body });
+  if (!error && data?.error) throw Object.assign(new Error(String(data.error)), { calls: data.calls ?? [] });
   if (!error) return { data: data ?? {}, calls: data?.calls ?? [] };
   let message = 'O iFood não respondeu como esperado.';
   let calls: Call[] = [];
