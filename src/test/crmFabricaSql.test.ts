@@ -24,10 +24,11 @@ describe('SQL 14 (CRM, pedidos B2B, Fábrica e repasses do iFood)', () => {
     expect(s).not.toMatch(/CREATE (UNIQUE )?INDEX (?!IF NOT EXISTS)/);
     expect(s).toContain("NOTIFY pgrst, 'reload schema'");
   });
-  it('cobre todas as tabelas criadas pelas migrações drizzle do CRM, pedidos, fábrica e repasses', () => {
-    const drizzle = readdirSync('drizzle/migrations').filter(f => f.endsWith('.sql')).map(f => readFileSync(`drizzle/migrations/${f}`, 'utf8')).join('\n');
+  // O SQL 14 consolida só as migrações 0000–0009 (docs/migracoes.md); as seguintes são aplicadas direto pelo Cloud, sem script manual.
+  it('cobre todas as tabelas criadas pelas migrações drizzle 0000–0009 do CRM, pedidos, fábrica e repasses', () => {
+    const drizzle = readdirSync('drizzle/migrations').filter(f => /^000\d_.*\.sql$/.test(f)).map(f => readFileSync(`drizzle/migrations/${f}`, 'utf8')).join('\n');
     const tables = [...drizzle.matchAll(/CREATE TABLE public\.(\w+)/g)].map(m => m[1]);
-    expect(tables.length).toBeGreaterThanOrEqual(8);
+    expect(tables.length).toBe(8);
     for (const t of tables) expect(all, `tabela ${t}`).toContain(`CREATE TABLE IF NOT EXISTS public.${t} `);
   });
   it('nenhum acesso anônimo e nenhuma exclusão liberada para o CRM', () => {
