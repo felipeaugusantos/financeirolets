@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import OfxRulesPanel, { OptionList } from '@/components/ofx/OfxRulesPanel';
 import RuleSimulationPanel from '@/components/ofx/RuleSimulationPanel';
-import type { OfxRule } from '@/lib/ofxMatch';
+import { rulesForOrigin, type OfxRule } from '@/lib/ofxMatch';
 import { Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CategorySplitsPanel from '@/components/rules/CategorySplitsPanel';
@@ -83,7 +83,7 @@ export default function ReconciliationRules() {
           <CategorySplitsPanel categories={options.categories} units={options.units} accounts={accounts} canEdit={canEdit} />
         </TabsContent>
         <TabsContent value="simulacao">
-          <RuleSimulationPanel rules={rules.filter(r => r.active !== false)} options={options} accounts={accounts} />
+          <RuleSimulationPanel rules={rulesForOrigin(rules, 'extrato').filter(r => r.active !== false)} options={options} accounts={accounts} />
         </TabsContent>
       </Tabs>
     </div>

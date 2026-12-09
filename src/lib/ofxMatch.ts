@@ -387,6 +387,20 @@ export interface OfxRule {
   use_statement_unit?: boolean | null;
   /** Rateio percentual por unidade/frente. */
   allocations?: RuleAllocation[] | null;
+  /** Onde a regra foi criada. Sem valor = extrato (regras antigas). */
+  origin?: RuleOrigin | null;
+}
+
+export type RuleOrigin = 'extrato' | 'cartao';
+
+/**
+ * Regras que valem para cada origem: o extrato bancário usa só as dele; a fatura de cartão usa as
+ * próprias primeiro (no empate de prioridade) e, depois, as do extrato.
+ */
+export function rulesForOrigin<T extends { origin?: string | null }>(rules: T[], target: RuleOrigin): T[] {
+  const isCard = (r: T) => r.origin === 'cartao';
+  if (target === 'extrato') return rules.filter(r => !isCard(r));
+  return [...rules.filter(isCard), ...rules.filter(r => !isCard(r))];
 }
 
 /** Contexto do extrato usado pelas regras (conta e unidade padrão da conta). */

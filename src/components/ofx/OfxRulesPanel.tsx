@@ -243,6 +243,11 @@ export default function OfxRulesPanel({
               <p className="text-sm font-medium truncate">
                 {r.pattern}
                 <Badge variant="secondary" className="ml-2 text-[10px]">{r.match_type === 'regex' ? 'regex' : 'contém'}</Badge>
+                {r.origin === 'cartao' && (
+                  <Badge className="ml-1 text-[10px]" title="Criada na fatura de cartão: não vale para o extrato bancário">
+                    só cartão
+                  </Badge>
+                )}
                 {r.applies_to !== 'ambos' && <Badge variant="outline" className="ml-1 text-[10px]">{r.applies_to}</Badge>}
                 <Badge variant="outline" className="ml-1 text-[10px]">prioridade {r.priority}</Badge>
                 {r.account_id && (

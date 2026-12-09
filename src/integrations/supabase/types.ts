@@ -2108,6 +2108,7 @@ export type Database = {
           match_type: string
           max_amount: number | null
           min_amount: number | null
+          origin: string
           partner_id: string | null
           pattern: string
           priority: number
@@ -2130,6 +2131,7 @@ export type Database = {
           match_type?: string
           max_amount?: number | null
           min_amount?: number | null
+          origin?: string
           partner_id?: string | null
           pattern: string
           priority?: number
@@ -2151,6 +2153,7 @@ export type Database = {
           match_type?: string
           max_amount?: number | null
           min_amount?: number | null
+          origin?: string
           partner_id?: string | null
           pattern?: string
           priority?: number

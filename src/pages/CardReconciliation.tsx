@@ -20,7 +20,7 @@ import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { errorMessage, todayLocalISO } from '@/lib/utils';
 import { reportFailureTicket } from '@/lib/helpdesk';
 import CardDraftTable from '@/components/card/CardDraftTable';
-import type { OfxRule } from '@/lib/ofxMatch';
+import { rulesForOrigin, type OfxRule } from '@/lib/ofxMatch';
 import {
   buildCardHistory, suggestCardRow, summarizeSources, type CardHistory, type CardHistoryEntry,
 } from '@/lib/cardSuggest';
@@ -116,10 +116,10 @@ export default function CardReconciliation() {
     })();
   }, []);
 
-  /** Regras de conciliação ativas: as mesmas do extrato, reaproveitadas para sugerir na fatura. */
+  /** Regras ativas para a fatura: as criadas no cartão e, depois, as do extrato bancário. */
   const loadRules = useCallback(async () => {
     const { data } = await supabase.from('ofx_import_rules').select('*').eq('active', true).order('priority');
-    setRules((data ?? []) as unknown as OfxRule[]);
+    setRules(rulesForOrigin((data ?? []) as unknown as OfxRule[], 'cartao'));
   }, []);
 
   /** Compras de cartão já lançadas (de qualquer conta): base do "mesmo estabelecimento, mesma categoria". */
@@ -319,6 +319,8 @@ export default function CardReconciliation() {
     if (d.rule) rule.priority = Math.min(rule.priority ?? 40, d.rule.priority - 1);
     // Sem unidade escolhida, a regra não deve impor a unidade da conta: deixa em branco.
     rule.use_statement_unit = false;
+    // Regra da fatura: vale só para o cartão, nunca para as sugestões do extrato bancário.
+    rule.origin = 'cartao';
     setSavingRule(key);
     const { error } = await supabase.from('ofx_import_rules').insert(rule);
     setSavingRule(null);
@@ -328,7 +330,7 @@ export default function CardReconciliation() {
     }
     toast({
       title: 'Escolha lembrada',
-      description: `Compras com "${rule.pattern}" passam a vir com esta categoria${d.unit_id ? ' e unidade' : ''}.`,
+      description: `Compras de cartão com "${rule.pattern}" passam a vir com esta categoria${d.unit_id ? ' e unidade' : ''}. O extrato bancário não muda.`,
     });
     await loadRules();
   };

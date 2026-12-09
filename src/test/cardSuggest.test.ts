@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildCardHistory, merchantKey, suggestCardRow, summarizeSources } from '@/lib/cardSuggest';
 import { parseCardSheets } from '@/lib/cardSheet';
-import type { OfxRule } from '@/lib/ofxMatch';
+import { applyRules, rulesForOrigin, type OfxRule } from '@/lib/ofxMatch';
 
 const rule = (p: Partial<OfxRule>): OfxRule => ({
   id: 'r', pattern: 'posto', match_type: 'contains', applies_to: 'despesa', category_id: 'c-comb',
@@ -70,5 +70,18 @@ describe('sugestão de categoria na fatura de cartão', () => {
       ],
     }], new Date(2026, 2, 10));
     expect(blocks[0].rows[0]).toMatchObject({ categoryHint: 'Combustível', unitHint: 'Fábrica', note: null });
+  });
+
+  it('regra criada no cartão não altera a sugestão do extrato bancário, mas vale (e vence) na fatura', () => {
+    const banco = rule({ id: 'b', pattern: 'posto', category_id: 'c-banco', priority: 40 });
+    const cartao = rule({ id: 'c', pattern: 'posto', category_id: 'c-cartao', priority: 40, origin: 'cartao' });
+    const todas = [banco, cartao];
+    expect(rulesForOrigin(todas, 'extrato').map(r => r.id)).toEqual(['b']);
+    expect(applyRules('PAGTO POSTO SHELL', -80, rulesForOrigin(todas, 'extrato'))?.category_id).toBe('c-banco');
+    expect(applyRules('PAGTO POSTO SHELL', -80, rulesForOrigin([cartao], 'extrato'))).toBeNull();
+    const fatura = suggestCardRow({ description: 'Posto Shell', amount: -80 }, { rules: rulesForOrigin(todas, 'cartao'), history: new Map(), ...ok });
+    expect(fatura.category_id).toBe('c-cartao');
+    // sem regra de cartão, a fatura continua usando a regra do extrato
+    expect(suggestCardRow({ description: 'Posto Shell', amount: -80 }, { rules: rulesForOrigin([banco], 'cartao'), history: new Map(), ...ok }).category_id).toBe('c-banco');
   });
 });

@@ -25,6 +25,7 @@ import {
   pairDuplicates,
   DuplicatePairGroup,
 
+  rulesForOrigin,
 } from '@/lib/ofxMatch';
 import { errorMessage } from '@/lib/utils';
 import type { Json, Tables, TablesInsert } from '@/integrations/supabase/types';
@@ -163,7 +164,8 @@ export function useOfxImport(accountId: string | null, from: string, to: string)
       supabase.from('category_split_rules').select('*').eq('active', true),
     ]);
     setSplitRules((splits ?? []) as unknown as CategorySplitRule[]);
-    setRules((data ?? []) as unknown as OfxRule[]);
+    // Regras criadas na fatura de cartão não valem para o extrato bancário.
+    setRules(rulesForOrigin((data ?? []) as unknown as OfxRule[], 'extrato'));
   }, []);
 
   /** Sem rateio informado, aplica a divisão padrão da categoria (se houver). */
