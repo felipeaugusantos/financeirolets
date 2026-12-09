@@ -3,6 +3,13 @@
 Versões publicadas e validadas com o cliente. A versão exibida no cabeçalho do
 app vem de `APP_VERSION` em `src/lib/appEnv.ts` — atualizar os dois juntos.
 
+## 1.11.0 — 2026-12-09
+- Compras & críticos com ordens de compra (sugeridas ou avulsas, itens, aviso de atraso) recebidas pela nota fiscal.
+- Fichas técnicas: visão geral com custos e margem (60%/40%) e duplicar ficha.
+- Cartão: categoria e unidade sugeridas por regras e histórico; "Lembrar desta escolha" com regras só do cartão.
+- Transferências fábrica → lojas, estoque de prontos, operação iFood, Integrar ao financeiro, análise de itens, perfil Consulta total e menu por processos.
+- Correção: importação de extrato compara data, valor e descrição em vez do código do banco.
+
 ## 1.10.0 — 2026-12-03
 - Entregadores e acertos, SKU nos produtos, estoque de insumos e ficha técnica completa, funil de distribuição, vendas por canal (Saipos), busca por CNAE no CRM.
 - Correções: custo de fornadas com perda, eventos arquivados, importação de cartão.

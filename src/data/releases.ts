@@ -45,6 +45,27 @@ export const KIND_LABEL: Record<ReleaseKind, string> = {
 
 export const releases: Release[] = [
   {
+    version: '1.11.0',
+    date: '2026-12-09',
+    summary: 'Compras, fichas técnicas, cartão com categoria sugerida, transferências para lojas e operação do iFood.',
+    items: [
+      { area: 'Geral', kind: 'novidade', title: 'Compras & críticos e ordens de compra', detail: 'Veja os insumos abaixo do mínimo com a compra sugerida e gere a ordem de compra. Ao importar a nota do fornecedor e escolher a ordem, o estoque recebe as entradas e as parcelas vão para Contas a Pagar.', tech: 'purchase_orders/items; recebimento em FiscalInvoices por chave de acesso; OC não lança no financeiro.' },
+      { area: 'Geral', kind: 'melhoria', title: 'Ordem de compra avulsa, com itens e aviso de atraso', detail: 'Crie uma ordem em branco, inclua qualquer insumo pela busca e tire o que não vai comprar. Clique no número da ordem para ver os itens e acompanhe as entregas atrasadas.', tech: 'purchaseOrderRules.ts blankItem/addableIngredients/deliveryDelayDays.' },
+      { area: 'Geral', kind: 'novidade', title: 'Visão geral das fichas técnicas', detail: 'Todos os produtos em uma tabela com rendimento, custo por cookie, custo da embalagem, preço e margem: verde a partir de 60%, amarelo entre 40% e 60% e vermelho abaixo de 40%.', tech: 'factoryRules.ts recipeCatalog/marginLevel; RecipeCatalog.tsx.' },
+      { area: 'Geral', kind: 'novidade', title: 'Duplicar ficha técnica', detail: 'Copie rendimento, custos, perda e ingredientes de um sabor para outro que ainda não tem ingredientes.', tech: 'canReceiveCopy/recipeCopy; nunca sobrescreve ficha preenchida.' },
+      { area: 'Lançamentos', kind: 'novidade', title: 'Fatura de cartão com categoria e unidade sugeridas', detail: 'As compras da fatura já chegam preenchidas pelas regras de conciliação e pelo histórico do mesmo estabelecimento. Nada é lançado sem você conferir e clicar em Lançar.', tech: 'cardSuggest.ts: planilha > regras > histórico.' },
+      { area: 'Lançamentos', kind: 'novidade', title: 'Lembrar desta escolha no cartão', detail: 'Guarde a categoria escolhida para as próximas faturas. As regras criadas no cartão valem só para o cartão e não mudam as sugestões do extrato bancário.', tech: 'ofx_import_rules.origin (extrato/cartao); rulesForOrigin.' },
+      { area: 'Conciliação Bancária', kind: 'correcao', title: 'Extrato importado sem linhas repetidas ou perdidas', detail: 'O sistema reconhece o que já foi importado pela data, valor e descrição de cada linha, e não mais pelo código do banco, que se repete entre os meses.', tech: 'ofxDedupe.ts; FITID com sufixo @data em colisão.' },
+      { area: 'Geral', kind: 'novidade', title: 'Transferências da fábrica para as lojas', detail: 'Registre o pedido da loja, o despacho e o recebimento, com as diferenças entre o que foi enviado e o que chegou.', tech: 'store_transfers + RPC advance_store_transfer.' },
+      { area: 'Geral', kind: 'novidade', title: 'Estoque de produtos prontos', detail: 'Saldo de cookies prontos na fábrica e em cada loja, atualizado ao concluir fornadas e a cada transferência.', tech: 'product_stock_movements; trigger receive_finished_batch_stock.' },
+      { area: 'Geral', kind: 'novidade', title: 'Operação das lojas no iFood', detail: 'Consulte as lojas, veja a disponibilidade, pause e reabra a loja e ajuste os horários de funcionamento sem sair do sistema.', tech: 'Função ifood-merchant (Merchant API); nada gravado no banco.' },
+      { area: 'Geral', kind: 'novidade', title: 'Integrar ao financeiro', detail: 'Lance os repasses semanais do iFood e as vendas de balcão e telefone da Saipos com um clique, sem contar a mesma receita duas vezes.', tech: 'ifood_payout_postings / saipos_sales_postings; ifood-financial-sync.' },
+      { area: 'Relatórios', kind: 'novidade', title: 'Análise de itens vendidos', detail: 'Curva ABC, os 10 mais vendidos e os sabores dos combos por loja e mês, com comparação ao longo do tempo.', tech: 'store_item_reports (informativo).' },
+      { area: 'Acessos', kind: 'novidade', title: 'Perfil Consulta total', detail: 'Um perfil que enxerga tudo, mas não cria, altera nem exclui nada.', tech: 'Role consulta: políticas só de leitura + WriteVisibilityProvider.' },
+      { area: 'Geral', kind: 'melhoria', title: 'Menu organizado por processos', detail: 'O menu agora segue a rotina: Financeiro, Vendas, Compras e Produção. No celular, o botão Menu abre a lista completa.', tech: 'AppSidebar.tsx.' },
+    ],
+  },
+  {
     version: '1.10.0',
     date: '2026-12-03',
     summary: 'Fábrica, entregadores, estoque, vendas por canal e busca de clientes por atividade.',
