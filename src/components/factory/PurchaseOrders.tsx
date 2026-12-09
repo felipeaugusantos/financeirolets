@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ClipboardCopy, Send, XCircle } from 'lucide-react';
+import { AlertTriangle, ClipboardCopy, Plus, Send, Trash2, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import SelectWithAdd from '@/components/ui/select-with-add';
 import { PurchaseSuggestions } from '@/components/factory/PurchaseSuggestions';
 import type { PurchaseInput, PurchaseSuggestion } from '@/lib/stockRules';
-import { isOpen, itemTotal, itemsFromSuggestions, orderTotal, quantityFor, type PoItem } from '@/lib/purchaseOrderRules';
+import { addableIngredients, blankItem, deliveryDelayDays, isOpen, itemTotal, itemsFromSuggestions, orderTotal, quantityFor, type PoItem } from '@/lib/purchaseOrderRules';
 
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -29,6 +29,9 @@ export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }
   const [partners, setPartners] = useState<{ id: string; name: string }[]>([]);
   const [draft, setDraft] = useState<{ partner_id: string; expected_date: string; notes: string; items: PoItem[] } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<Order | null>(null);
+  const [search, setSearch] = useState('');
+  const today = new Date().toLocaleDateString('en-CA');
   const byId = useMemo(() => new Map(ingredients.map(i => [i.id, i])), [ingredients]);
   const partnerName = (id: string | null) => partners.find(p => p.id === id)?.name ?? '—';
 
@@ -41,7 +44,10 @@ export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const openDraft = (list: PurchaseSuggestion[]) => setDraft({ partner_id: '', expected_date: '', notes: '', items: itemsFromSuggestions(list) });
+  const openDraft = (list: PurchaseSuggestion[]) => { setSearch(''); setDraft({ partner_id: '', expected_date: '', notes: '', items: itemsFromSuggestions(list) }); };
+  const addItem = (ing: PurchaseInput) => { setSearch(''); setDraft(d => d && { ...d, items: [...d.items, blankItem(ing)] }); };
+  const removeItem = (idx: number) => setDraft(d => d && { ...d, items: d.items.filter((_, i) => i !== idx) });
+  const addable = draft ? addableIngredients(ingredients, draft.items, search) : [];
   const setItem = (idx: number, patch: Partial<PoItem>) => setDraft(d => d && { ...d, items: d.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)) });
 
   const save = async () => {
@@ -80,15 +86,17 @@ export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }
   return <div className="space-y-4">
     <PurchaseSuggestions ingredients={ingredients} onGenerate={openDraft} />
     <Card className="rounded-2xl">
-      <CardHeader className="pb-2"><CardTitle className="text-base">Ordens de compra</CardTitle>
+      <CardHeader className="pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2"><CardTitle className="text-base">Ordens de compra</CardTitle>
+          <Button mutation size="sm" onClick={() => openDraft([])}><Plus className="mr-1 h-4 w-4" />Nova ordem de compra</Button></div>
         <p className="text-xs text-muted-foreground">Ao chegar a mercadoria, importe o XML da nota em Gestão › Importação de Notas e escolha a ordem: o estoque recebe as entradas e as parcelas vão para Contas a Pagar.</p></CardHeader>
       <CardContent>
         {!orders.length ? <p className="text-sm text-muted-foreground">Nenhuma ordem de compra ainda.</p> :
         <Table><TableHeader><TableRow><TableHead>Ordem</TableHead><TableHead>Fornecedor</TableHead><TableHead>Entrega</TableHead><TableHead className="text-right">Itens</TableHead><TableHead className="text-right">Total</TableHead><TableHead>Situação</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{orders.map(o => <TableRow key={o.id}>
-            <TableCell className="font-medium">{o.number}</TableCell>
+            <TableCell className="font-medium"><button type="button" className="text-primary underline-offset-2 hover:underline" onClick={() => setView(o)} aria-label={`Ver itens da ${o.number}`}>{o.number}</button></TableCell>
             <TableCell>{partnerName(o.partner_id)}</TableCell>
-            <TableCell>{fmtDate(o.expected_date)}</TableCell>
+            <TableCell>{fmtDate(o.expected_date)}{deliveryDelayDays(o.status, o.expected_date, today) > 0 && <Badge variant="destructive" className="ml-2 whitespace-nowrap"><AlertTriangle className="mr-1 h-3 w-3" />Atrasada há {deliveryDelayDays(o.status, o.expected_date, today)} dia(s)</Badge>}</TableCell>
             <TableCell className="text-right">{o.purchase_order_items.length}</TableCell>
             <TableCell className="text-right">{money(Number(o.total))}</TableCell>
             <TableCell><Badge variant={o.status === 'cancelada' ? 'destructive' : o.status === 'recebida' ? 'default' : 'secondary'}>{statusLabel[o.status] ?? o.status}</Badge></TableCell>
@@ -102,7 +110,7 @@ export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }
     </Card>
 
     <Dialog open={!!draft} onOpenChange={o => !o && setDraft(null)}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader><DialogTitle>Nova ordem de compra</DialogTitle></DialogHeader>
         {draft && <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -110,18 +118,54 @@ export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }
               <SelectWithAdd value={draft.partner_id} onValueChange={v => setDraft({ ...draft, partner_id: v })} options={partners} placeholder="Escolha o fornecedor" addLabel="+ Adicionar" dialogTitle="Novo fornecedor" extraFields={[{ key: 'document', label: 'CNPJ/CPF' }]} onAdd={addPartner} /></div>
             <div className="space-y-1"><Label>Entrega prevista</Label><Input type="date" value={draft.expected_date} onChange={e => setDraft({ ...draft, expected_date: e.target.value })} /></div>
           </div>
-          <Table><TableHeader><TableRow><TableHead>Insumo</TableHead><TableHead className="w-24">Embalagens</TableHead><TableHead className="text-right">Quantidade</TableHead><TableHead className="w-32">R$/embalagem</TableHead><TableHead className="text-right">Total</TableHead></TableRow></TableHeader>
-            <TableBody>{draft.items.map((it, idx) => { const ing = byId.get(it.ingredient_id); return <TableRow key={it.ingredient_id}>
+          <Table><TableHeader><TableRow><TableHead>Insumo</TableHead><TableHead className="w-24">Embalagens</TableHead><TableHead className="text-right">Quantidade</TableHead><TableHead className="w-32">R$/embalagem</TableHead><TableHead className="text-right">Total</TableHead><TableHead /></TableRow></TableHeader>
+            <TableBody>{!draft.items.length && <TableRow><TableCell colSpan={6} className="text-sm text-muted-foreground">Nenhum item ainda. Inclua os insumos abaixo.</TableCell></TableRow>}{draft.items.map((it, idx) => { const ing = byId.get(it.ingredient_id); return <TableRow key={it.ingredient_id}>
               <TableCell>{ing?.name}</TableCell>
               <TableCell><Input type="number" min={0} value={it.packages} onChange={e => { const p = Number(e.target.value); setItem(idx, { packages: p, quantity: quantityFor(p, ing?.package_size ?? 1) }); }} /></TableCell>
               <TableCell className="text-right">{num(it.quantity)} {ing?.unit}</TableCell>
               <TableCell><Input type="number" min={0} step="0.01" value={it.package_cost} onChange={e => setItem(idx, { package_cost: Number(e.target.value) })} /></TableCell>
               <TableCell className="text-right">{money(itemTotal(it))}</TableCell>
+              <TableCell className="text-right"><Button size="sm" variant="ghost" className="text-destructive" onClick={() => removeItem(idx)} aria-label={`Tirar ${ing?.name ?? 'item'}`}><Trash2 className="h-4 w-4" /></Button></TableCell>
             </TableRow>; })}</TableBody></Table>
+          <div className="space-y-2 rounded-xl border p-3">
+            <Label htmlFor="po-add-item">Incluir insumo</Label>
+            {!ingredients.length ? <p className="text-sm text-muted-foreground">Nenhum insumo cadastrado. Cadastre na aba Ingredientes para montar a ordem.</p> : <>
+              <Input id="po-add-item" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar insumo pelo nome" />
+              <div className="flex flex-wrap gap-2">
+                {addable.slice(0, 12).map(i => <Button key={i.id} type="button" size="sm" variant="outline" onClick={() => addItem(i)}><Plus className="mr-1 h-3 w-3" />{i.name}</Button>)}
+                {!addable.length && <p className="text-sm text-muted-foreground">{search ? 'Nenhum insumo com esse nome.' : 'Todos os insumos já estão na ordem.'}</p>}
+                {addable.length > 12 && <p className="self-center text-xs text-muted-foreground">+{addable.length - 12} insumo(s): use a busca.</p>}
+              </div></>}
+          </div>
           <div className="space-y-1"><Label>Observações</Label><Input value={draft.notes} onChange={e => setDraft({ ...draft, notes: e.target.value })} placeholder="Condições combinadas com o fornecedor" /></div>
           <p className="text-right font-semibold">Total: {money(orderTotal(draft.items))}</p>
         </div>}
         <DialogFooter><Button variant="outline" onClick={() => setDraft(null)}>Voltar</Button><Button mutation disabled={busy} onClick={() => void save()}>{busy ? 'Salvando...' : 'Criar ordem'}</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={!!view} onOpenChange={o => !o && setView(null)}>
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+        <DialogHeader><DialogTitle>Ordem {view?.number}</DialogTitle></DialogHeader>
+        {view && <div className="space-y-3">
+          <div className="grid gap-2 text-sm sm:grid-cols-3">
+            <div><p className="text-xs text-muted-foreground">Fornecedor</p><p className="font-medium">{partnerName(view.partner_id)}</p></div>
+            <div><p className="text-xs text-muted-foreground">Entrega prevista</p><p className="font-medium">{fmtDate(view.expected_date)}{deliveryDelayDays(view.status, view.expected_date, today) > 0 && <span className="text-destructive"> · atrasada há {deliveryDelayDays(view.status, view.expected_date, today)} dia(s)</span>}</p></div>
+            <div><p className="text-xs text-muted-foreground">Situação</p><Badge variant={view.status === 'cancelada' ? 'destructive' : view.status === 'recebida' ? 'default' : 'secondary'}>{statusLabel[view.status] ?? view.status}</Badge></div>
+          </div>
+          <Table><TableHeader><TableRow><TableHead>Insumo</TableHead><TableHead className="text-right">Embalagens</TableHead><TableHead className="text-right">Quantidade</TableHead><TableHead className="text-right">R$/embalagem</TableHead><TableHead className="text-right">Total</TableHead></TableRow></TableHeader>
+            <TableBody>{!view.purchase_order_items.length && <TableRow><TableCell colSpan={5} className="text-sm text-muted-foreground">Esta ordem não tem itens.</TableCell></TableRow>}{view.purchase_order_items.map(it => { const ing = byId.get(it.ingredient_id); return <TableRow key={it.ingredient_id}>
+              <TableCell className="font-medium">{ing?.name ?? 'Insumo inativo'}</TableCell>
+              <TableCell className="text-right">{num(Number(it.packages))}</TableCell>
+              <TableCell className="text-right">{num(Number(it.quantity))} {ing?.unit}</TableCell>
+              <TableCell className="text-right">{money(Number(it.package_cost))}</TableCell>
+              <TableCell className="text-right">{money(itemTotal(it))}</TableCell>
+            </TableRow>; })}</TableBody></Table>
+          {view.notes && <div className="text-sm"><p className="text-xs text-muted-foreground">Observações</p><p>{view.notes}</p></div>}
+          {view.nfe_access_key && <p className="break-all text-xs text-muted-foreground">Recebida pela nota de chave {view.nfe_access_key}</p>}
+          <p className="text-right font-semibold">Total: {money(Number(view.total))}</p>
+        </div>}
+        <DialogFooter><Button variant="outline" onClick={() => setView(null)}>Fechar</Button>{view && <Button variant="outline" onClick={() => void copy(view)}><ClipboardCopy className="mr-1 h-4 w-4" />Copiar pedido</Button>}</DialogFooter>
       </DialogContent>
     </Dialog>
   </div>;

@@ -1,6 +1,6 @@
 // Ordens de compra da fábrica. A OC é só planejamento: não lança no financeiro.
 // O recebimento pela NF-e gera entradas no estoque; as contas a pagar vêm das parcelas da nota.
-import type { PurchaseSuggestion } from './stockRules';
+import type { PurchaseInput, PurchaseSuggestion } from './stockRules';
 
 export type PoStatus = 'rascunho' | 'enviada' | 'recebida' | 'cancelada';
 export interface PoItem { ingredient_id: string; packages: number; quantity: number; package_cost: number }
@@ -19,6 +19,24 @@ export const orderTotal = (items: PoItem[]) => r2(items.reduce((a, i) => a + ite
 
 /** Quantidade em unidade do insumo ao mudar o nº de embalagens. */
 export const quantityFor = (packages: number, packageSize: number) => r4(Number(packages) * (Number(packageSize) > 0 ? Number(packageSize) : 1));
+
+/** Linha nova de uma OC avulsa: 1 embalagem pelo último preço do insumo. */
+export const blankItem = (i: PurchaseInput): PoItem => ({ ingredient_id: i.id, packages: 1, quantity: quantityFor(1, i.package_size), package_cost: r2(Number(i.package_cost || 0)) });
+
+const plain = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/** Insumos que ainda podem entrar na OC: uma linha por insumo, filtrados pela busca (sem acento). */
+export function addableIngredients<T extends { id: string; name: string }>(ingredients: T[], items: PoItem[], search = ''): T[] {
+  const used = new Set(items.map(i => i.ingredient_id)), q = plain(search);
+  return ingredients.filter(i => !used.has(i.id) && (!q || plain(i.name).includes(q)));
+}
+
+/** Dias de atraso da entrega: só conta para OC enviada com data prevista já vencida. */
+export function deliveryDelayDays(status: string, expectedDate: string | null, today: string): number {
+  if (status !== 'enviada' || !expectedDate) return 0;
+  const day = (d: string) => { const [y, m, dd] = d.slice(0, 10).split('-').map(Number); return Date.UTC(y, m - 1, dd) / 86400000; };
+  return Math.max(0, Math.round(day(today) - day(expectedDate)));
+}
 
 /** Só OCs enviadas ou em rascunho podem ser recebidas ou canceladas. */
 export const isOpen = (s: string) => s === 'rascunho' || s === 'enviada';
