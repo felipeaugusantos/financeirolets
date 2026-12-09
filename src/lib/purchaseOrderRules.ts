@@ -25,6 +25,20 @@ export const blankItem = (i: PurchaseInput): PoItem => ({ ingredient_id: i.id, p
 
 const plain = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+export interface IngredientForm { name: string; unit: string; kind: string; package_size: string; package_cost: string }
+export const emptyIngredientForm = (name = ''): IngredientForm => ({ name, unit: 'g', kind: 'ingrediente', package_size: '1000', package_cost: '' });
+
+/** Confere o insumo cadastrado de dentro da OC: nome único (sem acento/maiúsculas), tamanho > 0 e preço ≥ 0. */
+export function newIngredientInput(form: IngredientForm, existing: { name: string }[]): { error: string } | { row: { name: string; unit: string; kind: string; package_size: number; package_cost: number } } {
+  const name = form.name.trim().replace(/\s+/g, ' '), size = Number(String(form.package_size).replace(',', '.'));
+  const cost = form.package_cost.trim() === '' ? NaN : Number(form.package_cost.replace(',', '.'));
+  if (!name) return { error: 'Informe o nome do insumo' };
+  if (existing.some(i => plain(i.name) === plain(name))) return { error: 'Já existe um insumo com esse nome' };
+  if (!(size > 0)) return { error: 'Informe o tamanho da embalagem' };
+  if (!(cost >= 0)) return { error: 'Informe o preço da embalagem' };
+  return { row: { name, unit: form.unit, kind: form.kind, package_size: size, package_cost: r2(cost) } };
+}
+
 /** Insumos que ainda podem entrar na OC: uma linha por insumo, filtrados pela busca (sem acento). */
 export function addableIngredients<T extends { id: string; name: string }>(ingredients: T[], items: PoItem[], search = ''): T[] {
   const used = new Set(items.map(i => i.ingredient_id)), q = plain(search);

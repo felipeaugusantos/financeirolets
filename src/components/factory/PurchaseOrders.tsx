@@ -10,10 +10,11 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import SelectWithAdd from '@/components/ui/select-with-add';
 import { PurchaseSuggestions } from '@/components/factory/PurchaseSuggestions';
 import type { PurchaseInput, PurchaseSuggestion } from '@/lib/stockRules';
-import { addableIngredients, blankItem, deliveryDelayDays, isOpen, itemTotal, itemsFromSuggestions, orderTotal, quantityFor, type PoItem } from '@/lib/purchaseOrderRules';
+import { addableIngredients, blankItem, deliveryDelayDays, emptyIngredientForm, newIngredientInput, type IngredientForm, isOpen, itemTotal, itemsFromSuggestions, orderTotal, quantityFor, type PoItem } from '@/lib/purchaseOrderRules';
 
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -22,7 +23,7 @@ const statusLabel: Record<string, string> = { rascunho: 'Rascunho', enviada: 'En
 type Order = { id: string; number: string; status: string; partner_id: string | null; expected_date: string | null; notes: string | null; total: number; nfe_access_key: string | null; created_at: string; purchase_order_items: PoItem[] };
 
 /** Sugestão de compras + ordens de compra. A OC não lança no financeiro; o recebimento acontece na Importação de Notas. */
-export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }) {
+export function PurchaseOrders({ ingredients: loaded, onIngredientsChanged }: { ingredients: PurchaseInput[]; onIngredientsChanged?: () => void }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -31,6 +32,10 @@ export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<Order | null>(null);
   const [search, setSearch] = useState('');
+  const [created, setCreated] = useState<PurchaseInput[]>([]);
+  const [newIng, setNewIng] = useState<IngredientForm | null>(null);
+  /** Insumos da tela + os cadastrados aqui, até a lista principal recarregar. */
+  const ingredients = useMemo(() => { const ids = new Set(loaded.map(i => i.id)); return [...loaded, ...created.filter(i => !ids.has(i.id))].sort((a, b) => a.name.localeCompare(b.name)); }, [loaded, created]);
   const today = new Date().toLocaleDateString('en-CA');
   const byId = useMemo(() => new Map(ingredients.map(i => [i.id, i])), [ingredients]);
   const partnerName = (id: string | null) => partners.find(p => p.id === id)?.name ?? '—';
@@ -44,9 +49,20 @@ export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const openDraft = (list: PurchaseSuggestion[]) => { setSearch(''); setDraft({ partner_id: '', expected_date: '', notes: '', items: itemsFromSuggestions(list) }); };
+  const openDraft = (list: PurchaseSuggestion[]) => { setSearch(''); setNewIng(null); setDraft({ partner_id: '', expected_date: '', notes: '', items: itemsFromSuggestions(list) }); };
   const addItem = (ing: PurchaseInput) => { setSearch(''); setDraft(d => d && { ...d, items: [...d.items, blankItem(ing)] }); };
   const removeItem = (idx: number) => setDraft(d => d && { ...d, items: d.items.filter((_, i) => i !== idx) });
+  const saveIngredient = async () => {
+    if (!newIng) return;
+    const checked = newIngredientInput(newIng, ingredients);
+    if ('error' in checked) { toast({ title: checked.error, variant: 'destructive' }); return; }
+    setBusy(true);
+    const { data, error } = await supabase.from('factory_ingredients').insert(checked.row).select('id,name,unit,package_size,package_cost,min_stock').single();
+    setBusy(false);
+    if (error) { toast({ title: 'Não foi possível cadastrar o insumo', description: error.message, variant: 'destructive' }); return; }
+    setCreated(c => [...c, data as PurchaseInput]); addItem(data as PurchaseInput); setNewIng(null); onIngredientsChanged?.();
+    toast({ title: `${data.name} cadastrado e incluído na ordem` });
+  };
   const addable = draft ? addableIngredients(ingredients, draft.items, search) : [];
   const setItem = (idx: number, patch: Partial<PoItem>) => setDraft(d => d && { ...d, items: d.items.map((it, i) => (i === idx ? { ...it, ...patch } : it)) });
 
@@ -129,13 +145,25 @@ export function PurchaseOrders({ ingredients }: { ingredients: PurchaseInput[] }
             </TableRow>; })}</TableBody></Table>
           <div className="space-y-2 rounded-xl border p-3">
             <Label htmlFor="po-add-item">Incluir insumo</Label>
-            {!ingredients.length ? <p className="text-sm text-muted-foreground">Nenhum insumo cadastrado. Cadastre na aba Ingredientes para montar a ordem.</p> : <>
+            {!ingredients.length ? <p className="text-sm text-muted-foreground">Nenhum insumo cadastrado ainda. Cadastre o primeiro aqui mesmo.</p> : <>
               <Input id="po-add-item" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar insumo pelo nome" />
               <div className="flex flex-wrap gap-2">
                 {addable.slice(0, 12).map(i => <Button key={i.id} type="button" size="sm" variant="outline" onClick={() => addItem(i)}><Plus className="mr-1 h-3 w-3" />{i.name}</Button>)}
                 {!addable.length && <p className="text-sm text-muted-foreground">{search ? 'Nenhum insumo com esse nome.' : 'Todos os insumos já estão na ordem.'}</p>}
                 {addable.length > 12 && <p className="self-center text-xs text-muted-foreground">+{addable.length - 12} insumo(s): use a busca.</p>}
               </div></>}
+            {!newIng ? <Button mutation type="button" size="sm" variant="ghost" onClick={() => setNewIng(emptyIngredientForm(addable.length ? '' : search.trim()))}><Plus className="mr-1 h-4 w-4" />Cadastrar novo insumo</Button> :
+            <div className="space-y-2 rounded-lg bg-muted/50 p-3">
+              <p className="text-sm font-medium">Novo insumo</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="space-y-1 sm:col-span-2"><Label htmlFor="po-new-name">Nome</Label><Input id="po-new-name" autoFocus value={newIng.name} onChange={e => setNewIng({ ...newIng, name: e.target.value })} placeholder="Farinha de trigo" /></div>
+                <div className="space-y-1"><Label>Medida</Label><Select value={newIng.unit} onValueChange={unit => setNewIng({ ...newIng, unit })}><SelectTrigger aria-label="Medida"><SelectValue /></SelectTrigger><SelectContent>{['g', 'ml', 'un'].map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent></Select></div>
+                <div className="space-y-1"><Label>Tipo</Label><Select value={newIng.kind} onValueChange={kind => setNewIng({ ...newIng, kind })}><SelectTrigger aria-label="Tipo"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="ingrediente">Ingrediente</SelectItem><SelectItem value="embalagem">Embalagem</SelectItem></SelectContent></Select></div>
+                <div className="space-y-1"><Label htmlFor="po-new-size">Tamanho da embalagem ({newIng.unit})</Label><Input id="po-new-size" inputMode="decimal" value={newIng.package_size} onChange={e => setNewIng({ ...newIng, package_size: e.target.value })} /></div>
+                <div className="space-y-1"><Label htmlFor="po-new-cost">Preço da embalagem (R$)</Label><Input id="po-new-cost" inputMode="decimal" value={newIng.package_cost} onChange={e => setNewIng({ ...newIng, package_cost: e.target.value })} placeholder="0,00" /></div>
+              </div>
+              <div className="flex justify-end gap-2"><Button type="button" size="sm" variant="outline" onClick={() => setNewIng(null)}>Cancelar</Button><Button mutation type="button" size="sm" disabled={busy} onClick={() => void saveIngredient()}>Cadastrar e incluir</Button></div>
+            </div>}
           </div>
           <div className="space-y-1"><Label>Observações</Label><Input value={draft.notes} onChange={e => setDraft({ ...draft, notes: e.target.value })} placeholder="Condições combinadas com o fornecedor" /></div>
           <p className="text-right font-semibold">Total: {money(orderTotal(draft.items))}</p>

@@ -162,7 +162,7 @@ export default function Factory() {
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="fornadas"><FactoryBatches products={products} recipes={recipeList} ingredients={ingredients} plannedToday={{ date, items: plan.products.map(p => ({ product_id: p.product_id, units: p.units })) }} /></TabsContent>
 
-        <TabsContent value="compras"><PurchaseOrders ingredients={ingredients} /></TabsContent>
+        <TabsContent value="compras"><PurchaseOrders ingredients={ingredients} onIngredientsChanged={() => void load()} /></TabsContent>
         <TabsContent value="estoque"><FactoryStock ingredients={ingredients} onChanged={() => void load()} /></TabsContent>
         <TabsContent value="ingredientes" className="space-y-3">
           <Card className="rounded-2xl"><CardContent className="p-3 text-sm"><p className="text-muted-foreground">Matéria-prima e embalagens no Contas a Pagar neste mês</p><p className="text-lg font-bold">{money(realMonth)}</p><p className="text-xs text-muted-foreground">Use "Pela conta a pagar" para atualizar o custo do ingrediente com o valor real da compra.</p></CardContent></Card>

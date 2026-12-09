@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addableIngredients, blankItem, deliveryDelayDays, invoiceDivergence, itemsFromSuggestions, openOrdersForSupplier, orderTotal, quantityFor, receiptMovements } from '@/lib/purchaseOrderRules';
+import { addableIngredients, emptyIngredientForm, newIngredientInput, blankItem, deliveryDelayDays, invoiceDivergence, itemsFromSuggestions, openOrdersForSupplier, orderTotal, quantityFor, receiptMovements } from '@/lib/purchaseOrderRules';
 import type { PurchaseSuggestion } from '@/lib/stockRules';
 
 describe('ordens de compra', () => {
@@ -39,5 +39,14 @@ describe('ordens de compra', () => {
     expect(deliveryDelayDays('rascunho', '2026-12-05', '2026-12-09')).toBe(0);
     expect(deliveryDelayDays('recebida', '2026-12-05', '2026-12-09')).toBe(0);
     expect(deliveryDelayDays('enviada', null, '2026-12-09')).toBe(0);
+  });
+  it('cadastro de insumo pela ordem exige nome único, tamanho e preço', () => {
+    const existing = [{ name: 'Açúcar' }];
+    const form = { ...emptyIngredientForm('  Gotas de  chocolate '), package_size: '2500', package_cost: '89,90' };
+    expect(newIngredientInput(form, existing)).toEqual({ row: { name: 'Gotas de chocolate', unit: 'g', kind: 'ingrediente', package_size: 2500, package_cost: 89.9 } });
+    expect(newIngredientInput({ ...form, name: 'ACUCAR' }, existing)).toEqual({ error: 'Já existe um insumo com esse nome' });
+    expect(newIngredientInput({ ...form, name: ' ' }, existing)).toHaveProperty('error');
+    expect(newIngredientInput({ ...form, package_size: '0' }, existing)).toHaveProperty('error');
+    expect(newIngredientInput({ ...form, package_cost: '' }, existing)).toHaveProperty('error');
   });
 });
