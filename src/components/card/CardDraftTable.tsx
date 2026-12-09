@@ -1,5 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
+import type { SuggestionSource } from '@/lib/cardSuggest';
 import type { PreparedCardRow } from '@/lib/cardSheet';
 
 const NONE = '__none__';
@@ -15,17 +17,30 @@ export interface CardDraft {
   unit_id: string | null;
   category_id: string | null;
   cats: { id: string; name: string }[];
+  /** De onde veio a sugestão (some quando o usuário altera o campo). */
+  categorySource?: SuggestionSource | null;
+  unitSource?: SuggestionSource | null;
+  canRemember?: boolean;
 }
+
+const SOURCE_LABEL: Record<SuggestionSource, string> = {
+  planilha: 'da planilha',
+  regra: 'sugerida por regra',
+  historico: 'sugerida pelo histórico',
+};
 
 interface Props {
   drafts: CardDraft[];
   units: { id: string; name: string }[];
   onEdit: (key: string, patch: { include?: boolean; unit_id?: string | null; category_id?: string | null }) => void;
   onToggleAll: (include: boolean) => void;
+  /** Grava uma regra com a categoria/unidade da linha, para as próximas faturas. */
+  onRemember?: (key: string) => void;
+  savingRule?: string | null;
 }
 
 /** Tabela do pré-lançamento da fatura: só exibe e repassa ajustes; nada é gravado aqui. */
-export default function CardDraftTable({ drafts, units, onEdit, onToggleAll }: Props) {
+export default function CardDraftTable({ drafts, units, onEdit, onToggleAll, onRemember, savingRule }: Props) {
   return (
             <div className="min-h-0 flex-1 px-6 py-3 text-sm">
               <div className="h-full overflow-auto rounded-xl border border-border">
@@ -80,6 +95,9 @@ export default function CardDraftTable({ drafts, units, onEdit, onToggleAll }: P
                               <option value={NONE}>Sem unidade</option>
                               {units.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                             </select>
+                            {d.include && d.unit_id && d.unitSource && (
+                              <span className="text-[10px] text-muted-foreground">{SOURCE_LABEL[d.unitSource]}</span>
+                            )}
                           </td>
                           <td className="py-1.5 px-2">
                             <select
@@ -92,6 +110,25 @@ export default function CardDraftTable({ drafts, units, onEdit, onToggleAll }: P
                               <option value={NONE}>Sem categoria</option>
                               {d.cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                             </select>
+                            <div className="flex items-center gap-2">
+                              {d.include && d.category_id && d.categorySource && (
+                                <span className="text-[10px] text-muted-foreground">{SOURCE_LABEL[d.categorySource]}</span>
+                              )}
+                              {onRemember && d.include && d.canRemember && (
+                                <Button
+                                  mutation
+                                  type="button"
+                                  variant="link"
+                                  size="sm"
+                                  className="h-auto p-0 text-[10px]"
+                                  disabled={savingRule === key}
+                                  title="Salva uma regra para as próximas faturas virem com esta categoria e unidade"
+                                  onClick={() => onRemember(key)}
+                                >
+                                  {savingRule === key ? 'Salvando…' : 'Lembrar desta escolha'}
+                                </Button>
+                              )}
+                            </div>
                           </td>
                           <td className="py-1.5 px-2 whitespace-nowrap">
                             {d.exists

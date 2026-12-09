@@ -149,6 +149,8 @@ const isDescHeader = (n: string) =>
   ['descricao', 'lancamento', 'historico', 'estabelecimento', 'description', 'o que e', 'compra', 'local', 'detalhe', 'movimentacao', 'movimento']
     .some(k => n.includes(k));
 const isAmountHeader = (n: string) => /^(valor|amount|montante)\b/.test(n) || n === 'r$' || n === 'r $';
+const isCategoryHeader = (n: string) => /^(categoria|classificacao|plano de contas)\b/.test(n);
+const isUnitHeader = (n: string) => /^(unidade|loja|filial|centro de custo)\b/.test(n);
 const isCardHeader = (n: string) => ['final', 'cartao', 'card', 'ultimos'].some(k => n.includes(k));
 
 interface BlockDef {
@@ -231,11 +233,20 @@ function parseBlock(
 
   // Colunas à direita do valor, até onde começa o próximo bloco.
   const limit = Math.min(nextColDate, def.colAmount + 4);
-  const noteCol = def.colAmount + 1 < limit && cellText(header[def.colAmount + 1]) ? def.colAmount + 1 : -1;
+  // Colunas de apoio COM cabeçalho ("Categoria", "Unidade"/"Loja"), em qualquer ordem.
+  const side = [1, 2, 3].map(k => def.colAmount + k).filter(c => c < limit);
+  const namedCategoryCol = side.find(c => isCategoryHeader(norm(header[c]))) ?? -1;
+  const namedUnitCol = side.find(c => isUnitHeader(norm(header[c]))) ?? -1;
+  const named = (c: number) => c === namedCategoryCol || c === namedUnitCol;
+  const firstSide = def.colAmount + 1;
+  const noteCol = firstSide < limit && cellText(header[firstSide]) && !named(firstSide) ? firstSide : -1;
   const noteLabel = noteCol >= 0 ? cellText(header[noteCol]) : '';
   // Colunas de apoio SEM cabeçalho: o cliente costuma digitar categoria e unidade ao lado do valor.
   const hintCols = [def.colAmount + 1, def.colAmount + 2].filter(c => c < limit && !cellText(header[c]));
-  const [categoryCol, unitCol] = hintCols.length === 2 ? hintCols : [-1, -1];
+  const [blankCategoryCol, blankUnitCol] = hintCols.length === 2 ? hintCols : [-1, -1];
+  const hasNamed = namedCategoryCol >= 0 || namedUnitCol >= 0;
+  const categoryCol = hasNamed ? namedCategoryCol : blankCategoryCol;
+  const unitCol = hasNamed ? namedUnitCol : blankUnitCol;
 
   // Coluna "final do cartão" no cabeçalho (formato antigo: uma tabela com a coluna de cartão).
   const cardCol = header.findIndex((h, c) =>

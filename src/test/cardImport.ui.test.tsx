@@ -47,6 +47,8 @@ async function clickButton(name: RegExp | string) {
 const upserts: { rows: Record<string, unknown>[]; options: unknown }[] = [];
 const rpcCalls: { fn: string; args: Record<string, unknown> }[] = [];
 const rpcMock = vi.hoisted(() => vi.fn());
+/** Regras de conciliação e histórico de cartão que cada teste pode simular. */
+const fake = vi.hoisted(() => ({ rules: [] as unknown[], history: [] as unknown[] }));
 
 vi.mock('@/integrations/supabase/client', () => {
   const lists: Record<string, unknown[]> = {
@@ -60,7 +62,7 @@ vi.mock('@/integrations/supabase/client', () => {
   };
   const chain = (data: unknown[]) => {
     const q: Record<string, unknown> = {};
-    for (const m of ['select', 'eq', 'in', 'order', 'limit']) q[m] = () => q;
+    for (const m of ['select', 'eq', 'in', 'not', 'order', 'limit', 'range']) q[m] = () => q;
     q.then = (resolve: (v: unknown) => void) => resolve({ data, error: null });
     return q;
   };
@@ -69,13 +71,14 @@ vi.mock('@/integrations/supabase/client', () => {
       from: (table: string) => {
         if (table === 'card_statement_entries') {
           return {
-            ...chain([]),
+            ...chain(fake.history),
             upsert: (rows: Record<string, unknown>[], options: unknown) => {
               upserts.push({ rows, options });
               return { select: () => Promise.resolve({ data: rows.map((r, i) => ({ id: `n${i}`, row_hash: r.row_hash })), error: null }) };
             },
           };
         }
+        if (table === 'ofx_import_rules') return chain(fake.rules);
         return chain(lists[table] ?? []);
       },
       rpc: rpcMock,
@@ -121,6 +124,8 @@ beforeAll(() => {
 
 beforeEach(() => {
   upserts.length = 0;
+  fake.rules = [];
+  fake.history = [];
   rpcCalls.length = 0;
   rpcMock.mockReset();
   rpcMock.mockImplementation((fn: string, args: Record<string, unknown>) => {
@@ -186,6 +191,26 @@ describe('importação da planilha de cartão (tela)', () => {
     await waitFor(() => expect(upserts).toHaveLength(1));
     expect(upserts[0].rows).toHaveLength(5);
     await waitFor(() => expect(has('5 linha(s) salva(s) como pendentes')).toBe(true));
+    expect(rpcCalls).toHaveLength(0);
+  });
+
+  it('sem categoria na planilha, preenche pelas regras de conciliação e pelo histórico de compras', async () => {
+    // "Estorno loja" (receita) não tem categoria/unidade na planilha: a regra resolve.
+    fake.rules = [{
+      id: 'r1', pattern: 'estorno', match_type: 'contains', applies_to: 'ambos', category_id: 'c-rec',
+      unit_id: 'u-bou', front_id: null, partner_id: null, priority: 10, active: true,
+    }];
+    const container = await mount(<Page />);
+    await waitFor(() => expect(has('Importar planilha')).toBe(true));
+    await chooseFile(container, workbookFile());
+    await waitFor(() => expect(has('Pré-lançamento da fatura')).toBe(true));
+    await waitFor(() => expect(has('Verificando linhas')).toBe(false));
+    await waitFor(() => expect(has('Categoria sugerida em 5 de 5 linha(s)')).toBe(true));
+    expect(has('1 por regra')).toBe(true);
+    expect(has('Falta unidade/categoria')).toBe(false);
+    await clickButton('Salvar como pendentes');
+    await waitFor(() => expect(upserts).toHaveLength(1));
+    expect(upserts[0].rows[4]).toMatchObject({ unit_id: 'u-bou', category_id: 'c-rec' });
     expect(rpcCalls).toHaveLength(0);
   });
 

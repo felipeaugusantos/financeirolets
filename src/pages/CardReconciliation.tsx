@@ -20,6 +20,11 @@ import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { errorMessage, todayLocalISO } from '@/lib/utils';
 import { reportFailureTicket } from '@/lib/helpdesk';
 import CardDraftTable from '@/components/card/CardDraftTable';
+import type { OfxRule } from '@/lib/ofxMatch';
+import {
+  buildCardHistory, suggestCardRow, summarizeSources, type CardHistory, type CardHistoryEntry,
+} from '@/lib/cardSuggest';
+import { buildRuleFromEntry, suggestRulePattern } from '@/lib/ruleFromEntry';
 
 const brl = (v: number) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const br = (iso: string) => String(iso).slice(0, 10).split('-').reverse().join('/');
@@ -74,7 +79,10 @@ export default function CardReconciliation() {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
+  const [accounts, setAccounts] = useState<{ id: string; name: string; default_unit_id: string | null }[]>([]);
+  const [rules, setRules] = useState<OfxRule[]>([]);
+  const [history, setHistory] = useState<CardHistory>(new Map());
+  const [savingRule, setSavingRule] = useState<string | null>(null);
   const [units, setUnits] = useState<{ id: string; name: string }[]>([]);
   const [fronts, setFronts] = useState<{ id: string; name: string }[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string; type: string }[]>([]);
@@ -95,7 +103,7 @@ export default function CardReconciliation() {
   useEffect(() => {
     (async () => {
       const [a, u, f, c] = await Promise.all([
-        supabase.from('accounts').select('id, name').eq('active', true).order('name'),
+        supabase.from('accounts').select('id, name, default_unit_id').eq('active', true).order('name'),
         supabase.from('units').select('id, name').eq('active', true).order('name'),
         supabase.from('business_fronts').select('id, name').eq('active', true).order('name'),
         supabase.from('categories').select('id, name, type').eq('active', true).order('name'),
@@ -107,6 +115,32 @@ export default function CardReconciliation() {
       if ((a.data ?? []).length > 0) setAccountId(a.data![0].id);
     })();
   }, []);
+
+  /** Regras de conciliação ativas: as mesmas do extrato, reaproveitadas para sugerir na fatura. */
+  const loadRules = useCallback(async () => {
+    const { data } = await supabase.from('ofx_import_rules').select('*').eq('active', true).order('priority');
+    setRules((data ?? []) as unknown as OfxRule[]);
+  }, []);
+
+  /** Compras de cartão já lançadas (de qualquer conta): base do "mesmo estabelecimento, mesma categoria". */
+  const loadHistory = useCallback(async () => {
+    const all: CardHistoryEntry[] = [];
+    for (let from = 0; from < 5000; from += 1000) {
+      const { data } = await supabase
+        .from('card_statement_entries')
+        .select('description, amount, category_id, unit_id, front_id, posted_at')
+        .not('category_id', 'is', null)
+        .not('transaction_id', 'is', null)
+        .order('posted_at', { ascending: false })
+        .range(from, from + 999);
+      const page = (data ?? []) as CardHistoryEntry[];
+      all.push(...page);
+      if (page.length < 1000) break;
+    }
+    setHistory(buildCardHistory(all));
+  }, []);
+
+  useEffect(() => { void loadRules(); void loadHistory(); }, [loadRules, loadHistory]);
 
   const load = useCallback(async (accId: string) => {
     if (!accId) return;
@@ -193,30 +227,52 @@ export default function CardReconciliation() {
     return () => { cancelled = true; };
   }, [preview]);
 
-  /** Linhas do pré-lançamento: planilha + dicas de categoria/unidade + ajustes do usuário. */
+  /** Linhas do pré-lançamento: planilha + sugestão (planilha > regra > histórico) + ajustes do usuário. */
   const drafts = useMemo(() => {
     if (!preview) return [];
+    const unitIds = new Set(units.map(u => u.id));
+    const ruleContext = {
+      accountId,
+      accountUnitId: accounts.find(a => a.id === accountId)?.default_unit_id ?? null,
+    };
     return preview.rows.map(row => {
       const despesa = row.amount < 0;
       const cats = categories.filter(c => c.type === (despesa ? 'despesa' : 'receita'));
       const edit = edits[row.hashKey] ?? {};
       const hash = hashes[row.hashKey];
       const exists = !!hash && existingHashes.has(hash);
+      const catIds = new Set(cats.map(c => c.id));
+      const sug = suggestCardRow(
+        {
+          description: row.description,
+          amount: row.amount,
+          sheetCategoryId: matchByName(cats, row.categoryHint)?.id ?? null,
+          sheetUnitId: matchByName(units, row.unitHint)?.id ?? null,
+        },
+        { rules, ruleContext, history, categoryOk: id => catIds.has(id), unitOk: id => unitIds.has(id) },
+      );
+      const category_id = edit.category_id !== undefined ? edit.category_id : sug.category_id;
+      const unit_id = edit.unit_id !== undefined ? edit.unit_id : sug.unit_id;
       return {
         row,
         hash,
         exists,
         cats,
         include: !exists && edit.include !== false,
-        unit_id: edit.unit_id !== undefined ? edit.unit_id : (matchByName(units, row.unitHint)?.id ?? null),
-        front_id: edit.front_id ?? null,
-        category_id: edit.category_id !== undefined ? edit.category_id : (matchByName(cats, row.categoryHint)?.id ?? null),
+        unit_id,
+        front_id: edit.front_id !== undefined ? edit.front_id : sug.front_id,
+        category_id,
+        categorySource: edit.category_id !== undefined ? null : sug.categorySource,
+        unitSource: edit.unit_id !== undefined ? null : sug.unitSource,
+        rule: sug.rule,
+        // "Lembrar" só faz sentido quando nenhuma regra já entrega esta categoria.
+        canRemember: !exists && !!category_id && sug.rule?.category_id !== category_id,
         payment_method: edit.payment_method !== undefined
           ? edit.payment_method
           : (suggestPaymentMethod(row.description) ?? 'cartao_credito'),
       };
     });
-  }, [preview, categories, units, edits, hashes, existingHashes]);
+  }, [preview, categories, units, edits, hashes, existingHashes, rules, history, accounts, accountId]);
 
   const setEdit = (key: string, patch: DraftEdit) => setEdits(prev => ({ ...prev, [key]: { ...prev[key], ...patch } }));
   const applyAll = (patch: (d: (typeof drafts)[number]) => DraftEdit | null) =>
@@ -231,6 +287,51 @@ export default function CardReconciliation() {
     });
 
   const included = drafts.filter(d => d.include);
+  const autoFill = summarizeSources(drafts.filter(d => !d.exists).map(d => d.categorySource));
+
+  /**
+   * "Lembrar desta escolha": grava uma regra de conciliação com a categoria/unidade da linha, para as
+   * próximas faturas (e as outras linhas desta) já virem preenchidas. Não cria nem altera lançamentos.
+   */
+  const rememberChoice = async (key: string) => {
+    if (readOnly) return;
+    const d = drafts.find(x => x.row.hashKey === key);
+    if (!d || !d.category_id) return;
+    const rule = buildRuleFromEntry({
+      pattern: suggestRulePattern(d.row.description),
+      amount: d.row.amount,
+      accountId: null,
+      categoryId: d.category_id,
+      unitId: d.unit_id,
+      frontId: d.front_id,
+      partnerId: null,
+      userId: user?.id ?? null,
+    });
+    if (!rule) {
+      toast({
+        title: 'Não consegui montar a regra',
+        description: 'A descrição desta compra é curta ou genérica demais. Crie a regra em Regras de conciliação.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    // Uma regra antiga que casa com a linha e dá outra categoria perderia a vez sem isto.
+    if (d.rule) rule.priority = Math.min(rule.priority ?? 40, d.rule.priority - 1);
+    // Sem unidade escolhida, a regra não deve impor a unidade da conta: deixa em branco.
+    rule.use_statement_unit = false;
+    setSavingRule(key);
+    const { error } = await supabase.from('ofx_import_rules').insert(rule);
+    setSavingRule(null);
+    if (error) {
+      toast({ title: 'Erro ao salvar a regra', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({
+      title: 'Escolha lembrada',
+      description: `Compras com "${rule.pattern}" passam a vir com esta categoria${d.unit_id ? ' e unidade' : ''}.`,
+    });
+    await loadRules();
+  };
   const readyToLaunch = included.filter(d => d.unit_id && d.category_id);
 
   /** Data do pagamento da fatura: vira competência e pagamento dos lançamentos criados. */
@@ -634,6 +735,19 @@ export default function CardReconciliation() {
                 })}
               </div>
               {preview.warnings.map(w => <p key={w} className="text-xs text-muted-foreground">{w}</p>)}
+              {autoFill.total > 0 && (
+                <p className="text-xs rounded-lg bg-muted px-3 py-2">
+                  <strong>Categoria sugerida em {autoFill.filled} de {autoFill.total} linha(s)</strong>
+                  {autoFill.filled > 0 && (
+                    <> — {[
+                      autoFill.regra > 0 ? `${autoFill.regra} por regra` : '',
+                      autoFill.historico > 0 ? `${autoFill.historico} pelo histórico de compras` : '',
+                      autoFill.planilha > 0 ? `${autoFill.planilha} da planilha` : '',
+                    ].filter(Boolean).join(', ')}</>
+                  )}
+                  . Confira antes de lançar; o que você alterar vale sobre a sugestão.
+                </p>
+              )}
 
               <div className="grid gap-3 md:grid-cols-3 items-end">
                 <div className="space-y-1.5">
@@ -686,6 +800,8 @@ export default function CardReconciliation() {
               drafts={drafts}
               units={units}
               onEdit={setEdit}
+              onRemember={rememberChoice}
+              savingRule={savingRule}
               onToggleAll={v => setEdits(prev => {
                 const next = { ...prev };
                 for (const d of drafts) if (!d.exists) next[d.row.hashKey] = { ...next[d.row.hashKey], include: v };
