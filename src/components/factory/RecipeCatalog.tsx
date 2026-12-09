@@ -82,7 +82,7 @@ export function RecipeCatalog({ products, recipes, ingredients, selectedId, onSe
           <TableCell className="text-right">{r.packageCost === null ? '—' : money(r.packageCost)}</TableCell>
           <TableCell className="text-right">{r.price > 0 ? money(r.price) : '—'}</TableCell>
           <TableCell className="text-right">{r.marginPct === null || !r.margin ? '—' : <Badge className={marginClass[r.margin]}>{num(r.marginPct)}%</Badge>}</TableCell>
-          <TableCell><Badge variant="outline" className={statusClass[r.status]}>{statusLabel[r.status]}</Badge></TableCell>
+          <TableCell><Badge variant="outline" className={`whitespace-nowrap ${statusClass[r.status]}`}>{statusLabel[r.status]}</Badge></TableCell>
         </TableRow>)}</TableBody></Table>
       {!shown.length && <p className="p-4 text-sm text-muted-foreground">Nenhum produto com esse filtro.</p>}
     </div>
