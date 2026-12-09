@@ -1,5 +1,5 @@
 import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSupabaseCrud } from '@/hooks/useSupabaseCrud';
 import type { Tables } from '@/integrations/supabase/types';
@@ -7,6 +7,7 @@ import { CrmOrders } from '@/components/crm/CrmOrders';
 import { CrmProducts } from '@/components/crm/CrmProducts';
 import { DeliveryCouriers } from '@/components/delivery/DeliveryCouriers';
 import { FactoryBatches } from '@/components/factory/FactoryBatches';
+import { RecipeCatalog } from '@/components/factory/RecipeCatalog';
 import { PurchaseOrders } from '@/components/factory/PurchaseOrders';
 import { FactoryStock } from '@/components/factory/FactoryStock';
 import { ProductStock } from '@/components/factory/ProductStock';
@@ -31,7 +32,7 @@ import { ordersDemand, purchaseToIngredient, ingredientCostPerUnit, productionPl
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 type Row = { id: string; name: string };
-type ProductRow = Row & { cookies_per_package: number; price: number };
+type ProductRow = Row & { code: string | null; cookies_per_package: number; price: number };
 type RecipeRow = { id: string; product_id: string; yield_units: number; labor_cost: number; overhead_cost: number; loss_pct: number; factory_recipe_items: { id: string; ingredient_id: string; quantity: number }[] };
 
 export default function Factory() {
@@ -49,6 +50,8 @@ export default function Factory() {
   const [forecasts, setForecasts] = useState<{ id: string; unit_id: string; product_id: string; quantity: number }[]>([]);
   const [newIng, setNewIng] = useState({ name: '', unit: 'g', package_size: '1000', package_cost: '', kind: 'ingrediente' });
   const [productId, setProductId] = useState('');
+  const recipeDetail = useRef<HTMLDivElement>(null);
+  const openRecipe = (id: string) => { setProductId(id); requestAnimationFrame(() => recipeDetail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   type Payable = { id: string; description: string; amount: number; competence_date: string; status: string; categories: { name: string } | null; partners: { name: string } | null };
   const [payables, setPayables] = useState<Payable[]>([]);
   const [buyFor, setBuyFor] = useState<Ingredient | null>(null);
@@ -73,7 +76,7 @@ export default function Factory() {
   const load = useCallback(async () => {
     const [i, p, u, r] = await Promise.all([
       supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date,kind,min_stock').eq('active', true).order('name'),
-      supabase.from('crm_products').select('id,name,cookies_per_package,price').eq('active', true).order('name'),
+      supabase.from('crm_products').select('id,name,code,cookies_per_package,price').eq('active', true).order('name'),
       supabase.from('units').select('id,name').eq('active', true).order('name'),
       supabase.from('factory_recipes').select('id,product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(id,ingredient_id,quantity)'),
     ]);
@@ -182,6 +185,8 @@ export default function Factory() {
         </TabsContent>
 
         <TabsContent value="fichas" className="space-y-4">
+          <RecipeCatalog products={products} recipes={recipes.map(r => ({ id: r.id, product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items }))} ingredients={ingredients} selectedId={productId} onSelect={openRecipe} onChanged={() => void load()} />
+          <div ref={recipeDetail} className="scroll-mt-4"><h2 className="font-heading text-lg font-semibold">Ficha do produto</h2><p className="text-sm text-muted-foreground">Escolha um produto na tabela acima ou na lista abaixo para montar ou ajustar a ficha.</p></div>
           <Select value={productId} onValueChange={setProductId}><SelectTrigger className="w-72"><SelectValue placeholder="Escolha o produto" /></SelectTrigger><SelectContent>{products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
           {!products.length && <p className="text-sm text-muted-foreground">Cadastre os produtos em CRM › Produtos.</p>}
           {productId && <>

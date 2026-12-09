@@ -95,3 +95,41 @@ export function batchesSummary(batches: { status: string; produced_units: number
   return { done: done.length, open: batches.filter(b => b.status === 'planejada' || b.status === 'produzindo').length, produced, lost, cost,
     lossPct: produced + lost ? r2((lost / (produced + lost)) * 100) : 0, perUnit: produced ? r4(cost / produced) : 0 };
 }
+
+/** Faixas de margem bruta do produto (definidas pelo negócio): saudável a partir de 60%, atenção a partir de 40%. */
+export const HEALTHY_MARGIN_PCT = 60;
+export const ATTENTION_MARGIN_PCT = 40;
+export type MarginLevel = 'boa' | 'atencao' | 'baixa';
+export const marginLevel = (pct: number): MarginLevel => (pct >= HEALTHY_MARGIN_PCT ? 'boa' : pct >= ATTENTION_MARGIN_PCT ? 'atencao' : 'baixa');
+
+export type RecipeStatus = 'pronta' | 'incompleta' | 'sem_ficha';
+/** Pronta: tem ingredientes, todos com quantidade e ainda ativos. Sem ingredientes ou com pendência = incompleta. */
+export function recipeStatus(recipe: Recipe | undefined, ingredients: Ingredient[]): RecipeStatus {
+  if (!recipe) return 'sem_ficha';
+  const ids = new Set(ingredients.map(i => i.id));
+  return recipe.items.length && recipe.items.every(it => Number(it.quantity) > 0 && ids.has(it.ingredient_id)) ? 'pronta' : 'incompleta';
+}
+
+export interface CatalogProduct { id: string; name: string; code?: string | null; cookies_per_package: number; price: number }
+/** Visão geral das fichas: custo por cookie e por embalagem de cada produto; margem só para ficha pronta com preço. */
+export function recipeCatalog(products: CatalogProduct[], recipes: Recipe[], ingredients: Ingredient[]) {
+  const map = new Map(recipes.map(r => [r.product_id, r]));
+  return products.map(p => {
+    const rec = map.get(p.id);
+    const status = recipeStatus(rec, ingredients);
+    const cost = rec ? recipeCost(rec, ingredients) : null;
+    const packageCost = cost ? r2(cost.perUnit * Number(p.cookies_per_package || 1)) : null;
+    const price = Number(p.price) || 0;
+    const marginPct = status === 'pronta' && packageCost !== null && price > 0 ? r2(((price - packageCost) / price) * 100) : null;
+    return { product_id: p.id, name: p.name, code: p.code ?? null, status, goodYield: cost?.goodYield ?? null, perUnit: cost?.perUnit ?? null, packageCost, price, marginPct, margin: marginPct === null ? null : marginLevel(marginPct) };
+  });
+}
+export type CatalogRow = ReturnType<typeof recipeCatalog>[number];
+
+/** Só recebe uma cópia o produto sem ficha ou com ficha ainda sem ingredientes — duplicar nunca apaga uma ficha preenchida. */
+export const canReceiveCopy = (recipe: Recipe | undefined) => !recipe || recipe.items.length === 0;
+/** Cópia da ficha de origem: rendimento, custos, perda e todos os ingredientes com as mesmas quantidades. */
+export function recipeCopy(source: Recipe) {
+  return { yield_units: Number(source.yield_units), labor_cost: Number(source.labor_cost ?? 0), overhead_cost: Number(source.overhead_cost ?? 0), loss_pct: Number(source.loss_pct ?? 0),
+    items: source.items.map(it => ({ ingredient_id: it.ingredient_id, quantity: Number(it.quantity) })) };
+}

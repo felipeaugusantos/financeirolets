@@ -83,3 +83,36 @@ describe('Fornadas', () => {
     ])).toEqual({ done: 1, open: 1, produced: 90, lost: 10, cost: 125, lossPct: 10, perUnit: 1.3889 });
   });
 });
+
+import { recipeCatalog, recipeStatus, marginLevel, canReceiveCopy, recipeCopy } from '@/lib/factoryRules';
+describe('Visão geral das fichas', () => {
+  it('margem saudável a partir de 60%, atenção de 40% a 60%, baixa abaixo de 40%', () => {
+    expect([60, 59.99, 40, 39.99].map(marginLevel)).toEqual(['boa', 'atencao', 'atencao', 'baixa']);
+  });
+  it('situação: sem ficha, incompleta (sem ingredientes, sem quantidade ou insumo arquivado) e pronta', () => {
+    expect(recipeStatus(undefined, ings)).toBe('sem_ficha');
+    expect(recipeStatus({ ...recipe, items: [] }, ings)).toBe('incompleta');
+    expect(recipeStatus({ ...recipe, items: [{ ingredient_id: 'farinha', quantity: 0 }] }, ings)).toBe('incompleta');
+    expect(recipeStatus({ ...recipe, items: [{ ingredient_id: 'arquivado', quantity: 10 }] }, ings)).toBe('incompleta');
+    expect(recipeStatus(recipe, ings)).toBe('pronta');
+  });
+  it('calcula custo da embalagem e margem sobre o preço de venda', () => {
+    const rows = recipeCatalog([
+      { id: 'trad', name: 'Tradicional', cookies_per_package: 6, price: 30 },
+      { id: 'sem', name: 'Sem ficha', cookies_per_package: 6, price: 30 },
+    ], [recipe], ings);
+    expect(rows[0]).toMatchObject({ status: 'pronta', goodYield: 20, perUnit: 1.25, packageCost: 7.5, marginPct: 75, margin: 'boa' });
+    expect(rows[1]).toMatchObject({ status: 'sem_ficha', perUnit: null, packageCost: null, marginPct: null, margin: null });
+  });
+  it('não mostra margem sem preço de venda nem com ficha incompleta', () => {
+    expect(recipeCatalog([{ id: 'trad', name: 'T', cookies_per_package: 6, price: 0 }], [recipe], ings)[0].marginPct).toBeNull();
+    expect(recipeCatalog([{ id: 'trad', name: 'T', cookies_per_package: 6, price: 30 }], [{ ...recipe, items: [{ ingredient_id: 'farinha', quantity: 0 }] }], ings)[0]).toMatchObject({ status: 'incompleta', marginPct: null });
+  });
+  it('duplicar copia tudo e só para produto sem ingredientes na ficha', () => {
+    const src = { ...recipe, labor_cost: 3, overhead_cost: 2, loss_pct: 5 };
+    expect(recipeCopy(src)).toEqual({ yield_units: 20, labor_cost: 3, overhead_cost: 2, loss_pct: 5, items: recipe.items });
+    expect(canReceiveCopy(undefined)).toBe(true);
+    expect(canReceiveCopy({ ...recipe, items: [] })).toBe(true);
+    expect(canReceiveCopy(recipe)).toBe(false);
+  });
+});
