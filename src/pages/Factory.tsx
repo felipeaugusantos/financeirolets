@@ -140,7 +140,7 @@ export default function Factory() {
     if (size === null) { input.value = String(i.package_size); toast({ title: 'Tamanho inválido', description: 'Digite um número maior que zero, por exemplo 1000. O tamanho anterior foi mantido.', variant: 'destructive' }); return; }
     if (size !== Number(i.package_size)) void updateIngredient(i.id, { package_size: size });
   };
-  const updateIngredient = async (id: string, patch: { package_cost?: number; package_size?: number; active?: boolean }) => { if (fail((await supabase.from('factory_ingredients').update(patch).eq('id', id)).error)) void load(); };
+  const updateIngredient = async (id: string, patch: { package_cost?: number; package_size?: number; unit?: string; active?: boolean }) => { if (fail((await supabase.from('factory_ingredients').update(patch).eq('id', id)).error)) void load(); };
 
   const recipe = recipes.find(r => r.product_id === productId);
   const product = products.find(p => p.id === productId);
@@ -192,7 +192,7 @@ export default function Factory() {
           </div>
           <Table><TableHeader><TableRow><TableHead>Ingrediente</TableHead><TableHead className="text-right">Embalagem</TableHead><TableHead className="text-right">Preço</TableHead><TableHead className="text-right">Custo por medida</TableHead><TableHead>Última compra</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{ingredients.map(i => <TableRow key={i.id}>
-              <TableCell>{i.name}{i.kind === 'embalagem' && <Badge variant="outline" className="ml-2">Embalagem</Badge>}</TableCell><TableCell className="text-right"><span className="inline-flex items-center justify-end gap-1"><Input readOnly={readOnly} className="w-24 text-right" inputMode="decimal" aria-label={`Tamanho da embalagem de ${i.name}`} defaultValue={i.package_size} onBlur={readOnly ? undefined : (e => saveSize(i, e.target))} /><span className="w-6 text-left text-muted-foreground">{i.unit}</span></span></TableCell>
+              <TableCell>{i.name}{i.kind === 'embalagem' && <Badge variant="outline" className="ml-2">Embalagem</Badge>}</TableCell><TableCell className="text-right"><span className="inline-flex items-center justify-end gap-1"><Input readOnly={readOnly} className="w-24 text-right" inputMode="decimal" aria-label={`Tamanho da embalagem de ${i.name}`} defaultValue={i.package_size} onBlur={readOnly ? undefined : (e => saveSize(i, e.target))} /><Select value={i.unit} disabled={readOnly} onValueChange={unit => unit !== i.unit && updateIngredient(i.id, { unit })}><SelectTrigger className="w-20" aria-label={`Medida de ${i.name}`}><SelectValue /></SelectTrigger><SelectContent>{[...new Set(['g', 'ml', 'un', i.unit])].map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent></Select></span></TableCell>
               <TableCell className="text-right"><Input readOnly={readOnly} className="ml-auto w-28 text-right" defaultValue={i.package_cost} inputMode="decimal" aria-label={`Preço da embalagem de ${i.name}`} onBlur={readOnly ? undefined : (e => savePrice(i, e.target))} /></TableCell>
               <TableCell className="text-right">{money(ingredientCostPerUnit(i), 4)} / {i.unit}</TableCell>
               <TableCell><Button mutation size="sm" variant="outline" onClick={() => setBuyFor(i)}>Pela conta a pagar</Button>{linked[i.id]?.date && <span className="block text-xs text-muted-foreground">{linked[i.id]?.date?.split('-').reverse().join('/')} · {payables.find(p => p.id === linked[i.id]?.tx)?.description ?? 'conta vinculada'}</span>}</TableCell>
