@@ -51,6 +51,11 @@ export default function Factory() {
   const [newIng, setNewIng] = useState({ name: '', unit: 'g', package_size: '1000', package_cost: '', kind: 'ingrediente' });
   const [productId, setProductId] = useState('');
   const recipeDetail = useRef<HTMLDivElement>(null);
+  // No celular as abas ficam em uma linha que rola para o lado; a aba aberta precisa estar à vista.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    tabsRef.current?.querySelector('[data-state="active"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [tab, area.key]);
   const openRecipe = (id: string) => { setProductId(id); requestAnimationFrame(() => recipeDetail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   type Payable = { id: string; description: string; amount: number; competence_date: string; status: string; categories: { name: string } | null; partners: { name: string } | null };
   const [payables, setPayables] = useState<Payable[]>([]);
@@ -155,7 +160,7 @@ export default function Factory() {
         <p className="text-sm text-muted-foreground">{area.description}</p>
       </div>
       <Tabs value={tab} onValueChange={v => navigate(tabUrl(area, v))}>
-        <TabsList className="flex h-auto flex-wrap">{area.tabs.map(t => <TabsTrigger key={t.key} value={t.key}>{t.label}</TabsTrigger>)}</TabsList>
+        <TabsList ref={tabsRef} className="flex h-auto w-full justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-auto sm:flex-wrap">{area.tabs.map(t => <TabsTrigger key={t.key} value={t.key} className="shrink-0">{t.label}</TabsTrigger>)}</TabsList>
         <TabsContent value="pedidos"><CrmOrders companies={companies.data} unitFilter="all" search="" /></TabsContent>
         <TabsContent value="produtos"><CrmProducts /></TabsContent>
         <TabsContent value="prontos"><ProductStock /></TabsContent>
