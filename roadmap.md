@@ -30,3 +30,6 @@
 - [ ] Card machine fee audit — waiting on the contracted rates the user is still gathering. Royalties routine not needed (all units are owned).
 - [x] Split Fábrica & Operações into dedicated pages (Produção, Suprimentos & Estoque, Expedição & Logística, Vendas das lojas) with matching sidebar sections; old /fabrica links and favorites redirect.
 - [x] Move Funil de distribuição to Vendas das lojas (Vendas & Comercial), old /logistica/funil links redirect with filters; Novidades 1.12.0 lists the DRE, treasury, CMV, transfer price and page split.
+- [x] Pricing sheets, stage 1: 49 factory raw ingredients from "Precificação Fábrica 11-02-26" › Produtos Primários loaded into Ingredientes (package size and cost; Ovo and Kinder Bueno in units, Pistache in Natura in grams). No stock movements or financial postings.
+- [ ] Pricing sheets, stage 2: Produtos Secundários (doughs and fillings as intermediate recipes) — waits on the user's go-ahead; the recipe model today links a recipe to a finished product only.
+- [ ] Pricing sheets, later stages: Produtos Finais, Produtos Para Venda (transport packaging, applied price) and the Franquias sheet — each waits on the user's go-ahead.
