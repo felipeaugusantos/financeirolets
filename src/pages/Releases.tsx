@@ -67,13 +67,15 @@ export default function Releases() {
                     <div className="mt-0.5 p-2 rounded-xl bg-muted h-fit">
                       <Icon className="h-4 w-4 text-accent" />
                     </div>
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
                         <p className="text-sm font-medium">{item.title}</p>
-                        <Badge variant="outline" className={`text-[10px] ${KIND_CLASS[item.kind]}`}>
-                          {KIND_LABEL[item.kind]}
-                        </Badge>
-                        <span className="text-[11px] text-muted-foreground">{item.area}</span>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className={`text-[10px] ${KIND_CLASS[item.kind]}`}>
+                            {KIND_LABEL[item.kind]}
+                          </Badge>
+                          <span className="text-[11px] text-muted-foreground">{item.area}</span>
+                        </div>
                       </div>
                       <p className="text-sm text-muted-foreground">{item.detail}</p>
                     </div>

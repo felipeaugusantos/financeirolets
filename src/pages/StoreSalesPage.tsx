@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BarChart3 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,6 +18,11 @@ export default function StoreSalesPage() {
   useEffect(() => {
     void supabase.from('units').select('id,name').eq('active', true).order('name').then(({ data }) => setUnits(data ?? []));
   }, []);
+  // No celular as abas ficam em uma linha que rola para o lado; a aba aberta precisa estar à vista.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    tabsRef.current?.querySelector('[data-state="active"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [tab]);
   // Uma aba de outra área abre na página a que pertence, mantendo os filtros; uma inexistente volta ao início.
   if (!area.tabs.some(t => t.key === tab)) {
     const here = location.pathname + location.search;
@@ -31,7 +36,9 @@ export default function StoreSalesPage() {
         <p className="text-sm text-muted-foreground">{area.description}</p>
       </div>
       <Tabs value={tab} onValueChange={v => navigate(tabUrl(area, v))}>
-        <TabsList className="flex h-auto flex-wrap">{area.tabs.map(t => <TabsTrigger key={t.key} value={t.key}>{t.label}</TabsTrigger>)}</TabsList>
+        <TabsList ref={tabsRef} className="flex h-auto w-full justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-auto sm:flex-wrap">
+          {area.tabs.map(t => <TabsTrigger key={t.key} value={t.key} className="shrink-0">{t.label}</TabsTrigger>)}
+        </TabsList>
         <TabsContent value="canais"><StoreSales units={units} /></TabsContent>
         <TabsContent value="itens"><ItemSalesAnalysis units={units} /></TabsContent>
         <TabsContent value="funil"><DistributionFunnel /></TabsContent>
