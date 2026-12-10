@@ -13,6 +13,7 @@ import { PurchaseOrders } from '@/components/factory/PurchaseOrders';
 import { FactoryStock } from '@/components/factory/FactoryStock';
 import { ProductStock } from '@/components/factory/ProductStock';
 import { StoreTransfers } from '@/components/factory/StoreTransfers';
+import { Preparations } from '@/components/factory/Preparations';
 import { ChefHat, FileDown, Package, Plus, Trash2, Truck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -25,7 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ordersDemand, purchaseToIngredient, ingredientCostPerUnit, parsePriceInput, parsePackageSizeInput, productionPlan, recipeCost, type Ingredient, type Recipe } from '@/lib/factoryRules';
+import { ordersDemand, purchaseToIngredient, ingredientCostPerUnit, parsePriceInput, parsePackageSizeInput, productionPlan, recipeCost, expandPreparations, withPreparationCosts, type Ingredient, type PreparationItem, type Recipe } from '@/lib/factoryRules';
 
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -43,6 +44,7 @@ export default function Factory() {
   const AreaIcon = area.key === 'suprimentos' ? Package : area.key === 'logistica' ? Truck : ChefHat;
   const companies = useSupabaseCrud<Tables<'crm_companies'>>('crm_companies');
   const [ingredients, setIngredients] = useState<(Ingredient & { kind: string; min_stock: number })[]>([]);
+  const [prepItems, setPrepItems] = useState<(PreparationItem & { id: string })[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [units, setUnits] = useState<Row[]>([]);
   const [recipes, setRecipes] = useState<RecipeRow[]>([]);
@@ -79,13 +81,14 @@ export default function Factory() {
 
   const fail = (e: { message: string } | null) => { if (e) toast({ title: 'Não foi possível salvar', description: e.message, variant: 'destructive' }); return !e; };
   const load = useCallback(async () => {
-    const [i, p, u, r] = await Promise.all([
+    const [i, p, u, r, pi] = await Promise.all([
       supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date,kind,min_stock').eq('active', true).order('name'),
       supabase.from('crm_products').select('id,name,code,cookies_per_package,price').eq('active', true).order('name'),
       supabase.from('units').select('id,name').eq('active', true).order('name'),
       supabase.from('factory_recipes').select('id,product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(id,ingredient_id,quantity)'),
+      supabase.from('factory_preparation_items').select('id,preparation_id,ingredient_id,quantity').order('created_at'),
     ]);
-    setIngredients(i.data ?? []); setLinked(Object.fromEntries((i.data ?? []).map(x => [x.id, { tx: x.last_purchase_tx_id, date: x.last_purchase_date }]))); setProducts(p.data ?? []); setUnits(u.data ?? []); setRecipes((r.data ?? []) as RecipeRow[]);
+    setPrepItems(pi.data ?? []); setIngredients(withPreparationCosts(i.data ?? [], pi.data ?? [])); setLinked(Object.fromEntries((i.data ?? []).map(x => [x.id, { tx: x.last_purchase_tx_id, date: x.last_purchase_date }]))); setProducts(p.data ?? []); setUnits(u.data ?? []); setRecipes((r.data ?? []) as RecipeRow[]);
   }, []);
   type DemandOrder = { id: string; unit_id: string; company_id: string; delivery_date: string | null; status: string; crm_order_items: { product_id: string; packages: number; cookies_per_package: number }[] };
   const [demandOrders, setDemandOrders] = useState<DemandOrder[]>([]);
@@ -119,7 +122,9 @@ export default function Factory() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { void loadForecasts(); }, [loadForecasts]);
 
-  const recipeList: Recipe[] = useMemo(() => recipes.map(r => ({ product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items })), [recipes]);
+  const recipeList: Recipe[] = useMemo(() => recipes.map(r => ({ product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: expandPreparations(r.factory_recipe_items, ingredients, prepItems) })), [recipes, ingredients, prepItems]);
+  // Massas e recheios têm aba própria: não são comprados nem guardados como insumo.
+  const purchased = useMemo(() => ingredients.filter(i => i.kind !== 'preparo'), [ingredients]);
   const unitCosts = useMemo(() => new Map(recipeList.map(r => [r.product_id, recipeCost(r, ingredients).perUnit])), [recipeList, ingredients]);
   const plan = useMemo(() => productionPlan([...forecasts, ...demand], recipeList, ingredients), [forecasts, demand, recipeList, ingredients]);
   const productName = (id: string) => products.find(p => p.id === id)?.name ?? '—';
@@ -178,8 +183,8 @@ export default function Factory() {
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="fornadas"><FactoryBatches products={products} recipes={recipeList} ingredients={ingredients} plannedToday={{ date, items: plan.products.map(p => ({ product_id: p.product_id, units: p.units })) }} /></TabsContent>
 
-        <TabsContent value="compras"><PurchaseOrders ingredients={ingredients} onIngredientsChanged={() => void load()} /></TabsContent>
-        <TabsContent value="estoque"><FactoryStock ingredients={ingredients} onChanged={() => void load()} /></TabsContent>
+        <TabsContent value="compras"><PurchaseOrders ingredients={purchased} onIngredientsChanged={() => void load()} /></TabsContent>
+        <TabsContent value="estoque"><FactoryStock ingredients={purchased} onChanged={() => void load()} /></TabsContent>
         <TabsContent value="ingredientes" className="space-y-3">
           <Card className="rounded-2xl"><CardContent className="p-3 text-sm"><p className="text-muted-foreground">Matéria-prima e embalagens no Contas a Pagar neste mês</p><p className="text-lg font-bold">{money(realMonth)}</p><p className="text-xs text-muted-foreground">Use "Pela conta a pagar" para atualizar o custo do ingrediente com o valor real da compra.</p></CardContent></Card>
           <div className="flex flex-wrap items-end gap-2">
@@ -191,7 +196,7 @@ export default function Factory() {
             <Button mutation onClick={addIngredient}><Plus className="mr-1 h-4 w-4" />Adicionar</Button>
           </div>
           <Table><TableHeader><TableRow><TableHead>Ingrediente</TableHead><TableHead className="text-right">Embalagem</TableHead><TableHead className="text-right">Preço</TableHead><TableHead className="text-right">Custo por medida</TableHead><TableHead>Última compra</TableHead><TableHead /></TableRow></TableHeader>
-            <TableBody>{ingredients.map(i => <TableRow key={i.id}>
+            <TableBody>{purchased.map(i => <TableRow key={i.id}>
               <TableCell>{i.name}{i.kind === 'embalagem' && <Badge variant="outline" className="ml-2">Embalagem</Badge>}</TableCell><TableCell className="text-right"><span className="inline-flex items-center justify-end gap-1"><Input readOnly={readOnly} className="w-24 text-right" inputMode="decimal" aria-label={`Tamanho da embalagem de ${i.name}`} defaultValue={i.package_size} onBlur={readOnly ? undefined : (e => saveSize(i, e.target))} /><Select value={i.unit} disabled={readOnly} onValueChange={unit => unit !== i.unit && updateIngredient(i.id, { unit })}><SelectTrigger className="w-20" aria-label={`Medida de ${i.name}`}><SelectValue /></SelectTrigger><SelectContent>{[...new Set(['g', 'ml', 'un', i.unit])].map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent></Select></span></TableCell>
               <TableCell className="text-right"><Input readOnly={readOnly} className="ml-auto w-28 text-right" defaultValue={i.package_cost} inputMode="decimal" aria-label={`Preço da embalagem de ${i.name}`} onBlur={readOnly ? undefined : (e => savePrice(i, e.target))} /></TableCell>
               <TableCell className="text-right">{money(ingredientCostPerUnit(i), 4)} / {i.unit}</TableCell>
@@ -199,6 +204,8 @@ export default function Factory() {
               <TableCell><Button mutation size="icon" variant="ghost" aria-label="Arquivar" onClick={() => updateIngredient(i.id, { active: false })}><Trash2 className="h-4 w-4" /></Button></TableCell>
             </TableRow>)}</TableBody></Table>
         </TabsContent>
+
+        <TabsContent value="bases"><Preparations ingredients={ingredients} items={prepItems} onChanged={() => void load()} /></TabsContent>
 
         <TabsContent value="fichas" className="space-y-4">
           <RecipeCatalog products={products} recipes={recipes.map(r => ({ id: r.id, product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items }))} ingredients={ingredients} selectedId={productId} onSelect={openRecipe} onChanged={() => void load()} />
@@ -219,7 +226,7 @@ export default function Factory() {
             </div>
             <Table><TableHeader><TableRow><TableHead>Ingrediente</TableHead><TableHead className="text-right">Quantidade na receita</TableHead><TableHead className="text-right">Custo</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{recipe?.factory_recipe_items.map(it => { const ing = ingById(it.ingredient_id); return <TableRow key={it.id}>
-                <TableCell>{ing?.name ?? '—'}</TableCell>
+                <TableCell>{ing?.name ?? '—'}{ing?.kind === 'preparo' && <Badge variant="outline" className="ml-2">Massa ou recheio</Badge>}</TableCell>
                 <TableCell className="text-right"><div className="flex items-center justify-end gap-1"><Input readOnly={readOnly} className="w-28 text-right" defaultValue={it.quantity} onBlur={readOnly ? undefined : (e => Number(e.target.value) !== Number(it.quantity) && setItemQty(it.id, Number(e.target.value)))} /><span className="text-xs text-muted-foreground">{ing?.unit}</span></div></TableCell>
                 <TableCell className="text-right">{money(ing ? ingredientCostPerUnit(ing) * it.quantity : 0)}</TableCell>
                 <TableCell><Button mutation size="icon" variant="ghost" aria-label="Remover" onClick={() => removeItem(it.id)}><Trash2 className="h-4 w-4" /></Button></TableCell>

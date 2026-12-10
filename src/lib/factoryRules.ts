@@ -147,3 +147,58 @@ export function recipeCopy(source: Recipe) {
   return { yield_units: Number(source.yield_units), labor_cost: Number(source.labor_cost ?? 0), overhead_cost: Number(source.overhead_cost ?? 0), loss_pct: Number(source.loss_pct ?? 0),
     items: source.items.map(it => ({ ingredient_id: it.ingredient_id, quantity: Number(it.quantity) })) };
 }
+
+export interface PreparationItem { preparation_id: string; ingredient_id: string; quantity: number }
+const MAX_PREPARATION_DEPTH = 5;
+
+/**
+ * Preparos (massas e recheios): o custo da batelada é sempre a soma dos insumos que a compõem, nunca um valor digitado.
+ * Devolve os ingredientes com o custo de cada preparo calculado; o tamanho da embalagem do preparo é o rendimento da batelada.
+ */
+export function withPreparationCosts<T extends Ingredient>(ingredients: T[], items: PreparationItem[]): T[] {
+  const byId = new Map(ingredients.map(i => [i.id, i]));
+  const byPrep = new Map<string, PreparationItem[]>();
+  items.forEach(it => byPrep.set(it.preparation_id, [...(byPrep.get(it.preparation_id) ?? []), it]));
+  const batchCost = (id: string, depth: number): number => {
+    const ing = byId.get(id);
+    if (!ing) return 0;
+    const parts = byPrep.get(id);
+    if (!parts) return Number(ing.package_cost);
+    if (depth >= MAX_PREPARATION_DEPTH) return 0;
+    return parts.reduce((s, p) => {
+      const part = byId.get(p.ingredient_id);
+      return s + (part && Number(part.package_size) > 0 ? (batchCost(part.id, depth + 1) / Number(part.package_size)) * Number(p.quantity) : 0);
+    }, 0);
+  };
+  return ingredients.map(i => (byPrep.has(i.id) ? { ...i, package_cost: r4(batchCost(i.id, 0)) } : i));
+}
+
+/**
+ * Troca cada preparo da ficha pelos insumos que o compõem, na proporção do rendimento da batelada,
+ * para que compras e baixa de estoque usem só o que é comprado. O custo da ficha não muda.
+ */
+export function expandPreparations(items: RecipeItem[], ingredients: Ingredient[], prepItems: PreparationItem[]): RecipeItem[] {
+  const byId = new Map(ingredients.map(i => [i.id, i]));
+  const byPrep = new Map<string, PreparationItem[]>();
+  prepItems.forEach(it => byPrep.set(it.preparation_id, [...(byPrep.get(it.preparation_id) ?? []), it]));
+  const out = new Map<string, number>();
+  const add = (id: string, quantity: number, depth: number) => {
+    const parts = byPrep.get(id);
+    const batch = Number(byId.get(id)?.package_size);
+    if (!parts || !(batch > 0) || depth >= MAX_PREPARATION_DEPTH) { out.set(id, (out.get(id) ?? 0) + quantity); return; }
+    parts.forEach(p => add(p.ingredient_id, (quantity * Number(p.quantity)) / batch, depth + 1));
+  };
+  items.forEach(it => add(it.ingredient_id, Number(it.quantity), 0));
+  return [...out].map(([ingredient_id, quantity]) => ({ ingredient_id, quantity: r4(quantity) }));
+}
+
+/** Resumo de um preparo: custo da batelada, custo por medida e por quilo/litro, e se há insumo sem quantidade ou arquivado. */
+export function preparationSummary(preparation: Ingredient, items: PreparationItem[], ingredients: Ingredient[]) {
+  const mine = items.filter(it => it.preparation_id === preparation.id);
+  const ids = new Set(ingredients.map(i => i.id));
+  const batchCost = withPreparationCosts(ingredients, items).find(i => i.id === preparation.id)?.package_cost ?? 0;
+  const batch = Number(preparation.package_size);
+  const perUnit = batch > 0 && mine.length ? batchCost / batch : 0;
+  return { items: mine.length, batchCost: r2(mine.length ? batchCost : 0), perUnit, perThousand: r2(perUnit * 1000),
+    complete: mine.length > 0 && mine.every(it => Number(it.quantity) > 0 && ids.has(it.ingredient_id)) };
+}

@@ -76,6 +76,7 @@ const purchasingItems = [
 const productionItems = [
   { title: 'Sugestão de produção', url: tabLink('producao'), icon: FactoryIcon },
   { title: 'Fornadas', url: tabLink('fornadas'), icon: ChefHat },
+  { title: 'Massas e recheios', url: tabLink('bases'), icon: ChefHat },
   { title: 'Fichas técnicas', url: tabLink('fichas'), icon: BookOpen },
   { title: 'Produtos', url: tabLink('produtos'), icon: Package },
 ];

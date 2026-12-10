@@ -1590,6 +1590,46 @@ export type Database = {
           },
         ]
       }
+      factory_preparation_items: {
+        Row: {
+          created_at: string
+          id: string
+          ingredient_id: string
+          preparation_id: string
+          quantity: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          ingredient_id: string
+          preparation_id: string
+          quantity?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ingredient_id?: string
+          preparation_id?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "factory_preparation_items_ingredient_id_fkey"
+            columns: ["ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "factory_ingredients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "factory_preparation_items_preparation_id_fkey"
+            columns: ["preparation_id"]
+            isOneToOne: false
+            referencedRelation: "factory_ingredients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       factory_recipe_items: {
         Row: {
           created_at: string

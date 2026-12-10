@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { orderLinesTotals, productPackageCost, type Ingredient, type Recipe } from '@/lib/factoryRules';
+import { orderLinesTotals, productPackageCost, withPreparationCosts, type Ingredient, type Recipe } from '@/lib/factoryRules';
 
 const money = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 type Product = { id: string; name: string; price: number; cookies_per_package: number; package: string };
@@ -24,15 +24,16 @@ export function OrderItemsDialog({ orderId, locked, onClose, onSaved }: Props) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { (async () => {
-    const [p, r, i, it] = await Promise.all([
+    const [p, r, i, it, pi] = await Promise.all([
       supabase.from('crm_products').select('id,name,price,cookies_per_package,package').eq('active', true).order('name'),
       supabase.from('factory_recipes').select('product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(ingredient_id,quantity)'),
       supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost'),
       supabase.from('crm_order_items').select('*').eq('order_id', orderId).order('created_at'),
+      supabase.from('factory_preparation_items').select('preparation_id,ingredient_id,quantity'),
     ]);
     setProducts(p.data ?? []);
     setRecipes((r.data ?? []).map((x) => ({ product_id: x.product_id, yield_units: x.yield_units, labor_cost: x.labor_cost, overhead_cost: x.overhead_cost, loss_pct: x.loss_pct, items: x.factory_recipe_items as Recipe['items'] })));
-    setIngredients(i.data ?? []);
+    setIngredients(withPreparationCosts(i.data ?? [], pi.data ?? []));
     setLines((it.data ?? []).map(l => ({ key: l.id, product_id: l.product_id, packages: l.packages, cookies_per_package: l.cookies_per_package, unit_price: l.unit_price, unit_cost: l.unit_cost })));
   })(); }, [orderId]);
 

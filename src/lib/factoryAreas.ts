@@ -8,10 +8,11 @@ export type OperationArea = { key: string; base: string; title: string; descript
 export const operationAreas: OperationArea[] = [
   {
     key: 'producao', base: '/producao', title: 'Produção',
-    description: 'O que produzir no dia, fornadas, fichas técnicas e produtos.',
+    description: 'O que produzir no dia, fornadas, massas e recheios, fichas técnicas e produtos.',
     tabs: [
       { key: 'producao', label: 'Sugestão de produção' },
       { key: 'fornadas', label: 'Fornadas' },
+      { key: 'bases', label: 'Massas e recheios' },
       { key: 'fichas', label: 'Fichas técnicas' },
       { key: 'produtos', label: 'Produtos' },
     ],

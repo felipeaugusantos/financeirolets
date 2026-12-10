@@ -6,13 +6,14 @@ const OLD_TABS = ['pedidos', 'producao', 'fornadas', 'fichas', 'ingredientes', '
 describe('áreas de operação', () => {
   it('toda aba da antiga Fábrica tem uma única área nova', () => {
     const all = operationAreas.flatMap(a => a.tabs.map(t => t.key));
-    expect([...all].sort()).toEqual([...OLD_TABS].sort());
+    // 'bases' (Massas e recheios) nasceu depois da separação; as demais vieram da tela antiga.
+    expect([...all].sort()).toEqual([...OLD_TABS, 'bases'].sort());
     expect(new Set(all).size).toBe(all.length);
   });
 
   it('separa produção, suprimentos, logística e vendas das lojas', () => {
     const tabs = (k: string) => operationAreas.find(a => a.key === k)!.tabs.map(t => t.key);
-    expect(tabs('producao')).toEqual(['producao', 'fornadas', 'fichas', 'produtos']);
+    expect(tabs('producao')).toEqual(['producao', 'fornadas', 'bases', 'fichas', 'produtos']);
     expect(tabs('suprimentos')).toEqual(['estoque', 'compras', 'ingredientes']);
     expect(tabs('logistica')).toEqual(['transferencias', 'prontos', 'pedidos', 'entregas']);
     expect(tabs('vendas')).toEqual(['canais', 'itens', 'funil']);
