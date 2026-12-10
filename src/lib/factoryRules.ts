@@ -8,6 +8,13 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const r4 = (v: number) => Math.round(v * 10000) / 10000;
 
 /** Custo de 1 unidade de medida do ingrediente (ex.: R$ por grama). */
+/** Lê um preço digitado no padrão brasileiro ou com ponto ("12,50", "1.234,56", "12.5", "R$ 8"); null quando vazio, inválido ou negativo. */
+export function parsePriceInput(text: string): number | null {
+  const t = String(text ?? '').replace(/R\$/gi, '').replace(/\s/g, '');
+  if (!t || !/^\d[\d.,]*$/.test(t)) return null;
+  const n = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
+}
 export const ingredientCostPerUnit = (i: Ingredient) => (Number(i.package_size) > 0 ? Number(i.package_cost) / Number(i.package_size) : 0);
 
 /** Custo da receita: perUnit considera perdas esperadas; perProducedUnit usa rendimento bruto para perdas reais. */

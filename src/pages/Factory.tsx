@@ -25,7 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ordersDemand, purchaseToIngredient, ingredientCostPerUnit, productionPlan, recipeCost, type Ingredient, type Recipe } from '@/lib/factoryRules';
+import { ordersDemand, purchaseToIngredient, ingredientCostPerUnit, parsePriceInput, productionPlan, recipeCost, type Ingredient, type Recipe } from '@/lib/factoryRules';
 
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -126,9 +126,14 @@ export default function Factory() {
   const ingById = (id: string) => ingredients.find(i => i.id === id);
 
   const addIngredient = async () => {
-    const size = Number(newIng.package_size), cost = Number(newIng.package_cost.replace(',', '.'));
-    if (!newIng.name.trim() || !(size > 0) || !(cost >= 0)) { toast({ title: 'Confira nome, tamanho e preço da embalagem', variant: 'destructive' }); return; }
+    const size = Number(newIng.package_size), cost = parsePriceInput(newIng.package_cost);
+    if (!newIng.name.trim() || !(size > 0) || cost === null) { toast({ title: 'Confira nome, tamanho e preço da embalagem', variant: 'destructive' }); return; }
     if (fail((await supabase.from('factory_ingredients').insert({ name: newIng.name.trim(), unit: newIng.unit, package_size: size, package_cost: cost, kind: newIng.kind })).error)) { setNewIng({ name: '', unit: 'g', package_size: '1000', package_cost: '', kind: newIng.kind }); void load(); }
+  };
+  const savePrice = (i: { id: string; package_cost: number }, input: HTMLInputElement) => {
+    const cost = parsePriceInput(input.value);
+    if (cost === null) { input.value = String(i.package_cost); toast({ title: 'Preço inválido', description: 'Digite só o valor, por exemplo 12,50. O preço anterior foi mantido.', variant: 'destructive' }); return; }
+    if (cost !== Number(i.package_cost)) void updateIngredient(i.id, { package_cost: cost });
   };
   const updateIngredient = async (id: string, patch: { package_cost?: number; active?: boolean }) => { if (fail((await supabase.from('factory_ingredients').update(patch).eq('id', id)).error)) void load(); };
 
@@ -183,7 +188,7 @@ export default function Factory() {
           <Table><TableHeader><TableRow><TableHead>Ingrediente</TableHead><TableHead className="text-right">Embalagem</TableHead><TableHead className="text-right">Preço</TableHead><TableHead className="text-right">Custo por medida</TableHead><TableHead>Última compra</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{ingredients.map(i => <TableRow key={i.id}>
               <TableCell>{i.name}{i.kind === 'embalagem' && <Badge variant="outline" className="ml-2">Embalagem</Badge>}</TableCell><TableCell className="text-right">{num(i.package_size)} {i.unit}</TableCell>
-              <TableCell className="text-right"><Input readOnly={readOnly} className="ml-auto w-28 text-right" defaultValue={i.package_cost} onBlur={readOnly ? undefined : (e => Number(e.target.value) !== Number(i.package_cost) && updateIngredient(i.id, { package_cost: Number(e.target.value) }))} /></TableCell>
+              <TableCell className="text-right"><Input readOnly={readOnly} className="ml-auto w-28 text-right" defaultValue={i.package_cost} inputMode="decimal" aria-label={`Preço da embalagem de ${i.name}`} onBlur={readOnly ? undefined : (e => savePrice(i, e.target))} /></TableCell>
               <TableCell className="text-right">{money(ingredientCostPerUnit(i), 4)} / {i.unit}</TableCell>
               <TableCell><Button mutation size="sm" variant="outline" onClick={() => setBuyFor(i)}>Pela conta a pagar</Button>{linked[i.id]?.date && <span className="block text-xs text-muted-foreground">{linked[i.id]?.date?.split('-').reverse().join('/')} · {payables.find(p => p.id === linked[i.id]?.tx)?.description ?? 'conta vinculada'}</span>}</TableCell>
               <TableCell><Button mutation size="icon" variant="ghost" aria-label="Arquivar" onClick={() => updateIngredient(i.id, { active: false })}><Trash2 className="h-4 w-4" /></Button></TableCell>

@@ -116,3 +116,17 @@ describe('Visão geral das fichas', () => {
     expect(canReceiveCopy(recipe)).toBe(false);
   });
 });
+
+import { parsePriceInput } from '@/lib/factoryRules';
+describe('parsePriceInput', () => {
+  it('aceita vírgula, ponto de milhar e R$', () => {
+    expect(parsePriceInput('12,50')).toBe(12.5);
+    expect(parsePriceInput('1.234,56')).toBe(1234.56);
+    expect(parsePriceInput('12.5')).toBe(12.5);
+    expect(parsePriceInput('R$ 8')).toBe(8);
+    expect(parsePriceInput('0')).toBe(0);
+  });
+  it('recusa vazio, texto e negativo em vez de gravar preço nulo', () => {
+    for (const v of ['', '  ', 'abc', '-5', '12,5 kg']) expect(parsePriceInput(v)).toBeNull();
+  });
+});
