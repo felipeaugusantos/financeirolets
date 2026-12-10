@@ -130,3 +130,17 @@ describe('parsePriceInput', () => {
     for (const v of ['', '  ', 'abc', '-5', '12,5 kg']) expect(parsePriceInput(v)).toBeNull();
   });
 });
+
+import { parsePackageSizeInput } from '@/lib/factoryRules';
+describe('parsePackageSizeInput', () => {
+  it('aceita milhar com ponto e decimal com vírgula ou ponto', () => {
+    expect(parsePackageSizeInput('1000')).toBe(1000);
+    expect(parsePackageSizeInput('1.000')).toBe(1000);
+    expect(parsePackageSizeInput('25.000')).toBe(25000);
+    expect(parsePackageSizeInput('2,5')).toBe(2.5);
+    expect(parsePackageSizeInput('2.5')).toBe(2.5);
+  });
+  it('recusa zero, vazio e texto — o custo por medida divide pelo tamanho', () => {
+    for (const v of ['', '0', 'abc', '-1', '500 g']) expect(parsePackageSizeInput(v)).toBeNull();
+  });
+});

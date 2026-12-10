@@ -15,6 +15,13 @@ export function parsePriceInput(text: string): number | null {
   const n = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
 }
+/** Lê o tamanho de embalagem digitado ("1000", "1.000", "2,5", "2.5"); null quando vazio, inválido ou não maior que zero. */
+export function parsePackageSizeInput(text: string): number | null {
+  const t = String(text ?? '').replace(/\s/g, '');
+  if (!t || !/^\d[\d.,]*$/.test(t)) return null;
+  const n = Number(t.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 10000) / 10000 : null;
+}
 export const ingredientCostPerUnit = (i: Ingredient) => (Number(i.package_size) > 0 ? Number(i.package_cost) / Number(i.package_size) : 0);
 
 /** Custo da receita: perUnit considera perdas esperadas; perProducedUnit usa rendimento bruto para perdas reais. */
