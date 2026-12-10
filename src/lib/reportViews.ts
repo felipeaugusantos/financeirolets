@@ -4,6 +4,7 @@ export const reportViews = [
   { key: 'dre-comparativo', title: 'DRE Comparativo' },
   { key: 'cashflow', title: 'Fluxo de Caixa' },
   { key: 'cashflow-unidade', title: 'Fluxo de Caixa por Unidade' },
+  { key: 'tesouraria', title: 'Projeção de Caixa — 13 semanas' },
   { key: 'reconciliacao', title: 'Reconciliação' },
 ] as const;
 

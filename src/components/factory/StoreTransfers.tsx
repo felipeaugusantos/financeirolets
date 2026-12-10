@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus, Trash2, Truck, PackageCheck, XCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,8 +12,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { canMoveTo, defaultDispatch, defaultReceipt, totalQty, transferDivergences, type TransferItem } from '@/lib/transferRules';
+import { canMoveTo, defaultDispatch, defaultReceipt, totalQty, transferDivergences, transferPricing, TRANSFER_MARKUP_PCT, type TransferItem } from '@/lib/transferRules';
 
+const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const fmtDate = (d: string | null) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '—');
 const statusLabel: Record<string, string> = { solicitada: 'Solicitada', despachada: 'Despachada', recebida: 'Recebida', cancelada: 'Cancelada' };
@@ -21,8 +23,12 @@ type Transfer = { id: string; number: string; unit_id: string; status: string; r
 type Step = { transfer: Transfer; mode: 'despachar' | 'receber'; qty: Record<string, number> };
 
 /** Pedido da loja → despacho da fábrica → recebimento na loja. Operacional: não lança no financeiro nem no DRE. */
-export function StoreTransfers() {
+export function StoreTransfers({ unitCosts }: { unitCosts?: Map<string, number> } = {}) {
   const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const markupParam = Number(params.get('margem'));
+  const markup = params.get('margem') !== null && Number.isFinite(markupParam) && markupParam >= 0 ? markupParam : TRANSFER_MARKUP_PCT;
+  const setMarkup = (v: string) => setParams(prev => { const n = new URLSearchParams(prev); if (v === '' || Number(v) === TRANSFER_MARKUP_PCT) n.delete('margem'); else n.set('margem', v); return n; }, { replace: true });
   const { toast } = useToast();
   const [rows, setRows] = useState<Transfer[]>([]);
   const [units, setUnits] = useState<{ id: string; name: string }[]>([]);
@@ -80,6 +86,7 @@ export function StoreTransfers() {
   };
 
   const today = new Date().toISOString().slice(0, 10);
+  const pricing = useMemo(() => transferPricing(rows.map(r => ({ unit_id: r.unit_id, status: r.status, dispatched_at: r.dispatched_at, items: r.store_transfer_items })), unitCosts ?? new Map(), markup, today.slice(0, 7)), [rows, unitCosts, markup, today]);
   const open = rows.filter(r => r.status === 'solicitada').length;
   const inTransit = rows.filter(r => r.status === 'despachada').length;
 
@@ -88,6 +95,20 @@ export function StoreTransfers() {
       <Card className="rounded-2xl"><CardContent className="p-4"><p className="text-xs text-muted-foreground">Aguardando despacho</p><p className="text-2xl font-semibold">{open}</p></CardContent></Card>
       <Card className="rounded-2xl"><CardContent className="p-4"><p className="text-xs text-muted-foreground">Em trânsito</p><p className="text-2xl font-semibold">{inTransit}</p></CardContent></Card>
     </div>
+    <Card className="rounded-2xl">
+      <CardHeader className="flex-row flex-wrap items-end justify-between gap-2 pb-2">
+        <div><CardTitle className="text-base">Preço de transferência — despachado neste mês</CardTitle>
+          <p className="text-xs text-muted-foreground">Quanto a fábrica "vendeu" para cada loja: custo da ficha técnica mais a margem da fábrica. É só uma visão gerencial; não gera lançamentos nem altera o DRE.</p></div>
+        <div><Label htmlFor="margem-fabrica" className="text-xs">Margem da fábrica (%)</Label><Input id="margem-fabrica" type="number" min={0} className="w-28" value={markup} onChange={e => setMarkup(e.target.value)} /></div>
+      </CardHeader>
+      <CardContent>
+        {!pricing.rows.length ? <p className="text-sm text-muted-foreground">Nada despachado neste mês.</p> :
+        <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Loja</TableHead><TableHead className="text-right">Unidades</TableHead><TableHead className="text-right">A custo</TableHead><TableHead className="text-right">Preço de transferência</TableHead><TableHead className="text-right">Margem da fábrica</TableHead></TableRow></TableHeader>
+          <TableBody>{pricing.rows.map(r => <TableRow key={r.unit_id}><TableCell>{unitName(r.unit_id)}</TableCell><TableCell className="text-right">{num(r.quantidade)}</TableCell><TableCell className="text-right">{money(r.custo)}</TableCell><TableCell className="text-right">{money(r.valor)}</TableCell><TableCell className="text-right">{money(r.margem)}</TableCell></TableRow>)}
+            <TableRow className="font-semibold"><TableCell>Total</TableCell><TableCell className="text-right">{num(pricing.total.quantidade)}</TableCell><TableCell className="text-right">{money(pricing.total.custo)}</TableCell><TableCell className="text-right">{money(pricing.total.valor)}</TableCell><TableCell className="text-right">{money(pricing.total.margem)}</TableCell></TableRow></TableBody></Table></div>}
+        {pricing.total.semCusto > 0 && <p className="mt-2 text-xs text-warning">{num(pricing.total.semCusto)} unidade(s) de produtos sem ficha técnica ficaram sem valor.</p>}
+      </CardContent>
+    </Card>
     <Card className="rounded-2xl">
       <CardHeader className="flex-row items-center justify-between gap-2 pb-2">
         <div><CardTitle className="text-base">Transferências para as lojas</CardTitle>

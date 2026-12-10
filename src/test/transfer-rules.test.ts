@@ -32,3 +32,23 @@ describe('estoque de produtos prontos', () => {
     expect(b.get(balanceKey('p', 'loja'))).toBe(25);
   });
 });
+
+import { transferPricing, TRANSFER_MARKUP_PCT } from '@/lib/transferRules';
+describe('preço de transferência fábrica → lojas', () => {
+  const item = (product_id: string, dispatched_qty: number | null) => ({ product_id, requested_qty: 100, dispatched_qty, received_qty: null });
+  const cost = new Map([['cookie', 2], ['brownie', 3]]);
+  const transfers = [
+    { unit_id: 'loja1', status: 'recebida', dispatched_at: '2026-12-03T10:00:00Z', items: [item('cookie', 100), item('brownie', 50)] }, // custo 350
+    { unit_id: 'loja1', status: 'despachada', dispatched_at: '2026-12-08T10:00:00Z', items: [item('cookie', 25), item('semficha', 10)] }, // custo 50
+    { unit_id: 'loja2', status: 'solicitada', dispatched_at: null, items: [item('cookie', null)] }, // ainda não saiu
+    { unit_id: 'loja2', status: 'recebida', dispatched_at: '2026-11-30T10:00:00Z', items: [item('cookie', 999)] }, // outro mês
+  ];
+
+  it('margem padrão é 30% sobre o custo da ficha', () => expect(TRANSFER_MARKUP_PCT).toBe(30));
+  it('valoriza só o que foi despachado no mês, a custo mais margem', () => {
+    const p = transferPricing(transfers, cost, 30, '2026-12');
+    expect(p.rows).toEqual([{ unit_id: 'loja1', quantidade: 185, semCusto: 10, custo: 400, valor: 520, margem: 120 }]);
+    expect(p.total).toMatchObject({ custo: 400, valor: 520, margem: 120 });
+  });
+  it('margem zero iguala o preço ao custo', () => expect(transferPricing(transfers, cost, 0, '2026-12').total).toMatchObject({ valor: 400, margem: 0 }));
+});

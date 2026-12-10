@@ -4,15 +4,16 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMenuFavorites } from '@/hooks/useMenuFavorites';
 import { reportUrl } from '@/lib/reportViews';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileText, TrendingUp, Columns3, GitCompare, BarChart3 } from 'lucide-react';
+import { FileText, TrendingUp, Columns3, GitCompare, BarChart3, CalendarRange } from 'lucide-react';
 import DreReport from '@/components/reports/DreReport';
 import CashFlowReport from '@/components/reports/CashFlowReport';
 import DreComparativo from '@/components/reports/DreComparativo';
 import ReconciliationReport from '@/components/reports/ReconciliationReport';
 import DreGerencial from '@/components/reports/DreGerencial';
 import CashFlowByUnit from '@/components/reports/CashFlowByUnit';
+import TreasuryReport from '@/components/reports/TreasuryReport';
 
-type View = 'menu' | 'dre' | 'dre-gerencial' | 'cashflow' | 'dre-comparativo' | 'reconciliacao' | 'cashflow-unidade';
+type View = 'menu' | 'dre' | 'dre-gerencial' | 'cashflow' | 'dre-comparativo' | 'reconciliacao' | 'cashflow-unidade' | 'tesouraria';
 
 export default function Reports() {
   const [params, setParams] = useSearchParams();
@@ -41,6 +42,7 @@ export default function Reports() {
   if (view === 'dre-comparativo') return <DreComparativo onBack={() => setView('menu')} />;
   if (view === 'cashflow') return <CashFlowReport onBack={() => setView('menu')} />;
   if (view === 'cashflow-unidade') return <CashFlowByUnit onBack={() => setView('menu')} />;
+  if (view === 'tesouraria') return <TreasuryReport onBack={() => setView('menu')} />;
   if (view === 'reconciliacao') return <ReconciliationReport onBack={() => setView('menu')} />;
 
   return (
@@ -152,6 +154,27 @@ export default function Reports() {
           <CardContent>
             <p className="text-sm text-muted-foreground">
               Visualize entradas, saídas e saldo acumulado por período e unidade.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card
+          className="shadow-card rounded-2xl border-border cursor-pointer hover:shadow-elevated transition-shadow"
+          onClick={() => setView('tesouraria')}
+        >
+          <CardHeader className="flex flex-row items-center gap-3">
+            <div className="p-2 rounded-xl bg-primary/10">
+              <CalendarRange className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-base font-heading">Projeção de Caixa — 13 semanas</CardTitle>
+              <p className="text-xs text-muted-foreground">Tesouraria e ciclo financeiro</p>
+            </div>
+            {star('tesouraria', 'Projeção de Caixa — 13 semanas')}
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Saldo previsto semana a semana, aviso de caixa negativo e prazos médios de recebimento, estoque e pagamento.
             </p>
           </CardContent>
         </Card>

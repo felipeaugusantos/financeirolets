@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ingredientCostPerUnit } from '@/lib/factoryRules';
 import { movementDelta, stockBalances, stockStatus } from '@/lib/stockRules';
+import { StockCmv } from '@/components/factory/StockCmv';
 
 export interface StockIngredient { id: string; name: string; unit: string; package_size: number; package_cost: number; kind?: string; min_stock?: number }
 type Movement = { id: string; ingredient_id: string; movement_date: string; kind: string; quantity: number; unit_cost: number | null; batch_id: string | null; notes: string | null };
@@ -61,6 +62,7 @@ export function FactoryStock({ ingredients, onChanged }: { ingredients: StockIng
       <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Abaixo do mínimo</p><p className={`text-lg font-bold ${alerts ? 'text-destructive' : ''}`}>{alerts}</p></CardContent></Card>
       <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Insumos cadastrados</p><p className="text-lg font-bold">{ingredients.length}</p></CardContent></Card>
     </div>
+    <StockCmv ingredients={ingredients} moves={moves} balances={balances} onCounted={() => void load()} />
     <div className="flex flex-wrap items-end gap-2">
       <Select value={filter} onValueChange={v => setFilter(v as typeof filter)}><SelectTrigger className="w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos</SelectItem><SelectItem value="ingrediente">Ingredientes</SelectItem><SelectItem value="embalagem">Embalagens</SelectItem><SelectItem value="alerta">Só alertas</SelectItem></SelectContent></Select>
       <Button mutation onClick={() => setForm({ ingredient_id: '', kind: 'entrada', quantity: '', notes: '' })}><Plus className="mr-1 h-4 w-4" />Registrar movimento</Button>

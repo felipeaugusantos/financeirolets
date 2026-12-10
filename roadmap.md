@@ -25,3 +25,6 @@
 - [ ] Verify CRM and accounting screens end-to-end with a real session — blocked: requesting user has no matching auth account; sign-in required. Signed-out route protection verified; no financial data changed.
 - [x] Check existing records: none exist to reclassify, confirmed by the user.
 - [x] Restructure Contas a Pagar/Receber: settlement with date, interest/discount (adjusts the bill's own amount) and receipt upload; edit, cancel and reopen in place; search, category/account filters, Pendentes/Pagas/Canceladas views, sortable table on desktop; horizon cards per tab. Rules tested; screen checked signed-in with simulated bills, no production writes.
+- [x] Consultant package: 13-week treasury projection with average terms (PMR/PMP/PME) in Relatórios; real vs theoretical CMV with inventory count in Fábrica › Estoque; factory→store transfer price (cost plus margin, informational). Month lock and budget vs actual already existed. Rules tested; screens checked signed-in (treasury on real data read-only, CMV/transfer with simulated rows), no production writes.
+- [ ] Margin by sales channel (balcão × iFood × eventos) — not built yet; needs product cost per channel sale.
+- [ ] Card machine fee audit — waiting on the contracted rates the user is still gathering. Royalties routine not needed (all units are owned).

@@ -115,6 +115,7 @@ export default function Factory() {
   useEffect(() => { void loadForecasts(); }, [loadForecasts]);
 
   const recipeList: Recipe[] = useMemo(() => recipes.map(r => ({ product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items })), [recipes]);
+  const unitCosts = useMemo(() => new Map(recipeList.map(r => [r.product_id, recipeCost(r, ingredients).perUnit])), [recipeList, ingredients]);
   const plan = useMemo(() => productionPlan([...forecasts, ...demand], recipeList, ingredients), [forecasts, demand, recipeList, ingredients]);
   const productName = (id: string) => products.find(p => p.id === id)?.name ?? '—';
   const ingById = (id: string) => ingredients.find(i => i.id === id);
@@ -158,7 +159,7 @@ export default function Factory() {
         <TabsContent value="itens"><ItemSalesAnalysis units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="canais"><StoreSales units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="prontos"><ProductStock /></TabsContent>
-        <TabsContent value="transferencias"><StoreTransfers /></TabsContent>
+        <TabsContent value="transferencias"><StoreTransfers unitCosts={unitCosts} /></TabsContent>
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="fornadas"><FactoryBatches products={products} recipes={recipeList} ingredients={ingredients} plannedToday={{ date, items: plan.products.map(p => ({ product_id: p.product_id, units: p.units })) }} /></TabsContent>
 
