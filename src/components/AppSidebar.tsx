@@ -84,7 +84,6 @@ const logisticsItems = [
   { title: 'Estoque de prontos', url: tabLink('prontos'), icon: Package },
   { title: 'Distribuição & pedidos', url: tabLink('pedidos'), icon: Store },
   { title: 'Entregadores', url: tabLink('entregas'), icon: Bike },
-  { title: 'Funil de distribuição', url: tabLink('funil'), icon: BarChart3 },
 ];
 const salesItems = [
   { title: 'CRM', url: '/crm/agenda', icon: Building2 },
@@ -92,6 +91,7 @@ const salesItems = [
   { title: 'Operação iFood', url: '/ifood/operacao', icon: Store },
   { title: 'Vendas por canal', url: tabLink('canais'), icon: BarChart3 },
   { title: 'Análise de itens', url: tabLink('itens'), icon: BarChart3 },
+  { title: 'Funil de distribuição', url: tabLink('funil'), icon: BarChart3 },
 ];
 const supportItems = pick('/manual', '/chamados');
 

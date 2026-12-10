@@ -45,6 +45,21 @@ export const KIND_LABEL: Record<ReleaseKind, string> = {
 
 export const releases: Release[] = [
   {
+    version: '1.12.0',
+    date: '2026-12-10',
+    summary: 'DRE com EBITDA e visão mês a mês, projeção de caixa de 13 semanas, CMV real e menu separado por área.',
+    items: [
+      { area: 'Relatórios', kind: 'novidade', title: 'EBITDA e Ponto de Equilíbrio no DRE', detail: 'O topo do DRE mostra o EBITDA (resultado da operação antes de juros, IOF e IRPJ) e quanto a empresa precisa faturar para cobrir as despesas fixas.', tech: 'dreInsights.ts dreIndicators; add-backs 4.2.02, 4.2.04, 2.3.03; sem novas linhas em dre_lines.' },
+      { area: 'Relatórios', kind: 'novidade', title: 'DRE mês a mês', detail: 'O botão Mês a mês abre as mesmas linhas do DRE com uma coluna por mês e o total do período. CSV e PDF saem na visão escolhida.', tech: 'useDreReport monthValues; DreMonthlyTable; ?visao=mensal.' },
+      { area: 'Relatórios', kind: 'melhoria', title: 'Novos nomes dos dois DREs', detail: 'O DRE principal passa a se chamar DRE & Fluxo Gerencial e o DRE Gerencial vira DRE Contábil (CPC 26). As linhas e os valores não mudaram.', tech: 'reportViews.ts; prompt da função kaikin.' },
+      { area: 'Relatórios', kind: 'novidade', title: 'Projeção de Caixa — 13 semanas', detail: 'Veja semana a semana o saldo previsto com as contas a pagar e a receber, a semana em que o caixa fica negativo e os prazos médios de recebimento, pagamento e estoque.', tech: 'treasury.ts buildTreasury/weeklyRunRate/cashCycle; somente leitura.' },
+      { area: 'Geral', kind: 'novidade', title: 'CMV real × teórico e contagem de inventário', detail: 'Em Suprimentos › Estoque, compare o que as fichas técnicas previam consumir com o que realmente saiu do estoque no mês e registre a contagem física para ajustar os saldos.', tech: 'cmvRules.ts; contagem grava apenas movimentos de ajuste.' },
+      { area: 'Geral', kind: 'novidade', title: 'Preço de transferência da fábrica para as lojas', detail: 'Em Transferências, veja quanto a fábrica entregou para cada loja no mês, pelo custo da ficha mais uma margem. É só informativo: não gera lançamentos nem altera o DRE.', tech: 'transferRules.ts transferPricing; TRANSFER_MARKUP_PCT provisório; ?margem=.' },
+      { area: 'Geral', kind: 'melhoria', title: 'Fábrica & Operações dividida em quatro páginas', detail: 'Produção, Suprimentos & Estoque, Expedição & Logística e Vendas das lojas agora têm página e seção de menu próprias, com poucas abas cada. Links e favoritos antigos continuam funcionando.', tech: 'factoryAreas.ts; migrateLegacyUrl para /fabrica e abas que mudaram de área.' },
+      { area: 'Geral', kind: 'melhoria', title: 'Funil de distribuição em Vendas & Comercial', detail: 'O Funil de distribuição saiu da Logística e fica junto de Vendas por canal e Análise de itens, mantendo os filtros de quem já tinha o link salvo.', tech: 'Aba funil na área vendas (/vendas-lojas/funil).' },
+    ],
+  },
+  {
     version: '1.11.0',
     date: '2026-12-09',
     summary: 'Compras, fichas técnicas, cartão com categoria sugerida, transferências para lojas e operação do iFood.',

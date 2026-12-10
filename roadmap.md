@@ -29,3 +29,4 @@
 - [ ] Margin by sales channel (balcão × iFood × eventos) — not built yet; needs product cost per channel sale.
 - [ ] Card machine fee audit — waiting on the contracted rates the user is still gathering. Royalties routine not needed (all units are owned).
 - [x] Split Fábrica & Operações into dedicated pages (Produção, Suprimentos & Estoque, Expedição & Logística, Vendas das lojas) with matching sidebar sections; old /fabrica links and favorites redirect.
+- [x] Move Funil de distribuição to Vendas das lojas (Vendas & Comercial), old /logistica/funil links redirect with filters; Novidades 1.12.0 lists the DRE, treasury, CMV, transfer price and page split.

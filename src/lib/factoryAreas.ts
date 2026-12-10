@@ -33,15 +33,15 @@ export const operationAreas: OperationArea[] = [
       { key: 'prontos', label: 'Estoque de prontos' },
       { key: 'pedidos', label: 'Distribuição & pedidos' },
       { key: 'entregas', label: 'Entregadores' },
-      { key: 'funil', label: 'Funil de distribuição' },
     ],
   },
   {
     key: 'vendas', base: '/vendas-lojas', title: 'Vendas das lojas',
-    description: 'Vendas por canal e itens vendidos nas lojas. Somente consulta e importação.',
+    description: 'Vendas por canal, itens vendidos nas lojas e funil de distribuição. Somente consulta e importação.',
     tabs: [
       { key: 'canais', label: 'Vendas por canal' },
       { key: 'itens', label: 'Análise de itens' },
+      { key: 'funil', label: 'Funil de distribuição' },
     ],
   },
 ];
@@ -59,11 +59,22 @@ export function urlForTab(tab: string | undefined): string | undefined {
   return area && tab ? tabUrl(area, tab) : undefined;
 }
 
-/** Converte os endereços antigos (/fabrica e /fabrica/:aba) para os novos; os demais ficam como estão. */
+/**
+ * Converte endereços antigos para os atuais, mantendo os filtros: /fabrica e /fabrica/:aba,
+ * e também /:area/:aba quando a aba mudou de área (ex.: /logistica/funil). Os demais ficam como estão.
+ */
 export function migrateLegacyUrl(url: string): string {
   const [path, query] = url.split('?');
-  const m = /^\/fabrica(?:\/([^/]+))?\/?$/i.exec(path);
+  const m = /^\/([^/]+)(?:\/([^/]+))?\/?$/.exec(path);
   if (!m) return url;
-  const target = urlForTab(m[1]?.toLowerCase()) ?? operationAreas[0].base;
+  const base = `/${m[1].toLowerCase()}`;
+  const tab = m[2]?.toLowerCase();
+  let target: string | undefined;
+  if (base === '/fabrica') target = urlForTab(tab) ?? operationAreas[0].base;
+  else {
+    const area = operationAreas.find(a => a.base === base);
+    if (area && tab && !area.tabs.some(t => t.key === tab)) target = urlForTab(tab);
+  }
+  if (!target) return url;
   return query ? `${target}?${query}` : target;
 }

@@ -5,7 +5,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { StoreSales } from '@/components/sales/StoreSales';
 import { ItemSalesAnalysis } from '@/components/sales/ItemSalesAnalysis';
-import { operationAreas, tabUrl } from '@/lib/factoryAreas';
+import { DistributionFunnel } from '@/components/factory/DistributionFunnel';
+import { migrateLegacyUrl, operationAreas, tabUrl } from '@/lib/factoryAreas';
 
 const area = operationAreas.find(a => a.key === 'vendas')!;
 
@@ -17,7 +18,12 @@ export default function StoreSalesPage() {
   useEffect(() => {
     void supabase.from('units').select('id,name').eq('active', true).order('name').then(({ data }) => setUnits(data ?? []));
   }, []);
-  if (!area.tabs.some(t => t.key === tab)) return <Navigate to={area.base} replace />;
+  // Uma aba de outra área abre na página a que pertence, mantendo os filtros; uma inexistente volta ao início.
+  if (!area.tabs.some(t => t.key === tab)) {
+    const here = location.pathname + location.search;
+    const moved = migrateLegacyUrl(here);
+    return <Navigate to={moved === here ? area.base : moved} replace />;
+  }
   return (
     <div className="space-y-6">
       <div>
@@ -28,6 +34,7 @@ export default function StoreSalesPage() {
         <TabsList className="flex h-auto flex-wrap">{area.tabs.map(t => <TabsTrigger key={t.key} value={t.key}>{t.label}</TabsTrigger>)}</TabsList>
         <TabsContent value="canais"><StoreSales units={units} /></TabsContent>
         <TabsContent value="itens"><ItemSalesAnalysis units={units} /></TabsContent>
+        <TabsContent value="funil"><DistributionFunnel /></TabsContent>
       </Tabs>
     </div>
   );

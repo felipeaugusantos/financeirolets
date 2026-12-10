@@ -3,6 +3,12 @@
 Versões publicadas e validadas com o cliente. A versão exibida no cabeçalho do
 app vem de `APP_VERSION` em `src/lib/appEnv.ts` — atualizar os dois juntos.
 
+## 1.12.0 — 2026-12-10
+- DRE: cartões de EBITDA e Ponto de Equilíbrio, visão Mês a mês e novos nomes (DRE & Fluxo Gerencial / DRE Contábil CPC 26).
+- Projeção de Caixa de 13 semanas com prazos médios e ciclo financeiro.
+- Estoque: CMV real × teórico e contagem de inventário; Transferências: preço de transferência (custo + margem, informativo).
+- Fábrica & Operações dividida em Produção, Suprimentos & Estoque, Expedição & Logística e Vendas das lojas; Funil de distribuição em Vendas & Comercial.
+
 ## 1.11.0 — 2026-12-09
 - Compras & críticos com ordens de compra (sugeridas ou avulsas, itens, aviso de atraso) recebidas pela nota fiscal.
 - Fichas técnicas: visão geral com custos e margem (60%/40%) e duplicar ficha.

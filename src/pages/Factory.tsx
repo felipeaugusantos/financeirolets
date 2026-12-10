@@ -21,7 +21,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DistributionFunnel } from '@/components/factory/DistributionFunnel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -147,7 +146,7 @@ export default function Factory() {
   };
 
   // Uma aba de outra área (ou inexistente) abre na página a que pertence.
-  if (!area.tabs.some(t => t.key === tab)) return <Navigate to={migrateLegacyUrl(`/fabrica/${tab}`) + location.search} replace />;
+  if (!area.tabs.some(t => t.key === tab)) return <Navigate to={migrateLegacyUrl(`/fabrica/${tab}${location.search}`)} replace />;
 
   return (
     <div className="space-y-6">
@@ -159,7 +158,6 @@ export default function Factory() {
         <TabsList className="flex h-auto flex-wrap">{area.tabs.map(t => <TabsTrigger key={t.key} value={t.key}>{t.label}</TabsTrigger>)}</TabsList>
         <TabsContent value="pedidos"><CrmOrders companies={companies.data} unitFilter="all" search="" /></TabsContent>
         <TabsContent value="produtos"><CrmProducts /></TabsContent>
-        <TabsContent value="funil"><DistributionFunnel /></TabsContent>
         <TabsContent value="prontos"><ProductStock /></TabsContent>
         <TabsContent value="transferencias"><StoreTransfers unitCosts={unitCosts} /></TabsContent>
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>

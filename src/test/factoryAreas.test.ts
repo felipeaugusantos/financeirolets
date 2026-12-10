@@ -14,8 +14,8 @@ describe('áreas de operação', () => {
     const tabs = (k: string) => operationAreas.find(a => a.key === k)!.tabs.map(t => t.key);
     expect(tabs('producao')).toEqual(['producao', 'fornadas', 'fichas', 'produtos']);
     expect(tabs('suprimentos')).toEqual(['estoque', 'compras', 'ingredientes']);
-    expect(tabs('logistica')).toEqual(['transferencias', 'prontos', 'pedidos', 'entregas', 'funil']);
-    expect(tabs('vendas')).toEqual(['canais', 'itens']);
+    expect(tabs('logistica')).toEqual(['transferencias', 'prontos', 'pedidos', 'entregas']);
+    expect(tabs('vendas')).toEqual(['canais', 'itens', 'funil']);
   });
 
   it('links antigos levam à página nova, mantendo os filtros', () => {
@@ -26,6 +26,15 @@ describe('áreas de operação', () => {
     expect(migrateLegacyUrl('/fabrica/itens')).toBe('/vendas-lojas/itens');
     expect(migrateLegacyUrl('/fabrica/nao-existe')).toBe('/producao');
     expect(migrateLegacyUrl('/contas?tab=pagar')).toBe('/contas?tab=pagar');
+  });
+
+  it('o funil de distribuição fica em Vendas e os links da Logística o acompanham com os filtros', () => {
+    expect(urlForTab('funil')).toBe('/vendas-lojas/funil');
+    expect(migrateLegacyUrl('/fabrica/funil?unidade=u1')).toBe('/vendas-lojas/funil?unidade=u1');
+    expect(migrateLegacyUrl('/logistica/funil?unidade=u1&mes=2026-11')).toBe('/vendas-lojas/funil?unidade=u1&mes=2026-11');
+    expect(migrateLegacyUrl('/logistica/pedidos?x=1')).toBe('/logistica/pedidos?x=1');
+    expect(migrateLegacyUrl('/logistica')).toBe('/logistica');
+    expect(migrateLegacyUrl('/vendas-lojas/nao-existe')).toBe('/vendas-lojas/nao-existe');
   });
 
   it('cada endereço novo resolve para a sua área', () => {
