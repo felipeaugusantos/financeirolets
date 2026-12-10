@@ -22,6 +22,8 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   ids: string[];
+  /** Soma das contas selecionadas. */
+  total?: number;
   tab: 'pagar' | 'receber';
   onDone: () => void;
 }
@@ -37,7 +39,7 @@ const PAYMENT_METHODS = [
   { value: 'outro', label: 'Outro' },
 ];
 
-export default function BatchPayDialog({ open, onOpenChange, ids, tab, onDone }: Props) {
+export default function BatchPayDialog({ open, onOpenChange, ids, total, tab, onDone }: Props) {
   const { data: accounts, create: createAccount } = useSupabaseCrud<Tables<'accounts'>>('accounts');
   const [accountId, setAccountId] = useState('');
   const [method, setMethod] = useState('pix');
@@ -48,7 +50,7 @@ export default function BatchPayDialog({ open, onOpenChange, ids, tab, onDone }:
   const status = tab === 'pagar' ? 'pago' : 'recebido';
 
   const handleSubmit = async () => {
-    if (ids.length === 0) return;
+    if (ids.length === 0 || !date || date > todayLocalISO()) return;
     setSaving(true);
     const updateData: Record<string, unknown> = {
       status,
@@ -57,13 +59,22 @@ export default function BatchPayDialog({ open, onOpenChange, ids, tab, onDone }:
     };
     if (accountId) updateData.account_id = accountId;
 
-    const { error } = await supabase.from('transactions').update(updateData).in('id', ids);
+    const { data: updated, error } = await supabase.from('transactions').update(updateData)
+      .in('id', ids).in('status', ['pendente', 'agendado']).select('id');
     setSaving(false);
     if (error) {
       toast({ title: 'Erro na baixa em lote', description: error.message, variant: 'destructive' });
       return;
     }
-    toast({ title: `${ids.length} conta(s) baixada(s)`, description: `Marcadas como ${status}` });
+    const done = updated?.length ?? 0;
+    if (done === 0) {
+      toast({ title: 'Nada foi alterado', description: 'As contas não foram encontradas ou seu perfil não tem permissão para alterá-las.', variant: 'destructive' });
+      return;
+    }
+    toast({
+      title: `${done} conta(s) baixada(s)`,
+      description: done < ids.length ? `${ids.length - done} não puderam ser baixadas. Confira a lista.` : `Marcadas como ${status}`,
+    });
     onOpenChange(false);
     onDone();
   };
@@ -79,11 +90,12 @@ export default function BatchPayDialog({ open, onOpenChange, ids, tab, onDone }:
         <div className="space-y-4">
           <div className="bg-muted rounded-lg p-3 text-sm">
             Marcar <strong>{ids.length}</strong> conta(s) como{' '}
-            <strong>{status === 'pago' ? 'pagas' : 'recebidas'}</strong>.
+            <strong>{status === 'pago' ? 'pagas' : 'recebidas'}</strong>
+            {total != null && <> — total de <strong>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong></>}.
           </div>
           <div>
             <Label className="text-xs text-muted-foreground">Data</Label>
-            <Input type="date" className="rounded-xl" value={date} onChange={(e) => setDate(e.target.value)} />
+            <Input type="date" className="rounded-xl" max={todayLocalISO()} value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div>
             <Label className="text-xs text-muted-foreground">Forma de Pagamento</Label>
@@ -122,7 +134,7 @@ export default function BatchPayDialog({ open, onOpenChange, ids, tab, onDone }:
           <Button variant="outline" className="rounded-xl" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button className="rounded-xl" onClick={handleSubmit} disabled={saving}>
+          <Button className="rounded-xl" onClick={handleSubmit} disabled={saving || !date || date > todayLocalISO()}>
             <Banknote className="h-4 w-4 mr-1" />
             {saving ? 'Processando...' : 'Confirmar Baixa'}
           </Button>

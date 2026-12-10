@@ -1,110 +1,99 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useBills, BillRow } from '@/hooks/useBills';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { useBills, BillRow, BILLS_LIMIT, PAID_DEFAULT_DAYS } from '@/hooks/useBills';
 import { useSupabaseCrud } from '@/hooks/useSupabaseCrud';
-import SelectWithAdd from '@/components/ui/select-with-add';
+import { useTransactions, type TransactionInput } from '@/hooks/useTransactions';
+import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import TransactionFormDialog from '@/components/transactions/TransactionFormDialog';
 import BatchPayDialog from '@/components/accounts/BatchPayDialog';
-import { useTransactions } from '@/hooks/useTransactions';
-import {
-  TrendingUp,
-  TrendingDown,
-  AlertTriangle,
-  Calendar,
-  CheckCircle2,
-  Banknote,
-  Copy,
-  Building2,
-  Plus,
-  RefreshCw,
-  Repeat,
-} from 'lucide-react';
+import PayBillDialog from '@/components/accounts/PayBillDialog';
+import BillsTable from '@/components/accounts/BillsTable';
+import BillFilters, { BillFiltersState } from '@/components/accounts/BillFilters';
+import { AlertTriangle, Banknote, Calendar, CalendarClock, CalendarDays, Plus, RefreshCw, Search, Wallet } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { todayLocalISO } from '@/lib/utils';
-import BillFilters, { BillFiltersState, emptyFilters } from '@/components/accounts/BillFilters';
+import { billHorizons, matchesBillSearch, sortBills, type BillSortKey, type BillView, type Bucket } from '@/lib/billRules';
+import { openAttachment } from '@/lib/attachments';
 import type { Tables } from '@/integrations/supabase/types';
 
 const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-function getStatusInfo(bill: BillRow) {
-  const today = todayLocalISO();
-  if (bill.status === 'pago' || bill.status === 'recebido') {
-    return { label: bill.status === 'pago' ? 'Pago' : 'Recebido', variant: 'default' as const, className: 'bg-success text-success-foreground' };
-  }
-  if (bill.due_date && bill.due_date < today) {
-    return { label: 'Vencida', variant: 'destructive' as const, className: '' };
-  }
-  if (bill.due_date === today) {
-    return { label: 'Vence Hoje', variant: 'outline' as const, className: 'border-warning text-warning' };
-  }
-  return { label: 'Pendente', variant: 'secondary' as const, className: '' };
-}
-
-function formatDate(d: string | null) {
-  if (!d) return '—';
-  const [y, m, day] = d.split('-');
-  return `${day}/${m}/${y}`;
-}
-
-const paymentMethods = [
-  { value: 'pix', label: 'PIX' },
-  { value: 'dinheiro', label: 'Dinheiro' },
-  { value: 'boleto', label: 'Boleto' },
-  { value: 'transferencia', label: 'Transferência' },
-  { value: 'cartao_debito', label: 'Cartão Débito' },
-  { value: 'cartao_credito', label: 'Cartão Crédito' },
-  { value: 'cheque', label: 'Cheque' },
-  { value: 'outro', label: 'Outro' },
-];
+const VIEWS: BillView[] = ['pendentes', 'pagas', 'canceladas'];
+const SORT_KEYS: BillSortKey[] = ['vencimento', 'pagamento', 'descricao', 'parceiro', 'valor'];
 
 function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
-  const [filters, setFilters] = useState<BillFiltersState>(emptyFilters);
-  const { data, summary, loading, markAs, fetchData } = useBills(tab, filters);
-  const { create: createTransaction, generateRecurring } = useTransactions();
-  const { data: accounts, create: createAccount } = useSupabaseCrud<Tables<'accounts'>>('accounts');
+  const readOnly = useReadOnlyProfile();
   const { toast } = useToast();
-  const [payDialog, setPayDialog] = useState<BillRow | null>(null);
-  const [selectedAccount, setSelectedAccount] = useState('');
-  const [selectedMethod, setSelectedMethod] = useState('pix');
-  const [paying, setPaying] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Filtros, busca, visão e ordenação ficam no endereço: sobrevivem a recarregar e podem ser compartilhados.
+  const setParams = (changes: Record<string, string | null>) => setSearchParams((previous) => {
+    const next = new URLSearchParams(previous);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value); else next.delete(key);
+    }
+    return next;
+  }, { replace: true });
+
+  const viewParam = searchParams.get('situacao') as BillView | null;
+  const view: BillView = viewParam && VIEWS.includes(viewParam) ? viewParam : 'pendentes';
+  const search = searchParams.get('busca') ?? '';
+  const filters: BillFiltersState = {
+    dateFrom: searchParams.get('de'),
+    dateTo: searchParams.get('ate'),
+    partnerId: searchParams.get('parceiro'),
+    unitId: searchParams.get('unidade'),
+    categoryId: searchParams.get('categoria'),
+    accountId: searchParams.get('conta'),
+  };
+  const orderParam = searchParams.get('ordem') ?? '';
+  const orderKey = orderParam.replace(/^-/, '') as BillSortKey;
+  const sort = SORT_KEYS.includes(orderKey)
+    ? { key: orderKey, desc: orderParam.startsWith('-') }
+    : { key: (view === 'pagas' ? 'pagamento' : 'vencimento') as BillSortKey, desc: view !== 'pendentes' };
+
+  const { data, attachments, reconciled, truncated, loading, fetchData, settle, cancel, reopen } = useBills(tab, view, filters);
+  const { create: createTransaction, update: updateTransaction, generateRecurring } = useTransactions();
+  const { data: accounts, create: createAccount } = useSupabaseCrud<Tables<'accounts'>>('accounts');
+
+  const [payBill, setPayBill] = useState<BillRow | null>(null);
+  const [editBill, setEditBill] = useState<BillRow | null>(null);
+  const [confirm, setConfirm] = useState<{ action: 'cancel' | 'reopen'; bill: BillRow } | null>(null);
   const [newTxOpen, setNewTxOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [batchOpen, setBatchOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
 
-  const toggleSelect = (id: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
+  const today = todayLocalISO();
+  const horizons = useMemo(() => billHorizons(data, today), [data, today]);
+  const visible = useMemo(
+    () => sortBills(data.filter((b) => matchesBillSearch(b, search)), sort.key, sort.desc),
+    [data, search, sort.key, sort.desc],
+  );
+  const visibleTotal = visible.reduce((s, b) => s + Number(b.net_amount || 0), 0);
+  // A seleção vale só para o que está na tela: uma conta escondida pela busca não entra na baixa em lote.
+  const selectedBills = visible.filter((b) => selected.has(b.id));
+  const selectedTotal = selectedBills.reduce((s, b) => s + Number(b.net_amount || 0), 0);
+  const allSelected = visible.length > 0 && selectedBills.length === visible.length;
 
-  const toggleSelectAll = () => {
-    if (selected.size === data.length) setSelected(new Set());
-    else setSelected(new Set(data.map((b) => b.id)));
-  };
-
+  const toggleSelect = (id: string) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   const clearSelection = () => setSelected(new Set());
 
-  const handlePay = async () => {
-    if (!payDialog) return;
-    setPaying(true);
-    const status = tab === 'pagar' ? 'pago' : 'recebido';
-    await markAs(payDialog.id, status, selectedAccount || undefined, selectedMethod || undefined);
-    setPaying(false);
-    setPayDialog(null);
-    setSelectedAccount('');
-    setSelectedMethod('pix');
+  const handleSort = (key: BillSortKey) => {
+    const desc = sort.key === key ? !sort.desc : key === 'valor';
+    setParams({ ordem: `${desc ? '-' : ''}${key}` });
   };
 
   const handleGenerate = async () => {
@@ -114,24 +103,60 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
     fetchData();
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast({ title: 'Copiado!' });
+  const runConfirm = async () => {
+    if (!confirm) return;
+    const { action, bill } = confirm;
+    setConfirm(null);
+    if (action === 'cancel') await cancel(bill); else await reopen(bill);
   };
 
-  const pixTypeLabels: Record<string, string> = {
-    cpf: 'CPF', cnpj: 'CNPJ', email: 'E-mail', telefone: 'Telefone', aleatoria: 'Chave Aleatória',
-  };
-
+  const noun = tab === 'pagar' ? 'a pagar' : 'a receber';
+  const paidWord = tab === 'pagar' ? 'Pagas' : 'Recebidas';
   const defaultType = tab === 'pagar' ? 'despesa' : 'receita';
-  const selectedTotal = data.filter((b) => selected.has(b.id)).reduce((s, b) => s + Number(b.net_amount || 0), 0);
+  const hasFilters = !!search || Object.values(filters).some(Boolean);
+
+  const cards: { label: string; bucket: Bucket; icon: typeof Wallet; tone: string }[] = [
+    { label: 'Vencidas', bucket: horizons.vencidas, icon: AlertTriangle, tone: 'text-destructive' },
+    { label: 'Vencem hoje', bucket: horizons.hoje, icon: Calendar, tone: 'text-warning' },
+    { label: 'Próximos 7 dias', bucket: horizons.prox7, icon: CalendarDays, tone: 'text-card-foreground' },
+    { label: 'Próximos 30 dias', bucket: horizons.prox30, icon: CalendarClock, tone: 'text-card-foreground' },
+    { label: `Total ${noun}`, bucket: horizons.aberto, icon: Wallet, tone: tab === 'pagar' ? 'text-destructive' : 'text-success' },
+  ];
 
   return (
     <div className="space-y-4">
-      {/* Header with filters + actions */}
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div className="flex-1 min-w-[200px]">
-          <BillFilters filters={filters} onChange={setFilters} />
+      {/* Resumo por horizonte (só contas em aberto) */}
+      {view === 'pendentes' && (
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+          {cards.map(({ label, bucket, icon: Icon, tone }) => (
+            <Card key={label} className="shadow-card rounded-xl border-border last:col-span-2 md:last:col-span-1">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <Icon className={`h-4 w-4 shrink-0 ${tone}`} />
+                  <span className="text-xs text-muted-foreground">{label}</span>
+                </div>
+                <p className={`text-lg font-bold font-heading whitespace-nowrap ${bucket.count ? tone : 'text-card-foreground'}`}>{fmt(bucket.total)}</p>
+                <p className="text-[11px] text-muted-foreground">{bucket.count} conta{bucket.count === 1 ? '' : 's'}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Visão: pendentes, pagas, canceladas */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div role="group" aria-label="Situação das contas" className="inline-flex rounded-xl bg-muted p-1">
+          {VIEWS.map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => { clearSelection(); setParams({ situacao: v === 'pendentes' ? null : v, ordem: null }); }}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${view === v ? 'bg-card shadow-sm font-medium text-card-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              {v === 'pendentes' ? 'Pendentes' : v === 'pagas' ? paidWord : 'Canceladas'}
+            </button>
+          ))}
         </div>
         <div className="flex gap-2 shrink-0">
           <Button mutation size="sm" variant="outline" className="gap-1.5" onClick={handleGenerate} disabled={generating}>
@@ -145,60 +170,57 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="shadow-card rounded-xl border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <TrendingDown className="h-4 w-4 text-destructive" />
-              <span className="text-xs text-muted-foreground">Total a Pagar</span>
-            </div>
-            <span className="text-lg font-bold font-heading text-card-foreground">{fmt(summary.totalPagar)}</span>
-          </CardContent>
-        </Card>
-        <Card className="shadow-card rounded-xl border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <TrendingUp className="h-4 w-4 text-success" />
-              <span className="text-xs text-muted-foreground">Total a Receber</span>
-            </div>
-            <span className="text-lg font-bold font-heading text-card-foreground">{fmt(summary.totalReceber)}</span>
-          </CardContent>
-        </Card>
-        <Card className="shadow-card rounded-xl border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <AlertTriangle className="h-4 w-4 text-destructive" />
-              <span className="text-xs text-muted-foreground">Vencidas (Pagar)</span>
-            </div>
-            <span className="text-lg font-bold font-heading text-destructive">{fmt(summary.vencidasPagar)}</span>
-          </CardContent>
-        </Card>
-        <Card className="shadow-card rounded-xl border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <Calendar className="h-4 w-4 text-warning" />
-              <span className="text-xs text-muted-foreground">Vencendo Hoje</span>
-            </div>
-            <span className="text-lg font-bold font-heading text-card-foreground">{summary.vencendoHoje}</span>
-          </CardContent>
-        </Card>
+      {/* Busca + filtros */}
+      <div className="flex items-start gap-2 flex-wrap">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            aria-label="Buscar contas"
+            placeholder={`Descrição, ${tab === 'pagar' ? 'fornecedor' : 'cliente'} ou valor`}
+            value={search}
+            onChange={(e) => setParams({ busca: e.target.value })}
+            className="pl-10 bg-card border-border rounded-xl"
+          />
+        </div>
+        <BillFilters
+          filters={filters}
+          dateLabel={view === 'pagas' ? (tab === 'pagar' ? 'Pagamento' : 'Recebimento') : 'Vencimento'}
+          categoryType={defaultType}
+          onChange={(f) => setParams({ de: f.dateFrom, ate: f.dateTo, parceiro: f.partnerId, unidade: f.unitId, categoria: f.categoryId, conta: f.accountId })}
+        />
       </div>
 
-      {/* Selection bar */}
-      {data.length > 0 && (
-        <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-muted/50 border border-border">
+      {!loading && (
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          {visible.length} conta{visible.length === 1 ? '' : 's'} · {fmt(visibleTotal)}
+          {view === 'pagas' && !filters.dateFrom && !filters.dateTo && ` · ${paidWord.toLowerCase()} nos últimos ${PAID_DEFAULT_DAYS} dias (use o filtro de período para ver mais)`}
+        </p>
+      )}
+
+      {truncated && (
+        <Alert className="border-warning/50 bg-warning/5">
+          <AlertTriangle className="h-4 w-4 text-warning" />
+          <AlertDescription className="text-xs text-warning">
+            A lista mostra as primeiras {BILLS_LIMIT} contas. Use o filtro de período para ver as demais e somar corretamente.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Seleção para baixa em lote */}
+      {view === 'pendentes' && !readOnly && visible.length > 0 && (
+        <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-muted/50 border border-border flex-wrap">
           <div className="flex items-center gap-3">
             <Checkbox
-              checked={selected.size === data.length && data.length > 0}
-              onCheckedChange={toggleSelectAll}
-              id="select-all"
+              checked={allSelected}
+              onCheckedChange={() => setSelected(allSelected ? new Set() : new Set(visible.map((b) => b.id)))}
+              id={`select-all-${tab}`}
             />
-            <label htmlFor="select-all" className="text-xs text-muted-foreground cursor-pointer">
-              {selected.size > 0 ? `${selected.size} selecionada(s) · ${fmt(selectedTotal)}` : 'Selecionar tudo'}
+            <label htmlFor={`select-all-${tab}`} className="text-xs text-muted-foreground cursor-pointer">
+              {selectedBills.length > 0 ? `${selectedBills.length} selecionada(s) · ${fmt(selectedTotal)}` : 'Selecionar tudo'}
             </label>
           </div>
-          {selected.size > 0 && (
+          {selectedBills.length > 0 && (
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" onClick={clearSelection} className="text-xs h-7">Limpar</Button>
               <Button mutation size="sm" onClick={() => setBatchOpen(true)} className="gap-1 text-xs h-7">
@@ -210,193 +232,64 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
         </div>
       )}
 
-      {/* Bills List */}
+      {/* Lista */}
       {loading ? (
         <div className="space-y-3">
-          {[1, 2, 3].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
         </div>
-      ) : data.length === 0 ? (
+      ) : visible.length === 0 ? (
         <Card className="shadow-card rounded-2xl border-border">
-          <CardContent className="py-16 text-center">
+          <CardContent className="py-16 text-center space-y-3">
             <p className="text-muted-foreground">
-              Nenhuma conta {tab === 'pagar' ? 'a pagar' : 'a receber'} pendente.
+              {hasFilters
+                ? 'Nenhuma conta com esses filtros.'
+                : view === 'pendentes' ? `Nenhuma conta ${noun} pendente.`
+                : view === 'pagas' ? `Nenhuma conta ${tab === 'pagar' ? 'paga' : 'recebida'} nos últimos ${PAID_DEFAULT_DAYS} dias.`
+                : 'Nenhuma conta cancelada.'}
             </p>
+            {hasFilters && (
+              <Button size="sm" variant="outline" onClick={() => setParams({ busca: null, de: null, ate: null, parceiro: null, unidade: null, categoria: null, conta: null })}>
+                Limpar busca e filtros
+              </Button>
+            )}
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-2">
-          {data.map(bill => {
-            const statusInfo = getStatusInfo(bill);
-            const isOverdue = statusInfo.label === 'Vencida';
-            const isSelected = selected.has(bill.id);
-            const isRecurring = bill.is_recurring || bill.recurrence_parent_id;
-            return (
-              <Card
-                key={bill.id}
-                className={`shadow-card rounded-xl border-border transition-colors ${isOverdue ? 'border-l-4 border-l-destructive' : ''} ${isSelected ? 'ring-2 ring-primary' : ''}`}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <Checkbox
-                      checked={isSelected}
-                      onCheckedChange={() => toggleSelect(bill.id)}
-                      className="mt-1 shrink-0"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <span className="font-medium text-sm text-card-foreground truncate">
-                          {bill.description}
-                        </span>
-                        <Badge variant={statusInfo.variant} className={`text-[10px] ${statusInfo.className}`}>
-                          {statusInfo.label}
-                        </Badge>
-                        {bill.installment_total && bill.installment_total > 1 && (
-                          <Badge variant="outline" className="text-[10px]">
-                            {bill.installment_number}/{bill.installment_total}
-                          </Badge>
-                        )}
-                        {isRecurring && (
-                          <Badge variant="outline" className="text-[10px] gap-1 border-accent text-accent">
-                            <Repeat className="h-3 w-3" />
-                            Recorrente
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-                        {bill.partner?.name && <span>{bill.partner.name}</span>}
-                        {bill.unit?.name && <span>• {bill.unit.name}</span>}
-                        {bill.category?.name && <span>• {bill.category.name}</span>}
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
-                        <span>Venc: {formatDate(bill.due_date)}</span>
-                        {bill.account?.name && <span>• {bill.account.name}</span>}
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end gap-2 shrink-0">
-                      <span className={`text-base font-bold font-heading ${tab === 'pagar' ? 'text-destructive' : 'text-success'}`}>
-                        {fmt(Number(bill.net_amount))}
-                      </span>
-                      <Button mutation
-                        size="sm"
-                        variant="outline"
-                        className="h-7 text-xs gap-1"
-                        onClick={() => setPayDialog(bill)}
-                      >
-                        <CheckCircle2 className="h-3 w-3" />
-                        {tab === 'pagar' ? 'Pagar' : 'Receber'}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+        <BillsTable
+          bills={visible}
+          tab={tab}
+          view={view}
+          today={today}
+          readOnly={readOnly}
+          sort={sort}
+          onSort={handleSort}
+          selected={selected}
+          onToggle={toggleSelect}
+          attachments={attachments}
+          reconciled={reconciled}
+          onPay={setPayBill}
+          onEdit={setEditBill}
+          onCancel={(bill) => setConfirm({ action: 'cancel', bill })}
+          onReopen={(bill) => setConfirm({ action: 'reopen', bill })}
+          onOpenAttachment={async (ref) => {
+            if (!(await openAttachment(ref))) toast({ title: 'Não foi possível abrir o anexo', variant: 'destructive' });
+          }}
+        />
       )}
 
-      {/* Payment Dialog */}
-      <Dialog open={!!payDialog} onOpenChange={(open) => !open && setPayDialog(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-heading">
-              {tab === 'pagar' ? 'Confirmar Pagamento' : 'Confirmar Recebimento'}
-            </DialogTitle>
-          </DialogHeader>
+      <PayBillDialog
+        bill={readOnly ? null : payBill}
+        accounts={accounts.filter((a) => a.active).map((a) => ({ id: a.id, name: a.name }))}
+        onAddAccount={async (d) => (await createAccount({ name: d.name, type: d.type || 'banco', active: true })) || null}
+        onClose={() => setPayBill(null)}
+        onConfirm={settle}
+      />
 
-          <div className="space-y-4">
-            <div className="bg-muted rounded-lg p-3 space-y-1">
-              <p className="text-sm font-medium">{payDialog?.description}</p>
-              <p className="text-xl font-bold font-heading text-primary">
-                {payDialog && fmt(Number(payDialog.net_amount))}
-              </p>
-              {payDialog?.partner?.name && (
-                <p className="text-xs text-muted-foreground">{payDialog.partner.name}</p>
-              )}
-            </div>
-
-            {/* Partner bank info */}
-            {payDialog?.partner && (payDialog.partner.pix_key || payDialog.partner.bank_name) && (
-              <div className="border rounded-lg p-3 space-y-2">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                  <Building2 className="h-3 w-3" /> Dados Bancários
-                </p>
-                {payDialog.partner.pix_key && (
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-xs text-muted-foreground">
-                        PIX ({pixTypeLabels[payDialog.partner.pix_key_type || ''] || 'Chave'})
-                      </p>
-                      <p className="text-sm font-mono">{payDialog.partner.pix_key}</p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 w-7 p-0"
-                      onClick={() => copyToClipboard(payDialog.partner!.pix_key!)}
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                )}
-                {payDialog.partner.bank_name && (
-                  <div className="text-xs space-y-0.5">
-                    <p>Banco: {payDialog.partner.bank_name}</p>
-                    {payDialog.partner.bank_agency && <p>Agência: {payDialog.partner.bank_agency}</p>}
-                    {payDialog.partner.bank_account && <p>Conta: {payDialog.partner.bank_account}</p>}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs text-muted-foreground mb-1 block">Forma de Pagamento</label>
-                <Select value={selectedMethod} onValueChange={setSelectedMethod}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {paymentMethods.map(m => (
-                      <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="text-xs text-muted-foreground mb-1 block">Conta</label>
-                <SelectWithAdd
-                  value={selectedAccount}
-                  onValueChange={setSelectedAccount}
-                  options={(accounts)?.filter((a) => a.active).map((a) => ({ id: a.id, name: a.name })) ?? []}
-                  placeholder="Selecione..."
-                  noneLabel="Selecione..."
-                  addLabel="+ Nova Conta"
-                  dialogTitle="Nova Conta"
-                  extraFields={[{ key: 'type', label: 'Tipo', type: 'select', options: [
-                    { value: 'banco', label: 'Banco' }, { value: 'caixa', label: 'Caixa' }, { value: 'carteira', label: 'Carteira Digital' },
-                  ]}]}
-                  onAdd={async (d) => {
-                    const id = await createAccount({ name: d.name, type: d.type || 'banco', active: true });
-                    return id || null;
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setPayDialog(null)}>Cancelar</Button>
-            <Button mutation onClick={handlePay} disabled={paying}>
-              <Banknote className="h-4 w-4 mr-1" />
-              {paying ? 'Processando...' : 'Confirmar'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Batch Payment */}
       <BatchPayDialog
-        open={batchOpen}
+        open={!readOnly && batchOpen}
         onOpenChange={setBatchOpen}
-        ids={Array.from(selected)}
+        ids={selectedBills.map((b) => b.id)}
+        total={selectedTotal}
         tab={tab}
         onDone={() => {
           clearSelection();
@@ -404,16 +297,65 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
         }}
       />
 
-      {/* New Transaction Dialog */}
+      <AlertDialog open={!!confirm} onOpenChange={(open) => !open && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirm?.action === 'cancel' ? 'Cancelar esta conta?' : 'Reabrir esta conta?'}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirm && (
+                <>
+                  <strong>{confirm.bill.description}</strong> ({fmt(Number(confirm.bill.net_amount))}){' '}
+                  {confirm.action === 'cancel'
+                    ? 'sai das pendentes e deixa de contar nos relatórios. Ela continua no histórico e pode ser reaberta em Canceladas.'
+                    : confirm.bill.status === 'cancelado'
+                      ? 'volta para as pendentes.'
+                      : 'volta para as pendentes e a data de pagamento é apagada. O valor não muda.'}
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Voltar</AlertDialogCancel>
+            <AlertDialogAction
+              className={confirm?.action === 'cancel' ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : ''}
+              onClick={runConfirm}
+            >
+              {confirm?.action === 'cancel' ? 'Cancelar conta' : 'Reabrir conta'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Nova conta ou edição da conta escolhida, no mesmo formulário de Lançamentos */}
       <TransactionFormDialog
-        open={newTxOpen}
-        onOpenChange={(open) => { if (!open) setNewTxOpen(false); }}
-        onSave={async (input) => {
-          const ok = await createTransaction(input);
+        open={!readOnly && (newTxOpen || !!editBill)}
+        onOpenChange={(open) => { if (!open) { setNewTxOpen(false); setEditBill(null); } }}
+        onSave={async (input: TransactionInput) => {
+          const ok = editBill ? await updateTransaction(editBill.id, input) : await createTransaction(input);
           if (ok) fetchData();
           return ok;
         }}
-        initialData={{ type: defaultType, status: 'pendente' }}
+        initialData={editBill ? {
+          id: editBill.id,
+          type: editBill.type,
+          description: editBill.description,
+          amount: Number(editBill.amount),
+          tax_amount: Number(editBill.tax_amount),
+          competence_date: editBill.competence_date,
+          due_date: editBill.due_date || undefined,
+          payment_date: editBill.payment_date || undefined,
+          status: editBill.status,
+          payment_method: editBill.payment_method || undefined,
+          category_id: editBill.category_id || undefined,
+          account_id: editBill.account_id || undefined,
+          partner_id: editBill.partner_id || undefined,
+          unit_id: editBill.unit_id || undefined,
+          front_id: editBill.front_id || undefined,
+          notes: editBill.notes || undefined,
+          affects_dre: editBill.affects_dre,
+          affects_cashflow: editBill.affects_cashflow,
+          is_reversal: editBill.is_reversal,
+        } : { type: defaultType, status: 'pendente' }}
       />
     </div>
   );
@@ -429,6 +371,7 @@ export default function Accounts() {
         <p className="text-sm text-muted-foreground">Gerencie vencimentos e pagamentos</p>
       </div>
 
+      {/* Trocar de aba zera busca, filtros e visão: eles valem para a aba em que foram escolhidos. */}
       <Tabs value={tab} onValueChange={(v) => setSearchParams({ tab: v }, { replace: true })} className="w-full">
         <TabsList className="w-full grid grid-cols-2 rounded-xl bg-muted">
           <TabsTrigger value="pagar" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">

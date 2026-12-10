@@ -24,3 +24,4 @@
 - [x] Verify category selection and new-record defaults with automated tests; 14 regression tests pass.
 - [ ] Verify CRM and accounting screens end-to-end with a real session — blocked: requesting user has no matching auth account; sign-in required. Signed-out route protection verified; no financial data changed.
 - [x] Check existing records: none exist to reclassify, confirmed by the user.
+- [x] Restructure Contas a Pagar/Receber: settlement with date, interest/discount (adjusts the bill's own amount) and receipt upload; edit, cancel and reopen in place; search, category/account filters, Pendentes/Pagas/Canceladas views, sortable table on desktop; horizon cards per tab. Rules tested; screen checked signed-in with simulated bills, no production writes.

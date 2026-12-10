@@ -15,9 +15,15 @@ export interface BillFiltersState {
   dateTo: string | null;
   partnerId: string | null;
   unitId: string | null;
+  categoryId: string | null;
+  accountId: string | null;
 }
 
 interface BillFiltersProps {
+  /** Rótulo do período: vencimento nas contas em aberto, pagamento nas já baixadas. */
+  dateLabel?: string;
+  /** Categorias do tipo da aba (despesa em A Pagar, receita em A Receber). */
+  categoryType?: 'despesa' | 'receita';
   filters: BillFiltersState;
   onChange: (filters: BillFiltersState) => void;
 }
@@ -27,14 +33,18 @@ export const emptyFilters: BillFiltersState = {
   dateTo: null,
   partnerId: null,
   unitId: null,
+  categoryId: null,
+  accountId: null,
 };
 
-export default function BillFilters({ filters, onChange }: BillFiltersProps) {
+export default function BillFilters({ filters, onChange, dateLabel = 'Vencimento', categoryType }: BillFiltersProps) {
   const { data: partners } = useSupabaseCrud<Tables<'partners'>>('partners');
   const { data: units } = useSupabaseCrud<Tables<'units'>>('units');
+  const { data: categories } = useSupabaseCrud<Tables<'categories'>>('categories', 'name');
+  const { data: accounts } = useSupabaseCrud<Tables<'accounts'>>('accounts', 'name');
   const [open, setOpen] = useState(false);
 
-  const activeCount = [filters.dateFrom, filters.dateTo, filters.partnerId, filters.unitId].filter(Boolean).length;
+  const activeCount = [filters.dateFrom, filters.dateTo, filters.partnerId, filters.unitId, filters.categoryId, filters.accountId].filter(Boolean).length;
 
   const setField = (field: keyof BillFiltersState, value: string | null) => {
     onChange({ ...filters, [field]: value });
@@ -71,7 +81,7 @@ export default function BillFilters({ filters, onChange }: BillFiltersProps) {
 
           {/* Date From */}
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Vencimento de</label>
+            <label className="text-xs text-muted-foreground mb-1 block">{dateLabel} de</label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className={cn("w-full justify-start text-left font-normal", !filters.dateFrom && "text-muted-foreground")}>
@@ -93,7 +103,7 @@ export default function BillFilters({ filters, onChange }: BillFiltersProps) {
 
           {/* Date To */}
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Vencimento até</label>
+            <label className="text-xs text-muted-foreground mb-1 block">{dateLabel} até</label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className={cn("w-full justify-start text-left font-normal", !filters.dateTo && "text-muted-foreground")}>
@@ -136,6 +146,34 @@ export default function BillFilters({ filters, onChange }: BillFiltersProps) {
                 <SelectItem value="__all__">Todas</SelectItem>
                 {(units)?.filter((u) => u.active).map((u) => (
                   <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Category */}
+          <div>
+            <label className="text-xs text-muted-foreground mb-1 block">Categoria</label>
+            <Select value={filters.categoryId ?? '__all__'} onValueChange={(v) => setField('categoryId', v === '__all__' ? null : v)}>
+              <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">Todas</SelectItem>
+                {categories.filter((c) => c.active && (!categoryType || c.type === categoryType)).map((c) => (
+                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Account */}
+          <div>
+            <label className="text-xs text-muted-foreground mb-1 block">Conta bancária</label>
+            <Select value={filters.accountId ?? '__all__'} onValueChange={(v) => setField('accountId', v === '__all__' ? null : v)}>
+              <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">Todas</SelectItem>
+                {accounts.filter((a) => a.active).map((a) => (
+                  <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
