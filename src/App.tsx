@@ -34,7 +34,9 @@ const CardReconciliation = lazy(() => import("./pages/CardReconciliation"));
 const Ifood = lazy(() => import("./pages/Ifood"));
 const IfoodOperation = lazy(() => import("./pages/IfoodOperation"));
 const Factory = lazy(() => import("./pages/Factory"));
+const StoreSalesPage = lazy(() => import("./pages/StoreSalesPage"));
 const Releases = lazy(() => import("./pages/Releases"));
+import { migrateLegacyUrl } from "@/lib/factoryAreas";
 import NotFound from "./pages/NotFound";
 
 function PageFallback() {
@@ -43,6 +45,12 @@ function PageFallback() {
       <img src="/logo-circle.jpg" alt="Carregando" className="h-12 w-12 rounded-full animate-pulse" />
     </div>
   );
+}
+
+// Old /fabrica links (bookmarks, shared URLs) open the page that now holds the tab, keeping filters.
+function LegacyFactoryRedirect() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={migrateLegacyUrl(pathname) + search} replace />;
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -86,9 +94,9 @@ const App = () => (
             <Route path="/crm/empresas" element={<ProtectedRoute><Crm /></ProtectedRoute>} />
             <Route path="/crm/empresas/:companyId" element={<ProtectedRoute><Crm /></ProtectedRoute>} />
             <Route path="/crm/funil" element={<ProtectedRoute><Crm /></ProtectedRoute>} />
-            <Route path="/crm/pedidos" element={<Navigate to="/fabrica/pedidos" replace />} />
+            <Route path="/crm/pedidos" element={<Navigate to="/logistica/pedidos" replace />} />
             <Route path="/crm/clientes" element={<ProtectedRoute><Crm /></ProtectedRoute>} />
-            <Route path="/crm/produtos" element={<Navigate to="/fabrica/produtos" replace />} />
+            <Route path="/crm/produtos" element={<Navigate to="/producao/produtos" replace />} />
             <Route path="/contas" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
             <Route path="/gestao/pagar" element={<Navigate to="/contas?tab=pagar" replace />} />
             <Route path="/gestao/receber" element={<Navigate to="/contas?tab=receber" replace />} />
@@ -101,8 +109,16 @@ const App = () => (
             <Route path="/conciliacao/regras" element={<ProtectedRoute><ReconciliationRules /></ProtectedRoute>} />
             <Route path="/conciliacao/cartao" element={<ProtectedRoute><CardReconciliation /></ProtectedRoute>} />
 
-            <Route path="/fabrica" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
-            <Route path="/fabrica/:tab" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
+            <Route path="/producao" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
+            <Route path="/producao/:tab" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
+            <Route path="/suprimentos" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
+            <Route path="/suprimentos/:tab" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
+            <Route path="/logistica" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
+            <Route path="/logistica/:tab" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
+            <Route path="/vendas-lojas" element={<ProtectedRoute><StoreSalesPage /></ProtectedRoute>} />
+            <Route path="/vendas-lojas/:tab" element={<ProtectedRoute><StoreSalesPage /></ProtectedRoute>} />
+            <Route path="/fabrica" element={<LegacyFactoryRedirect />} />
+            <Route path="/fabrica/:tab" element={<LegacyFactoryRedirect />} />
             <Route path="/integrar" element={<ProtectedRoute><Integrate /></ProtectedRoute>} />
             <Route path="/ifood" element={<ProtectedRoute><Ifood /></ProtectedRoute>} />
             <Route path="/ifood/operacao" element={<ProtectedRoute><IfoodOperation /></ProtectedRoute>} />

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useMenuFavorites } from '@/hooks/useMenuFavorites';
 import { reportViews, reportUrl } from '@/lib/reportViews';
+import { urlForTab } from '@/lib/factoryAreas';
 import { useEffect, useState } from 'react';
 import { HelpdeskDialog } from '@/components/HelpdeskDialog';
 import { NavLink } from '@/components/NavLink';
@@ -55,7 +56,6 @@ const navItems = [
   { title: 'Relatórios', url: '/relatorios', icon: BarChart3 },
   { title: 'iFood', url: '/ifood', icon: Bike },
   { title: 'Integrar ao financeiro', url: '/integrar', icon: Receipt },
-  { title: 'Fábrica & Operações', url: '/fabrica', icon: ChefHat },
   { title: 'CRM', url: '/crm/agenda', icon: Building2 },
   { title: 'Chamados', url: '/chamados', icon: LifeBuoy },
   { title: 'Manual', url: '/manual', icon: BookOpen },
@@ -65,30 +65,33 @@ const pick = (...urls: string[]) => navItems.filter((i) => urls.includes(i.url))
 const overviewItems = pick('/');
 const reportItems = reportViews.map((r) => ({ title: r.title, url: reportUrl(r.key) }));
 const financeItems = pick('/lancamentos', '/lancamentos-contabeis', '/integrar');
-// ERP macroprocess sections; Factory tabs are deep-linked via /fabrica/:tab.
+// ERP macroprocess sections; each one mirrors a page of src/lib/factoryAreas.ts.
+const tabLink = (tab: string) => urlForTab(tab)!;
 const purchasingItems = [
-  { title: 'Compras & críticos', url: '/fabrica/compras', icon: ShoppingCart },
+  { title: 'Estoque', url: tabLink('estoque'), icon: Package },
+  { title: 'Compras & críticos', url: tabLink('compras'), icon: ShoppingCart },
+  { title: 'Ingredientes', url: tabLink('ingredientes'), icon: Package },
   { title: 'Importação de Notas', url: '/gestao/notas', icon: Receipt },
-  { title: 'Estoque', url: '/fabrica/estoque', icon: Package },
-  { title: 'Ingredientes', url: '/fabrica/ingredientes', icon: Package },
 ];
 const productionItems = [
-  { title: 'Sugestão de produção', url: '/fabrica/producao', icon: FactoryIcon },
-  { title: 'Fornadas', url: '/fabrica/fornadas', icon: ChefHat },
-  { title: 'Fichas técnicas', url: '/fabrica/fichas', icon: BookOpen },
-  { title: 'Estoque de prontos', url: '/fabrica/prontos', icon: Package },
-  { title: 'Produtos', url: '/fabrica/produtos', icon: Package },
+  { title: 'Sugestão de produção', url: tabLink('producao'), icon: FactoryIcon },
+  { title: 'Fornadas', url: tabLink('fornadas'), icon: ChefHat },
+  { title: 'Fichas técnicas', url: tabLink('fichas'), icon: BookOpen },
+  { title: 'Produtos', url: tabLink('produtos'), icon: Package },
+];
+const logisticsItems = [
+  { title: 'Transferências p/ lojas', url: tabLink('transferencias'), icon: Truck },
+  { title: 'Estoque de prontos', url: tabLink('prontos'), icon: Package },
+  { title: 'Distribuição & pedidos', url: tabLink('pedidos'), icon: Store },
+  { title: 'Entregadores', url: tabLink('entregas'), icon: Bike },
+  { title: 'Funil de distribuição', url: tabLink('funil'), icon: BarChart3 },
 ];
 const salesItems = [
   { title: 'CRM', url: '/crm/agenda', icon: Building2 },
-  { title: 'Distribuição & pedidos', url: '/fabrica/pedidos', icon: Store },
   { title: 'iFood', url: '/ifood', icon: Bike },
   { title: 'Operação iFood', url: '/ifood/operacao', icon: Store },
-  { title: 'Vendas por canal', url: '/fabrica/canais', icon: BarChart3 },
-  { title: 'Análise de itens', url: '/fabrica/itens', icon: BarChart3 },
-  { title: 'Funil de distribuição', url: '/fabrica/funil', icon: BarChart3 },
-  { title: 'Transferências p/ lojas', url: '/fabrica/transferencias', icon: Truck },
-  { title: 'Entregadores', url: '/fabrica/entregas', icon: Bike },
+  { title: 'Vendas por canal', url: tabLink('canais'), icon: BarChart3 },
+  { title: 'Análise de itens', url: tabLink('itens'), icon: BarChart3 },
 ];
 const supportItems = pick('/manual', '/chamados');
 
@@ -132,7 +135,7 @@ export function AppSidebar() {
   const { favorites, toggle, isFavorite } = useMenuFavorites(user?.id);
   const allEntries = [
     ...items.map((i) => ({ title: i.title, url: i.url, icon: i.icon })),
-    ...[...purchasingItems, ...productionItems, ...salesItems].map((i) => ({ title: i.title, url: i.url, icon: i.icon })),
+    ...[...productionItems, ...purchasingItems, ...logisticsItems, ...salesItems].map((i) => ({ title: i.title, url: i.url, icon: i.icon })),
     ...reportItems.map((i) => ({ title: i.title, url: i.url, icon: BarChart3 })),
     ...managementItems.map((i) => ({ title: i.title, url: i.url, icon: Briefcase })),
     ...(canReconcile ? reconciliationItems.map((i) => ({ title: i.title, url: i.url, icon: Landmark })) : []),
@@ -175,7 +178,7 @@ export function AppSidebar() {
 
   const renderNav = (list: typeof navItems) => list.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={location.pathname === item.url || (item.url !== '/' && item.url.split('/').length === 2 && location.pathname.startsWith(item.url + '/') && !allEntries.some((e) => e.url === location.pathname)) || (item.url === '/crm/agenda' && location.pathname.startsWith('/crm/')) || (item.url === '/fabrica/pedidos' && location.pathname === '/fabrica')}>
+                  <SidebarMenuButton asChild isActive={location.pathname === item.url || (item.url !== '/' && item.url.split('/').length === 2 && location.pathname.startsWith(item.url + '/') && !allEntries.some((e) => e.url === location.pathname)) || (item.url === '/crm/agenda' && location.pathname.startsWith('/crm/'))}>
                     <NavLink
                       to={item.url}
                       end
@@ -443,7 +446,7 @@ export function AppSidebar() {
           {!collapsed && (
           <SidebarGroupLabel asChild>
             <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
-              Compras & Suprimentos
+              Suprimentos & Estoque
               <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
             </CollapsibleTrigger>
           </SidebarGroupLabel>
@@ -472,6 +475,26 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {renderNav(productionItems)}
+            </SidebarMenu>
+          </SidebarGroupContent>
+          </CollapsibleContent>
+        </SidebarGroup>
+        </Collapsible>
+
+        <Collapsible defaultOpen className="group/section">
+        <SidebarGroup>
+          {!collapsed && (
+          <SidebarGroupLabel asChild>
+            <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
+              Expedição & Logística
+              <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
+            </CollapsibleTrigger>
+          </SidebarGroupLabel>
+          )}
+          <CollapsibleContent forceMount={collapsed ? true : undefined} className={collapsed ? '' : 'data-[state=closed]:hidden'}>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {renderNav(logisticsItems)}
             </SidebarMenu>
           </SidebarGroupContent>
           </CollapsibleContent>

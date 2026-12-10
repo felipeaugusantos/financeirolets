@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { migrateLegacyUrl } from '@/lib/factoryAreas';
 
 export const favoritesStorageKey = (userId?: string | null) => `menu-favorites:${userId ?? 'anon'}`;
 
@@ -13,7 +14,8 @@ export function useMenuFavorites(userId?: string | null) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
-      setFavorites(raw ? (JSON.parse(raw) as string[]) : []);
+      // Favoritos salvos com os endereços da antiga tela da Fábrica passam a apontar para as páginas novas.
+      setFavorites(raw ? [...new Set((JSON.parse(raw) as string[]).map(migrateLegacyUrl))] : []);
     } catch {
       setFavorites([]);
     }

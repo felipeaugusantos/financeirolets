@@ -94,7 +94,7 @@ export default function Integrate() {
       <Card>
         <CardHeader><CardTitle className="text-lg">Vendas Saipos — balcão e telefone</CardTitle></CardHeader>
         <CardContent>
-          <p className="mb-3 text-sm text-muted-foreground">iFood e Neemo ficam de fora (entram pelos repasses). Importe as vendas em Fábrica & Operações → Vendas por canal.</p>
+          <p className="mb-3 text-sm text-muted-foreground">iFood e Neemo ficam de fora (entram pelos repasses). Importe as vendas em Vendas & Comercial → Vendas por canal.</p>
           {rows.length === 0 ? <p className="text-sm">Nenhuma venda direta importada.</p> : (
             <Table><TableHeader><TableRow><TableHead>Loja</TableHead><TableHead>Mês</TableHead><TableHead className="text-right">Pedidos</TableHead><TableHead className="text-right">Valor líquido</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{rows.map(r => { const p = postedOf(r); return (

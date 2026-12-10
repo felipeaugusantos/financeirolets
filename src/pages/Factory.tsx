@@ -1,6 +1,7 @@
 import { useReadOnlyProfile } from '@/contexts/WriteVisibilityContext';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { areaForPath, migrateLegacyUrl, operationAreas, tabUrl } from '@/lib/factoryAreas';
 import { useSupabaseCrud } from '@/hooks/useSupabaseCrud';
 import type { Tables } from '@/integrations/supabase/types';
 import { CrmOrders } from '@/components/crm/CrmOrders';
@@ -12,7 +13,7 @@ import { PurchaseOrders } from '@/components/factory/PurchaseOrders';
 import { FactoryStock } from '@/components/factory/FactoryStock';
 import { ProductStock } from '@/components/factory/ProductStock';
 import { StoreTransfers } from '@/components/factory/StoreTransfers';
-import { ChefHat, FileDown, Plus, Trash2 } from 'lucide-react';
+import { ChefHat, FileDown, Package, Plus, Trash2, Truck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -21,8 +22,6 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DistributionFunnel } from '@/components/factory/DistributionFunnel';
-import { StoreSales } from '@/components/sales/StoreSales';
-import { ItemSalesAnalysis } from '@/components/sales/ItemSalesAnalysis';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -40,7 +39,9 @@ export default function Factory() {
   const { toast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
-  const tab = location.pathname.split('/')[2] || 'producao';
+  const area = areaForPath(location.pathname) ?? operationAreas[0];
+  const tab = location.pathname.split('/')[2] || area.tabs[0].key;
+  const AreaIcon = area.key === 'suprimentos' ? Package : area.key === 'logistica' ? Truck : ChefHat;
   const companies = useSupabaseCrud<Tables<'crm_companies'>>('crm_companies');
   const [ingredients, setIngredients] = useState<(Ingredient & { kind: string; min_stock: number })[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
@@ -145,19 +146,20 @@ export default function Factory() {
     if (fail((await supabase.from('factory_forecasts').upsert({ production_date: date, unit_id, product_id, quantity: Math.max(0, quantity) }, { onConflict: 'production_date,unit_id,product_id' })).error)) void loadForecasts();
   };
 
+  // Uma aba de outra área (ou inexistente) abre na página a que pertence.
+  if (!area.tabs.some(t => t.key === tab)) return <Navigate to={migrateLegacyUrl(`/fabrica/${tab}`) + location.search} replace />;
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 font-heading text-2xl font-bold"><ChefHat className="h-6 w-6 text-primary" /> Fábrica & Operações</h1>
-        <p className="text-sm text-muted-foreground">Pedidos e distribuição, produtos, fichas técnicas, ingredientes e sugestão de produção.</p>
+        <h1 className="flex items-center gap-2 font-heading text-2xl font-bold"><AreaIcon className="h-6 w-6 text-primary" /> {area.title}</h1>
+        <p className="text-sm text-muted-foreground">{area.description}</p>
       </div>
-      <Tabs value={tab} onValueChange={v => navigate(v === 'producao' ? '/fabrica' : `/fabrica/${v}`)}>
-        <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="pedidos">Distribuição & pedidos</TabsTrigger><TabsTrigger value="producao">Sugestão de produção</TabsTrigger><TabsTrigger value="fornadas">Fornadas</TabsTrigger><TabsTrigger value="fichas">Fichas técnicas</TabsTrigger><TabsTrigger value="ingredientes">Ingredientes</TabsTrigger><TabsTrigger value="estoque">Estoque</TabsTrigger><TabsTrigger value="compras">Compras & críticos</TabsTrigger><TabsTrigger value="produtos">Produtos</TabsTrigger><TabsTrigger value="prontos">Estoque de prontos</TabsTrigger><TabsTrigger value="transferencias">Transferências</TabsTrigger><TabsTrigger value="entregas">Entregadores</TabsTrigger><TabsTrigger value="funil">Funil de distribuição</TabsTrigger><TabsTrigger value="canais">Vendas por canal</TabsTrigger><TabsTrigger value="itens">Análise de itens</TabsTrigger></TabsList>
+      <Tabs value={tab} onValueChange={v => navigate(tabUrl(area, v))}>
+        <TabsList className="flex h-auto flex-wrap">{area.tabs.map(t => <TabsTrigger key={t.key} value={t.key}>{t.label}</TabsTrigger>)}</TabsList>
         <TabsContent value="pedidos"><CrmOrders companies={companies.data} unitFilter="all" search="" /></TabsContent>
         <TabsContent value="produtos"><CrmProducts /></TabsContent>
         <TabsContent value="funil"><DistributionFunnel /></TabsContent>
-        <TabsContent value="itens"><ItemSalesAnalysis units={units as { id: string; name: string }[]} /></TabsContent>
-        <TabsContent value="canais"><StoreSales units={units as { id: string; name: string }[]} /></TabsContent>
         <TabsContent value="prontos"><ProductStock /></TabsContent>
         <TabsContent value="transferencias"><StoreTransfers unitCosts={unitCosts} /></TabsContent>
         <TabsContent value="entregas"><DeliveryCouriers units={units as { id: string; name: string }[]} /></TabsContent>
@@ -189,7 +191,7 @@ export default function Factory() {
           <RecipeCatalog products={products} recipes={recipes.map(r => ({ id: r.id, product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items }))} ingredients={ingredients} selectedId={productId} onSelect={openRecipe} onChanged={() => void load()} />
           <div ref={recipeDetail} className="scroll-mt-4"><h2 className="font-heading text-lg font-semibold">Ficha do produto</h2><p className="text-sm text-muted-foreground">Escolha um produto na tabela acima ou na lista abaixo para montar ou ajustar a ficha.</p></div>
           <Select value={productId} onValueChange={setProductId}><SelectTrigger className="w-72"><SelectValue placeholder="Escolha o produto" /></SelectTrigger><SelectContent>{products.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
-          {!products.length && <p className="text-sm text-muted-foreground">Cadastre os produtos em CRM › Produtos.</p>}
+          {!products.length && <p className="text-sm text-muted-foreground">Cadastre os produtos em Produção › Produtos.</p>}
           {productId && <>
             <div className="flex flex-wrap items-end gap-4">
               <div><Label>Rendimento da receita (cookies)</Label><Input readOnly={readOnly} key={productId + (recipe?.yield_units ?? 1)} type="number" className="w-40" defaultValue={recipe?.yield_units ?? 1} onBlur={readOnly ? undefined : (e => setYield(Number(e.target.value)))} /></div>
@@ -224,7 +226,7 @@ export default function Factory() {
                 <TableCell><Badge variant={o.status === 'em_producao' ? 'default' : 'outline'}>{o.status === 'em_producao' ? 'Em produção' : 'Pendente'}</Badge></TableCell></TableRow>)}</TableBody></Table>}
               <p className="mt-2 text-xs text-muted-foreground">Esses pedidos já entram em "O que produzir" e nos ingredientes, somados à previsão das lojas abaixo.</p></CardContent></Card>
           <Card className="rounded-2xl"><CardHeader className="pb-2"><CardTitle className="text-base">Previsão por unidade (quantidade de cookies)</CardTitle></CardHeader>
-            <CardContent className="overflow-x-auto">{!products.length ? <p className="text-sm text-muted-foreground">Cadastre os produtos em CRM › Produtos.</p> : <Table>
+            <CardContent className="overflow-x-auto">{!products.length ? <p className="text-sm text-muted-foreground">Cadastre os produtos em Produção › Produtos.</p> : <Table>
               <TableHeader><TableRow><TableHead>Produto</TableHead>{units.map(u => <TableHead key={u.id} className="text-right">{u.name}</TableHead>)}<TableHead className="text-right">Total</TableHead></TableRow></TableHeader>
               <TableBody>{products.map(p => <TableRow key={p.id}>
                 <TableCell className="font-medium">{p.name}</TableCell>

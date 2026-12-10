@@ -29,11 +29,11 @@ export const MANUAL: ManualRole[] = [
   {
     id: 'gerente',
     label: 'Gerente',
-    description: 'Acompanhamento da unidade, comercial (CRM) e Fábrica & Operações.',
+    description: 'Acompanhamento da unidade, comercial (CRM), Produção e Logística.',
     sections: [
       { title: 'Dashboard', steps: ['Veja receitas, despesas e resultado por unidade.', 'Use o filtro de competência (ou caixa).', 'Clique numa categoria do gráfico para ver os lançamentos.', 'Acompanhe a previsão de caixa de 7, 15 e 30 dias.'], link: '/' },
       { title: 'CRM', steps: ['Cadastre empresas (busca por CNPJ ou localização).', 'Registre oportunidades e gere a proposta em PDF.', 'Oportunidade ganha: use "Enviar à fábrica" para criar o pedido.'], link: '/crm' },
-      { title: 'Fábrica & Operações', steps: ['Pedidos: acompanhe Pendente → Produzir → Enviado → Faturar.', 'Sugestão de produção calcula as fornadas pelas fichas técnicas.', 'Gere o "Romaneio do dia" em PDF para as entregas.', 'Registre fornadas produzidas, perdas e custo real.'], link: '/fabrica/pedidos' },
+      { title: 'Produção e Logística', steps: ['Pedidos (em Expedição & Logística): acompanhe Pendente → Produzir → Enviado → Faturar.', 'Sugestão de produção calcula as fornadas pelas fichas técnicas.', 'Gere o "Romaneio do dia" em PDF para as entregas.', 'Registre fornadas produzidas, perdas e custo real.'], link: '/logistica/pedidos' },
       { title: 'iFood', steps: ['Importe a planilha da loja configurada.', 'Confira os indicadores de rentabilidade.', 'Use "Lançar" no repasse semanal para levar ao financeiro.'] },
     ],
   },
