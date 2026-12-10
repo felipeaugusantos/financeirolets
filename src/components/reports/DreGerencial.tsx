@@ -147,7 +147,7 @@ export default function DreGerencial({ onBack }: { onBack: () => void }) {
     setExporting(true);
     try {
       await (await import('@/lib/exportPdf')).exportToPdf({
-        title: 'DRE Gerencial',
+        title: 'DRE Contábil (CPC 26)',
         subtitle: `Período: ${filters.dateFrom} a ${filters.dateTo} | Regime: ${filters.regime === 'competencia' ? 'Competência' : 'Caixa'}`,
         filename: `DRE_Gerencial_${filters.dateFrom}_${filters.dateTo}.pdf`,
         element: reportRef.current,
@@ -169,7 +169,7 @@ export default function DreGerencial({ onBack }: { onBack: () => void }) {
             <BarChart3 className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <CardTitle className="text-base font-heading">DRE Gerencial</CardTitle>
+            <CardTitle className="text-base font-heading">DRE Contábil (CPC 26)</CardTitle>
             <p className="text-xs text-muted-foreground">
               Estrutura contábil: Receita Líquida, Lucro Bruto, EBITDA e Lucro Líquido
             </p>
@@ -276,7 +276,7 @@ export default function DreGerencial({ onBack }: { onBack: () => void }) {
       {!loading && error && (
         <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
           <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-          <span>Não foi possível gerar o DRE Gerencial: {error}</span>
+          <span>Não foi possível gerar o DRE Contábil: {error}</span>
         </div>
       )}
 
@@ -328,7 +328,7 @@ export default function DreGerencial({ onBack }: { onBack: () => void }) {
                         <strong>{qtdPat} lançamento(s)</strong> ({fmt(somaPat)}) são movimentações
                         patrimoniais/financeiras (transferências entre contas, aportes, empréstimos,
                         compra de ativos, ajustes de caixa). Elas ficam fora do DRE Contábil por
-                        natureza — aparecem apenas no DRE Gerencial e no Fluxo de Caixa. Nada a corrigir.
+                        natureza — aparecem apenas no DRE & Fluxo Gerencial e no Fluxo de Caixa. Nada a corrigir.
                       </p>
                       <ul className="space-y-1">{patrimoniais.map(item)}</ul>
                     </div>

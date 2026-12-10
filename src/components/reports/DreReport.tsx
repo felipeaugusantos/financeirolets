@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useDreReport, DreFilters, type DreLineResult } from '@/hooks/useDreReport';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { List as ListIcon } from 'lucide-react';
@@ -16,6 +17,8 @@ import { exportToCsv, csvNumber, csvCode, csvIndent, CsvCell } from '@/lib/expor
 import { FilterPresets } from './FilterPresets';
 import { ReportCustomizer, useReportSections, SectionGroup } from './ReportCustomizer';
 import DreBalanceCard from './DreBalanceCard';
+import DreMonthlyTable from './DreMonthlyTable';
+import { dreIndicators, monthLabel } from '@/lib/dreInsights';
 
 const LAST_FILTERS_KEY = 'dre.lastFilters.v1';
 
@@ -26,8 +29,16 @@ const fmtPct = (v: number) =>
   `${(v >= 0 ? '+' : '')}${v.toFixed(1)}%`;
 
 export default function DreReport({ onBack }: { onBack: () => void }) {
-  const { lines, loading, generate, unallocatedTotal, unallocatedCount, unallocatedItems, outOfDreTotal, outOfDreCount, outOfDreItems, lineItems } = useDreReport();
+  const { lines, months, loading, generate, unallocatedTotal, unallocatedCount, unallocatedItems, outOfDreTotal, outOfDreCount, outOfDreItems, lineItems } = useDreReport();
   const [drill, setDrill] = useState<DreLineResult | null>(null);
+  // Visão da tabela fica na URL: ?visao=mensal abre mês a mês.
+  const [params, setParams] = useSearchParams();
+  const monthly = params.get('visao') === 'mensal';
+  const setMonthly = (on: boolean) => setParams((prev) => {
+    const next = new URLSearchParams(prev);
+    if (on) next.set('visao', 'mensal'); else next.delete('visao');
+    return next;
+  }, { replace: true });
   const drillItems = (() => {
     if (!drill) return [];
     const ids = new Set<string>([drill.id]);
@@ -188,12 +199,12 @@ export default function DreReport({ onBack }: { onBack: () => void }) {
     setExporting(true);
     try {
       await (await import('@/lib/exportPdf')).exportToPdf({
-        title: 'DRE – Demonstrativo de Resultado',
+        title: monthly ? 'DRE & Fluxo Gerencial – Mês a mês' : 'DRE & Fluxo Gerencial',
         subtitle: `Período: ${filters.dateFrom} a ${filters.dateTo} | Regime: ${filters.regime === 'competencia' ? 'Competência' : 'Caixa'}`,
-        filename: `DRE_${filters.dateFrom}_${filters.dateTo}.pdf`,
+        filename: `DRE_${monthly ? 'mensal_' : ''}${filters.dateFrom}_${filters.dateTo}.pdf`,
         element: reportRef.current,
         // Com colunas extras (orçado/ano anterior) o PDF sai em paisagem.
-        captureWidth: filters.includeBudget || filters.includePrevious ? 1300 : 1000,
+        captureWidth: monthly ? Math.max(1000, 420 + (months.length + 1) * 130) : filters.includeBudget || filters.includePrevious ? 1300 : 1000,
       });
     } finally {
       setExporting(false);
@@ -201,6 +212,18 @@ export default function DreReport({ onBack }: { onBack: () => void }) {
   };
 
   const handleExportCsv = () => {
+    if (monthly) {
+      exportToCsv(
+        `DRE_mensal_${filters.dateFrom}_${filters.dateTo}.csv`,
+        ['Código', 'Linha', ...months.map(monthLabel), 'Total'],
+        lines.map((l): CsvCell[] => [
+          csvCode(l.code), csvIndent(l.depth, l.name),
+          ...months.map((_, i) => csvNumber(l.monthValues?.[i] ?? 0)),
+          csvNumber(l.value),
+        ]),
+      );
+      return;
+    }
     const headers: CsvCell[] = ['Código', 'Linha', 'Realizado', 'AV %'];
     if (filters.includeBudget) headers.push('Orçado', 'Var %');
     if (filters.includePrevious) headers.push('Ano Anterior', 'AH %');
@@ -239,8 +262,8 @@ export default function DreReport({ onBack }: { onBack: () => void }) {
             <FileText className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <CardTitle className="text-base font-heading">DRE – Demonstrativo de Resultado</CardTitle>
-            <p className="text-xs text-muted-foreground">Configure período, unidade, regime e análises</p>
+            <CardTitle className="text-base font-heading">DRE & Fluxo Gerencial</CardTitle>
+            <p className="text-xs text-muted-foreground">Resultado da operação e caixa retido em 8 grupos. Para a visão societária, use o DRE Contábil (CPC 26).</p>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -360,6 +383,14 @@ export default function DreReport({ onBack }: { onBack: () => void }) {
                 </Label>
               </div>
             )}
+            <div className="flex items-center rounded-lg border border-border p-0.5" role="group" aria-label="Visão da tabela">
+              <Button type="button" size="sm" variant={monthly ? 'ghost' : 'secondary'} aria-pressed={!monthly} className="h-7" onClick={() => setMonthly(false)}>
+                Consolidado
+              </Button>
+              <Button type="button" size="sm" variant={monthly ? 'secondary' : 'ghost'} aria-pressed={monthly} className="h-7" onClick={() => setMonthly(true)}>
+                Mês a mês
+              </Button>
+            </div>
             <div className="ml-auto">
               <ReportCustomizer<DreSecKey>
                 groups={dreSectionGroups}
@@ -376,24 +407,39 @@ export default function DreReport({ onBack }: { onBack: () => void }) {
 
       {generated && lines.length > 0 && (() => {
         const v = (c: string) => lines.find(l => l.code === c)?.value;
-        const receita = v('1') ?? 0;
+        const ind = dreIndicators(lines);
+        const receita = ind.receita;
         const custos = Math.abs(v('2') ?? 0) + Math.abs(v('4') ?? 0);
-        const margem = v('3') ?? 0;
+        const margem = ind.margem;
         const resultado = v('8') ?? v('5') ?? 0;
         const pct = (x: number) => receita ? `${((x / receita) * 100).toFixed(1)}% da receita` : '—';
-        const items = [
+        const addBackHint = ind.addBackLines.length
+          ? `Operacional + ${ind.addBackLines.map(l => l.name).join(', ')} (${fmt(ind.addBack)})`
+          : 'Igual ao superávit operacional: sem juros, IOF ou IRPJ no período';
+        const items: { label: string; value: number | null; hint: string; neutral?: boolean }[] = [
           { label: 'Receita Bruta', value: receita, hint: 'Total de receitas' },
           { label: 'Custos', value: -custos, hint: pct(custos) },
           { label: 'Margem de Contribuição', value: margem, hint: pct(margem) },
+          { label: 'EBITDA', value: ind.ebitda, hint: `${pct(ind.ebitda)} · ${addBackHint}` },
+          {
+            label: 'Ponto de Equilíbrio',
+            value: ind.breakEven,
+            neutral: true,
+            hint: ind.breakEven === null
+              ? 'Sem margem de contribuição positiva no período'
+              : `Receita para cobrir as despesas fixas · ${(ind.folga ?? 0) >= 0 ? `${fmt(ind.folga ?? 0)} acima` : `faltam ${fmt(Math.abs(ind.folga ?? 0))}`}`,
+          },
           { label: 'Resultado Líquido', value: resultado, hint: pct(resultado) },
         ];
         return (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {items.map(it => (
               <Card key={it.label}>
                 <CardContent className="p-4 space-y-1">
                   <p className="text-xs text-muted-foreground">{it.label}</p>
-                  <p className={cn('text-lg font-bold tabular-nums', it.value > 0 && 'text-emerald-600', it.value < 0 && 'text-red-500')}>{fmt(it.value)}</p>
+                  <p className={cn('text-lg font-bold tabular-nums', !it.neutral && (it.value ?? 0) > 0 && 'text-emerald-600', !it.neutral && (it.value ?? 0) < 0 && 'text-red-500')}>
+                    {it.value === null ? '—' : fmt(it.value)}
+                  </p>
                   <p className="text-xs text-muted-foreground">{it.hint}</p>
                 </CardContent>
               </Card>
@@ -471,6 +517,15 @@ export default function DreReport({ onBack }: { onBack: () => void }) {
               <div className="p-8 text-center text-muted-foreground text-sm">
                 Nenhuma linha DRE configurada ou sem dados no período.
               </div>
+            ) : monthly ? (
+              <DreMonthlyTable
+                months={months}
+                showCode={showCode}
+                compact={compact}
+                lines={lines
+                  .filter(line => !onlySubtotals || line.is_subtotal)
+                  .filter(line => !hideZero || line.value !== 0 || (line.monthValues ?? []).some(x => x !== 0))}
+              />
             ) : (
               <Table wrapperClassName="overflow-visible" className={cn(compact && '[&_td]:py-1.5 [&_th]:py-2')}>
                 <TableHeader className="sticky top-0 z-20 bg-card shadow-sm">

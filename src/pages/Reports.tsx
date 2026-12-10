@@ -81,14 +81,14 @@ export default function Reports() {
               <FileText className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <CardTitle className="text-base font-heading">DRE</CardTitle>
-              <p className="text-xs text-muted-foreground">Demonstrativo de Resultado</p>
+              <CardTitle className="text-base font-heading">DRE & Fluxo Gerencial</CardTitle>
+              <p className="text-xs text-muted-foreground">Resultado e caixa retido em 8 grupos</p>
             </div>
-            {star('dre', 'DRE')}
+            {star('dre', 'DRE & Fluxo Gerencial')}
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              Gere DRE por unidade ou consolidado, por período, em regime de caixa ou competência.
+              Resultado da operação e sobra de caixa, por unidade ou consolidado, com EBITDA, ponto de equilíbrio e visão mês a mês.
             </p>
           </CardContent>
         </Card>
@@ -102,10 +102,10 @@ export default function Reports() {
               <BarChart3 className="h-5 w-5 text-secondary" />
             </div>
             <div>
-              <CardTitle className="text-base font-heading">DRE Gerencial</CardTitle>
-              <p className="text-xs text-muted-foreground">Margens e resultado contábil</p>
+              <CardTitle className="text-base font-heading">DRE Contábil (CPC 26)</CardTitle>
+              <p className="text-xs text-muted-foreground">Padrão societário, para contador e bancos</p>
             </div>
-            {star('dre-gerencial', 'DRE Gerencial')}
+            {star('dre-gerencial', 'DRE Contábil (CPC 26)')}
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">

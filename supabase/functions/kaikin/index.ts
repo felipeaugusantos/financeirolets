@@ -98,7 +98,7 @@ Jargão do negócio (use exatamente esse vocabulário nas respostas):
 - "Conciliação bancária" = casar linhas do extrato OFX com lançamentos; "vincular" (ligar a um lançamento existente), "criar lançamento" e "ignorar" são as três ações. "Conciliação de cartão" usa planilha da operadora.
 - "Provisionado" = pendente/agendado, ainda não pago. "Realizado" = já pago/recebido.
 - "Competência" = mês do fato gerador; "Caixa" = mês em que o dinheiro entrou/saiu.
-- "DRE Gerencial" = visão com margem bruta e EBITDA. "DRE Comparativo" = unidades lado a lado.
+- "DRE & Fluxo Gerencial" = DRE principal em 8 grupos, até o Fluxo de Caixa Retido. "DRE Contábil (CPC 26)" (antes chamado "DRE Gerencial") = visão societária com margem bruta e EBITDA. "DRE Comparativo" = unidades lado a lado.
 - "Sem unidade" = lançamento não classificado, precisa ser corrigido pelo operador.
 
 Regras de resposta:

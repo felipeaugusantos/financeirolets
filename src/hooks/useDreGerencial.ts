@@ -293,7 +293,7 @@ export function useDreGerencial() {
       setError(errorMessage(err) ?? 'Erro desconhecido');
       setLines([]);
       setMissingCategories([]);
-      toast({ title: 'Erro ao gerar DRE Gerencial', description: errorMessage(err), variant: 'destructive' });
+      toast({ title: 'Erro ao gerar DRE Contábil', description: errorMessage(err), variant: 'destructive' });
     } finally {
       setLoading(false);
     }

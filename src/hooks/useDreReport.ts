@@ -1,4 +1,5 @@
 import { resolveDreTotals } from '@/lib/dreTotals';
+import { groupByMonth, monthKeysBetween } from '@/lib/dreInsights';
 import { fetchAllocationsFor } from '@/lib/fetchAllocations';
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -51,6 +52,8 @@ export interface DreLineResult {
   value: number;
   budgetValue?: number;
   previousValue?: number;
+  /** Valor em cada mês do período, na ordem de `months` do relatório. */
+  monthValues?: number[];
   depth: number;
 }
 
@@ -194,7 +197,13 @@ async function fetchPeriodValues(
     allocMap = buildAllocationMap(allocs);
   }
 
-  return computeLineValues(transactions ?? [], allocMap, catToDre, filters.unit_id);
+  const rows: DreTxRow[] = transactions ?? [];
+  // Visão mês a mês: os mesmos lançamentos, separados pelo mês da data do regime.
+  const monthly = new Map<string, Map<string, number>>();
+  groupByMonth(rows, (t) => t[dateField]).forEach((list, month) => {
+    monthly.set(month, computeLineValues(list, allocMap, catToDre, filters.unit_id).lineValues);
+  });
+  return { ...computeLineValues(rows, allocMap, catToDre, filters.unit_id), monthly };
 }
 
 async function fetchBudgetValues(
@@ -239,6 +248,7 @@ async function fetchBudgetValues(
 
 export function useDreReport() {
   const [lines, setLines] = useState<DreLineResult[]>([]);
+  const [months, setMonths] = useState<string[]>([]);
   const [unallocatedTotal, setUnallocatedTotal] = useState(0);
   const [unallocatedCount, setUnallocatedCount] = useState(0);
   const [unallocatedItems, setUnallocatedItems] = useState<OutOfDreItem[]>([]);
@@ -313,6 +323,9 @@ export function useDreReport() {
         budgetTotals = buildSubtotals(allLines, raw);
       }
 
+      const monthKeys = monthKeysBetween(filters.dateFrom, filters.dateTo);
+      const monthTotals = monthKeys.map((m) => resolveDreTotals(allLines, current.monthly.get(m) ?? new Map()).values);
+
       const result: DreLineResult[] = allLines.map((l) => ({
         id: l.id,
         code: l.code,
@@ -324,10 +337,12 @@ export function useDreReport() {
         value: currentTotals.get(l.id) ?? 0,
         budgetValue: budgetTotals?.get(l.id),
         previousValue: previousTotals?.get(l.id),
+        monthValues: monthTotals.map((t) => t.get(l.id) ?? 0),
         depth: depthMap.get(l.id) || 0,
       }));
 
       setLines(result);
+      setMonths(monthKeys);
       setUnallocatedTotal(current.unallocTotal);
       setUnallocatedCount(current.unallocCount);
       setUnallocatedItems(current.unallocItems);
@@ -343,5 +358,5 @@ export function useDreReport() {
     }
   }, [toast]);
 
-  return { lines, loading, generate, unallocatedTotal, unallocatedCount, unallocatedItems, outOfDreTotal, outOfDreCount, outOfDreItems, lineItems };
+  return { lines, months, loading, generate, unallocatedTotal, unallocatedCount, unallocatedItems, outOfDreTotal, outOfDreCount, outOfDreItems, lineItems };
 }
