@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,7 +21,7 @@ const localDate = (d: Date) => d.toLocaleDateString('en-CA');
 const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
 /** Relatório de alterações de preço e custo: quem mudou, de quanto para quanto e quando. Só leitura; o registro é feito pelo banco. */
-export function PriceChangeReport() {
+export function PriceChangeReport({ onBack }: { onBack: () => void }) {
   const [from, setFrom] = useState(() => { const d = new Date(); d.setDate(d.getDate() - 30); return localDate(d); });
   const [to, setTo] = useState(() => localDate(new Date()));
   const [entity, setEntity] = useState(ALL);
@@ -101,8 +101,9 @@ export function PriceChangeReport() {
 
   return (
     <div className="space-y-4">
+      <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5 -ml-2"><ArrowLeft className="h-4 w-4" />Relatórios</Button>
       <div>
-        <h2 className="font-display text-lg font-semibold">Alterações de preço</h2>
+        <h1 className="font-heading text-2xl font-bold text-card-foreground">Alterações de preço</h1>
         <p className="text-sm text-muted-foreground">Toda mudança de preço ou custo de ingredientes e produtos: quem fez, o valor antigo, o valor novo e quando. O registro é automático e não pode ser editado.</p>
       </div>
 

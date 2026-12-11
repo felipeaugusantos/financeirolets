@@ -79,7 +79,6 @@ const productionItems = [
   { title: 'Massas e recheios', url: tabLink('bases'), icon: ChefHat },
   { title: 'Fichas técnicas', url: tabLink('fichas'), icon: BookOpen },
   { title: 'Precificação & margens', url: tabLink('precificacao'), icon: Calculator },
-  { title: 'Alterações de preço', url: tabLink('alteracoes-preco'), icon: History },
   { title: 'Produtos', url: tabLink('produtos'), icon: Package },
 ];
 const logisticsItems = [

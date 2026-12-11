@@ -6,6 +6,7 @@ export const reportViews = [
   { key: 'cashflow-unidade', title: 'Fluxo de Caixa por Unidade' },
   { key: 'tesouraria', title: 'Projeção de Caixa — 13 semanas' },
   { key: 'reconciliacao', title: 'Reconciliação' },
+  { key: 'alteracoes-preco', title: 'Alterações de preço' },
 ] as const;
 
 export const reportUrl = (key: string) => `/relatorios?r=${key}`;

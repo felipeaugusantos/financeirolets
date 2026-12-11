@@ -109,6 +109,7 @@ const App = () => (
             <Route path="/conciliacao/regras" element={<ProtectedRoute><ReconciliationRules /></ProtectedRoute>} />
             <Route path="/conciliacao/cartao" element={<ProtectedRoute><CardReconciliation /></ProtectedRoute>} />
 
+            <Route path="/producao/alteracoes-preco" element={<Navigate to="/relatorios?r=alteracoes-preco" replace />} />
             <Route path="/producao" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
             <Route path="/producao/:tab" element={<ProtectedRoute><Factory /></ProtectedRoute>} />
             <Route path="/suprimentos" element={<ProtectedRoute><Factory /></ProtectedRoute>} />

@@ -16,7 +16,6 @@ import { ProductStock } from '@/components/factory/ProductStock';
 import { StoreTransfers } from '@/components/factory/StoreTransfers';
 import { Preparations } from '@/components/factory/Preparations';
 import { PricingPanel } from '@/components/factory/PricingPanel';
-import { PriceChangeReport } from '@/components/factory/PriceChangeReport';
 import { ChefHat, FileDown, Package, Plus, Trash2, Truck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -211,8 +210,6 @@ export default function Factory() {
         </TabsContent>
 
         <TabsContent value="bases"><Preparations ingredients={ingredients} items={prepItems} onChanged={() => void load()} /></TabsContent>
-
-        <TabsContent value="alteracoes-preco"><PriceChangeReport /></TabsContent>
 
         <TabsContent value="precificacao"><PricingPanel products={products} recipes={recipes.map(r => ({ id: r.id, product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items }))} ingredients={ingredients} prepItems={prepItems} onChanged={() => void load()} /></TabsContent>
 

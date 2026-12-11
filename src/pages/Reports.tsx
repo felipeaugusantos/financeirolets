@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMenuFavorites } from '@/hooks/useMenuFavorites';
 import { reportUrl } from '@/lib/reportViews';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileText, TrendingUp, Columns3, GitCompare, BarChart3, CalendarRange } from 'lucide-react';
+import { FileText, TrendingUp, Columns3, GitCompare, BarChart3, CalendarRange, History } from 'lucide-react';
 import DreReport from '@/components/reports/DreReport';
 import CashFlowReport from '@/components/reports/CashFlowReport';
 import DreComparativo from '@/components/reports/DreComparativo';
@@ -12,8 +12,9 @@ import ReconciliationReport from '@/components/reports/ReconciliationReport';
 import DreGerencial from '@/components/reports/DreGerencial';
 import CashFlowByUnit from '@/components/reports/CashFlowByUnit';
 import TreasuryReport from '@/components/reports/TreasuryReport';
+import { PriceChangeReport } from '@/components/reports/PriceChangeReport';
 
-type View = 'menu' | 'dre' | 'dre-gerencial' | 'cashflow' | 'dre-comparativo' | 'reconciliacao' | 'cashflow-unidade' | 'tesouraria';
+type View = 'menu' | 'dre' | 'dre-gerencial' | 'cashflow' | 'dre-comparativo' | 'reconciliacao' | 'cashflow-unidade' | 'tesouraria' | 'alteracoes-preco';
 
 export default function Reports() {
   const [params, setParams] = useSearchParams();
@@ -43,6 +44,7 @@ export default function Reports() {
   if (view === 'cashflow') return <CashFlowReport onBack={() => setView('menu')} />;
   if (view === 'cashflow-unidade') return <CashFlowByUnit onBack={() => setView('menu')} />;
   if (view === 'tesouraria') return <TreasuryReport onBack={() => setView('menu')} />;
+  if (view === 'alteracoes-preco') return <PriceChangeReport onBack={() => setView('menu')} />;
   if (view === 'reconciliacao') return <ReconciliationReport onBack={() => setView('menu')} />;
 
   return (
@@ -196,6 +198,27 @@ export default function Reports() {
           <CardContent>
             <p className="text-sm text-muted-foreground">
               Veja por que o Dashboard, o DRE Competência e o DRE Caixa divergem (provisionados, deslocamento entre competência e pagamento).
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card
+          className="shadow-card rounded-2xl border-border cursor-pointer hover:shadow-elevated transition-shadow"
+          onClick={() => setView('alteracoes-preco')}
+        >
+          <CardHeader className="flex flex-row items-center gap-3">
+            <div className="p-2 rounded-xl bg-secondary/10">
+              <History className="h-5 w-5 text-secondary" />
+            </div>
+            <div>
+              <CardTitle className="text-base font-heading">Alterações de preço</CardTitle>
+              <p className="text-xs text-muted-foreground">Quem mudou, de quanto para quanto</p>
+            </div>
+            {star('alteracoes-preco', 'Alterações de preço')}
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Toda troca de preço ou custo de ingredientes e produtos, com valor antigo, valor novo, data e responsável.
             </p>
           </CardContent>
         </Card>
