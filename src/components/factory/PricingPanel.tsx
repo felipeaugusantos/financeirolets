@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { HEALTHY_MARGIN_PCT, expandPreparations, ingredientCostPerUnit, parsePriceInput, recipeCatalog, recipeCost, type Ingredient, type MarginLevel, type PreparationItem, type Recipe } from '@/lib/factoryRules';
 import { PricingSheetImport } from '@/components/factory/PricingSheetImport';
 import { PriceHistoryDialog } from '@/components/factory/PriceHistoryDialog';
+import { ChannelMarginPanel } from '@/components/factory/ChannelMarginPanel';
 import { FACTORY_HEALTHY_MARGIN_PCT, FACTORY_MIN_MARGIN_PCT, parseUnitCostInput, priceForCmv, priceForMargin, pricingRow, pricingSummary } from '@/lib/pricingRules';
 
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
@@ -160,6 +161,8 @@ export function PricingPanel({ products, recipes, ingredients, prepItems, onChan
         {!shown.length && <p className="p-4 text-sm text-muted-foreground">Nenhum produto com esse filtro.</p>}
       </div>
       <p className="text-xs text-muted-foreground">Margem da fábrica = (preço para a loja − custo da ficha − embalagem de transporte) ÷ preço para a loja: verde a partir de {FACTORY_HEALTHY_MARGIN_PCT}%, amarelo de {FACTORY_MIN_MARGIN_PCT}% a {FACTORY_HEALTHY_MARGIN_PCT}%, vermelho abaixo. CMV = custo na vitrine ÷ preço de balcão: verde quando a margem da loja é de {HEALTHY_MARGIN_PCT}% ou mais. Sem preço da fábrica, a loja é calculada a custo da fábrica. Clique no produto para ver e ajustar os insumos.</p>
+
+      <ChannelMarginPanel products={shown.map(r => ({ id: r.product.id, name: r.product.name, storeCost: r.calc.storeCost, price: r.calc.price }))} />
 
       {selected && <div className="space-y-3">
         <div><div className="flex flex-wrap items-center gap-2"><h2 className="font-heading text-lg font-semibold">De onde vem o custo de {selected.product.name}</h2><PriceHistoryDialog entity="produto" entityId={selected.product.id} name={selected.product.name} /></div><p className="text-sm text-muted-foreground">Insumos comprados que entram em uma unidade, já contando massas e recheios. Mudar o preço aqui recalcula todos os produtos que usam o insumo.</p></div>

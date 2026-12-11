@@ -661,6 +661,34 @@ export type Database = {
           },
         ]
       }
+      channel_fee_rates: {
+        Row: {
+          channel: string
+          commission_pct: number
+          payment_fee_pct: number
+          tax_pct: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          commission_pct?: number
+          payment_fee_pct?: number
+          tax_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          channel?: string
+          commission_pct?: number
+          payment_fee_pct?: number
+          tax_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       closed_periods: {
         Row: {
           closed_at: string

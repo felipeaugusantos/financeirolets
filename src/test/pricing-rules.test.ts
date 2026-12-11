@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { factoryMarginLevel, parseUnitCostInput, priceForCmv, priceForMargin, pricingRow, pricingSummary } from '@/lib/pricingRules';
+import { channelFeesPct, channelMargin, priceForChannelMargin, parsePercentInput } from '@/lib/pricingRules';
 
 // Números da planilha "Precificação Fábrica 11-02-26": abas Produtos Para Venda e Análise Preço na Ponta.
 const florestaNegra = { packageCost: 3.1656, transport_pack_cost: 0.0763, factory_price: 4.26, store_finish_cost: 0.4686, store_pack_cost: 0.06, price: 16.9 };
@@ -52,5 +53,50 @@ describe('Painel de precificação', () => {
     expect(parseUnitCostInput('R$ 1.234,56')).toBe(1234.56);
     expect(parseUnitCostInput('')).toBe(0);
     expect(parseUnitCostInput('abc')).toBeNull();
+  });
+});
+
+describe('margem por canal (taxas)', () => {
+  const ifood = { commission_pct: 12, payment_fee_pct: 3.5, tax_pct: 4 };
+  const none = { commission_pct: 0, payment_fee_pct: 0, tax_pct: 0 };
+  it('soma as taxas do canal', () => { expect(channelFeesPct(ifood)).toBe(19.5); expect(channelFeesPct(none)).toBe(0); });
+  it('sem taxas a margem é a do CMV; com taxas cai', () => {
+    expect(channelMargin(4, 10, none)).toMatchObject({ fees: 0, profit: 6, marginPct: 60 });
+    expect(channelMargin(4, 10, ifood)).toMatchObject({ feesPct: 19.5, fees: 1.95, received: 8.05, profit: 4.05, marginPct: 40.5, level: 'atencao' });
+  });
+  it('sem custo ou sem preço não inventa margem', () => {
+    expect(channelMargin(null, 10, ifood)).toBeNull();
+    expect(channelMargin(4, 0, ifood)).toBeNull();
+  });
+  it('margem negativa quando as taxas comem o lucro', () => {
+    expect(channelMargin(9, 10, ifood)).toMatchObject({ profit: -0.95, level: 'baixa' });
+  });
+  it('preço sugerido entrega a margem desejada depois das taxas', () => {
+    const p = priceForChannelMargin(4, ifood, 60)!;
+    expect(p).toBe(19.51);
+    expect(Math.abs(channelMargin(4, p, ifood)!.marginPct - 60)).toBeLessThan(0.1);
+    expect(priceForChannelMargin(4, ifood, 80.5)).toBeNull();
+    expect(priceForChannelMargin(null, ifood, 40)).toBeNull();
+  });
+  it('lê percentuais digitados', () => {
+    expect(parsePercentInput('12,5')).toBe(12.5);
+    expect(parsePercentInput('12.5%')).toBe(12.5);
+    expect(parsePercentInput('')).toBe(0);
+    for (const v of ['abc', '-1', '101', '1,2,3']) expect(parsePercentInput(v)).toBeNull();
+  });
+});
+
+import { readFileSync } from 'node:fs';
+describe('migração 0032 (taxas por canal)', () => {
+  const sql = readFileSync('drizzle/migrations/0032_channel_fee_rates.sql', 'utf8');
+  it('sem taxas inventadas: os três canais nascem zerados', () => {
+    expect(sql).toContain("INSERT INTO public.channel_fee_rates (channel) VALUES ('balcao'), ('ifood'), ('eventos');");
+    expect(sql).not.toMatch(/commission_pct[^,)]*DEFAULT [1-9]/);
+  });
+  it('só admin e financeiro alteram; ninguém insere ou apaga; sem acesso anônimo', () => {
+    expect(sql).toMatch(/GRANT SELECT, UPDATE ON public\.channel_fee_rates TO authenticated;/);
+    expect(sql).not.toMatch(/GRANT[^;]*\banon\b/);
+    const update = sql.slice(sql.indexOf('"channel_fee_rates_update"'), sql.indexOf('CREATE OR REPLACE FUNCTION'));
+    expect(update).toContain("'admin'"); expect(update).toContain("'financeiro'"); expect(update).not.toContain('gerente_unidade');
   });
 });

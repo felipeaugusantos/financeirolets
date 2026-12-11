@@ -76,3 +76,46 @@ export function pricingSummary(rows: PricingRow[]) {
     withoutFactoryPrice: rows.filter(r => r.factoryCost !== null && r.factoryPrice === null).length,
   };
 }
+
+/** Canais de venda com taxas próprias. As taxas são cadastradas pela empresa (nada vem preenchido por suposição). */
+export const SALES_CHANNELS = [
+  { key: 'balcao', label: 'Balcão' },
+  { key: 'ifood', label: 'iFood' },
+  { key: 'eventos', label: 'Eventos e encomendas' },
+] as const;
+export type SalesChannelKey = (typeof SALES_CHANNELS)[number]['key'];
+/** Percentuais sobre o preço de venda: comissão do canal, taxa de pagamento (cartão/Pix) e imposto sobre a venda. */
+export interface ChannelRates { commission_pct: number; payment_fee_pct: number; tax_pct: number }
+
+/** Soma das taxas do canal, em % do preço. */
+export const channelFeesPct = (r: ChannelRates) => r4(n(r.commission_pct) + n(r.payment_fee_pct) + n(r.tax_pct));
+
+/**
+ * Margem real de um produto num canal: preço − taxas do canal − custo na vitrine.
+ * Mesmo preço em todos os canais (o produto tem um só preço de balcão); null quando faltam custo ou preço.
+ */
+export function channelMargin(storeCost: number | null, price: number, rates: ChannelRates) {
+  const p = n(price);
+  if (storeCost === null || !(p > 0)) return null;
+  const feesPct = channelFeesPct(rates);
+  const fees = r2((p * feesPct) / 100);
+  const received = r2(p - fees);
+  const profit = r2(received - storeCost);
+  const marginPct = r2((profit / p) * 100);
+  return { feesPct, fees, received, profit, marginPct, level: marginLevel(marginPct) };
+}
+
+/** Preço que entrega a margem desejada depois das taxas do canal: custo ÷ (1 − taxas − margem). */
+export function priceForChannelMargin(storeCost: number | null, rates: ChannelRates, marginPct: number) {
+  const denom = 1 - (channelFeesPct(rates) + marginPct) / 100;
+  return storeCost !== null && storeCost > 0 && marginPct >= 0 && denom > 0 ? r2(storeCost / denom) : null;
+}
+
+/** Lê um percentual digitado ("12", "12,5", "12.5%"); vazio vale zero; null quando inválido ou fora de 0–100. */
+export function parsePercentInput(text: string): number | null {
+  const t = String(text ?? '').replace(/%/g, '').replace(/\s/g, '');
+  if (!t) return 0;
+  if (!/^\d+([.,]\d+)?$/.test(t)) return null;
+  const v = Number(t.replace(',', '.'));
+  return v >= 0 && v <= 100 ? r2(v) : null;
+}
