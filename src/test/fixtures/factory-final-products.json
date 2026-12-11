@@ -1,0 +1,489 @@
+{
+  "products": [
+    {
+      "row": 3,
+      "sheetName": "TRADICIONAL AO LEITE",
+      "productName": "Cookie Chip Tradicional ao Leite",
+      "flavorType": null,
+      "category": "COOKIES CHIP",
+      "yieldUnits": 1,
+      "sheetCost": 0.8418833389,
+      "items": [
+        {
+          "ingredientName": "MASSA TRADICIONAL AO LEITE",
+          "quantity": 70.0
+        }
+      ],
+      "expectedCost": 0.8419
+    },
+    {
+      "row": 4,
+      "sheetName": "RED VELVET",
+      "productName": "Cookie Chip Red Velvet",
+      "flavorType": null,
+      "category": "COOKIES CHIP",
+      "yieldUnits": 1,
+      "sheetCost": 0.9259191226,
+      "items": [
+        {
+          "ingredientName": "MASSA RED VELVET",
+          "quantity": 70.0
+        }
+      ],
+      "expectedCost": 0.9259
+    },
+    {
+      "row": 5,
+      "sheetName": "CHOCOLATE 100% CACAU",
+      "productName": "Cookie Chip Chocolate 100% Cacau",
+      "flavorType": null,
+      "category": "COOKIES CHIP",
+      "yieldUnits": 1,
+      "sheetCost": 0.9266197879,
+      "items": [
+        {
+          "ingredientName": "MASSA CHOCOLATE",
+          "quantity": 70.0
+        }
+      ],
+      "expectedCost": 0.9266
+    },
+    {
+      "row": 7,
+      "sheetName": "SANDUICHINHO TRADICIONAL NUTELLA",
+      "productName": "Sanduichinho Tradicional Nutella",
+      "flavorType": null,
+      "category": "SANDUICHINHO",
+      "yieldUnits": 1,
+      "sheetCost": 0.7216142904,
+      "items": [
+        {
+          "ingredientName": "MASSA TRADICIONAL AO LEITE",
+          "quantity": 60.0
+        }
+      ],
+      "expectedCost": 0.7216
+    },
+    {
+      "row": 8,
+      "sheetName": "RED VELVET BRIGADEIRO DE CREAM CHEESE",
+      "productName": "Sanduichinho Red Velvet Brigadeiro de Cream Cheese",
+      "flavorType": null,
+      "category": "SANDUICHINHO",
+      "yieldUnits": 1,
+      "sheetCost": 0.7936449622,
+      "items": [
+        {
+          "ingredientName": "MASSA RED VELVET",
+          "quantity": 60.0
+        }
+      ],
+      "expectedCost": 0.7936
+    },
+    {
+      "row": 9,
+      "sheetName": "CHOCOLATE COM DOCE DE LEITE",
+      "productName": "Sanduichinho Chocolate com Doce de Leite",
+      "flavorType": null,
+      "category": "SANDUICHINHO",
+      "yieldUnits": 1,
+      "sheetCost": 0.7942455325,
+      "items": [
+        {
+          "ingredientName": "MASSA CHOCOLATE",
+          "quantity": 60.0
+        }
+      ],
+      "expectedCost": 0.7942
+    },
+    {
+      "row": 11,
+      "sheetName": "RED VELVET NUTELLA",
+      "productName": "Red Velvet Nutella",
+      "flavorType": null,
+      "category": "COOKIES RECHEADOS",
+      "yieldUnits": 1,
+      "sheetCost": 2.358193283,
+      "items": [
+        {
+          "ingredientName": "MASSA RED VELVET",
+          "quantity": 80.0
+        },
+        {
+          "ingredientName": "NUTELLA",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 2.3582
+    },
+    {
+      "row": 13,
+      "sheetName": "TRADICIONAL NUTELLA",
+      "productName": "Tradicional Nutella",
+      "flavorType": null,
+      "category": "COOKIES RECHEADOS",
+      "yieldUnits": 1,
+      "sheetCost": 2.382421436,
+      "items": [
+        {
+          "ingredientName": "MASSA TRADICIONAL AO LEITE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "NUTELLA",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 2.3824
+    },
+    {
+      "row": 15,
+      "sheetName": "RED VELVET LAKA OREO",
+      "productName": "Red Velvet Laka Oreo",
+      "flavorType": null,
+      "category": "COOKIES RECHEADOS",
+      "yieldUnits": 1,
+      "sheetCost": 2.738021091,
+      "items": [
+        {
+          "ingredientName": "MASSA RED VELVET",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "LAKA OREO",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 2.738
+    },
+    {
+      "row": 17,
+      "sheetName": "TRADICIONAL M&M",
+      "productName": "Tradicional M&M",
+      "flavorType": null,
+      "category": "COOKIES RECHEADOS",
+      "yieldUnits": 1,
+      "sheetCost": 2.677871856,
+      "items": [
+        {
+          "ingredientName": "MASSA TRADICIONAL AO LEITE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BARRA CHOCOLATE AO LEITE",
+          "quantity": 20.0
+        },
+        {
+          "ingredientName": "M&M",
+          "quantity": 1.0
+        }
+      ],
+      "expectedCost": 2.6779
+    },
+    {
+      "row": 20,
+      "sheetName": "BLACK WHITE",
+      "productName": "Black White",
+      "flavorType": null,
+      "category": "COOKIES RECHEADOS",
+      "yieldUnits": 1,
+      "sheetCost": 2.838987346,
+      "items": [
+        {
+          "ingredientName": "MASSA CHOCOLATE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BARRA CHOCOLATE BRANCO",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 2.839
+    },
+    {
+      "row": 22,
+      "sheetName": "CHOCO NUTELLINHO",
+      "productName": "Choco Nutellinho",
+      "flavorType": null,
+      "category": "COOKIES RECHEADOS",
+      "yieldUnits": 1,
+      "sheetCost": 2.491368299,
+      "items": [
+        {
+          "ingredientName": "MASSA CHOCOLATE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "NUTELLA",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 2.4914
+    },
+    {
+      "row": 24,
+      "sheetName": "BLACK DUO",
+      "productName": "Black Duo",
+      "flavorType": null,
+      "category": "COOKIES RECHEADOS",
+      "yieldUnits": 1,
+      "sheetCost": 2.77232068,
+      "items": [
+        {
+          "ingredientName": "MASSA CHOCOLATE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BARRA CHOCOLATE AO LEITE",
+          "quantity": 10.0
+        },
+        {
+          "ingredientName": "BARRA CHOCOLATE BRANCO",
+          "quantity": 10.0
+        }
+      ],
+      "expectedCost": 2.7723
+    },
+    {
+      "row": 28,
+      "sheetName": "BLUE VELVET",
+      "productName": "Blue Velvet Cream Cheese e Blueberry",
+      "flavorType": null,
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 1.889132358,
+      "items": [
+        {
+          "ingredientName": "MASSA BLUE VELVET",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BRIGADEIRO DE CREAM CHEESE",
+          "quantity": 20.0
+        },
+        {
+          "ingredientName": "GELEIA DE BLUEBERRY",
+          "quantity": 1.0
+        }
+      ],
+      "expectedCost": 1.8891
+    },
+    {
+      "row": 31,
+      "sheetName": "LEMON WHITE",
+      "productName": "Lemon White",
+      "flavorType": null,
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 1.304474398,
+      "items": [
+        {
+          "ingredientName": "MASSA LEMON",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BRIGADEIRO DE LIMÃO",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 1.3045
+    },
+    {
+      "row": 33,
+      "sheetName": "PISTACHE",
+      "productName": "Cookie Pistache",
+      "flavorType": null,
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 1.838002461,
+      "items": [
+        {
+          "ingredientName": "MASSA TRADICIONAL WHITE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BRIGADEIRO DE PISTACHE",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 1.9367
+    },
+    {
+      "row": 35,
+      "sheetName": "CHURROS",
+      "productName": "Tchurros de Doce de Leite",
+      "flavorType": null,
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 1.532697971,
+      "items": [
+        {
+          "ingredientName": "MASSA TRADICIONAL WHITE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "DOCE DE LEITE",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 1.5327
+    },
+    {
+      "row": 37,
+      "sheetName": "BROWNIE",
+      "productName": "Cookie Brownie",
+      "flavorType": null,
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 2.954477783,
+      "items": [
+        {
+          "ingredientName": "MASSA BROWNIE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BARRA CHOCOLATE MEIO AMARGO",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 2.9545
+    },
+    {
+      "row": 39,
+      "sheetName": "FLORESTA NEGRA",
+      "productName": "Cookie Floresta Negra",
+      "flavorType": null,
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 3.166694475,
+      "items": [
+        {
+          "ingredientName": "MASSA FLORESTA NEGRA",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BARRA CHOCOLATE AO LEITE",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 3.1667
+    },
+    {
+      "row": 41,
+      "sheetName": "KINDER BUENO",
+      "productName": "Kinder Bueno",
+      "flavorType": "Cookies Especiais",
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 1.689021436,
+      "items": [
+        {
+          "ingredientName": "MASSA TRADICIONAL AO LEITE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "Recheio Kinder",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 1.689
+    },
+    {
+      "row": 43,
+      "sheetName": "OVOMALTINE",
+      "productName": "Cookie Ovomaltine",
+      "flavorType": null,
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 2.021888102,
+      "items": [
+        {
+          "ingredientName": "MASSA TRADICIONAL AO LEITE",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "Recheio Ovomaltine",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 2.0219
+    },
+    {
+      "row": 45,
+      "sheetName": "CAFÉ",
+      "productName": "Cookie Café",
+      "flavorType": null,
+      "category": "COOKIES ESPECIAIS",
+      "yieldUnits": 1,
+      "sheetCost": 2.607753956,
+      "items": [
+        {
+          "ingredientName": "MASSA CAFÉ COM CARAMELO",
+          "quantity": 90.0
+        },
+        {
+          "ingredientName": "BARRA CHOCOLATE MEIO AMARGO",
+          "quantity": 20.0
+        }
+      ],
+      "expectedCost": 2.6078
+    },
+    {
+      "row": 48,
+      "sheetName": "BRIGADEIRO CREAM CHEESE",
+      "productName": "Brigadeiro Cream Cheese — 1 kg",
+      "flavorType": null,
+      "category": "INSUMOS",
+      "yieldUnits": 1,
+      "sheetCost": 34.95520902,
+      "items": [
+        {
+          "ingredientName": "BRIGADEIRO DE CREAM CHEESE",
+          "quantity": 1000.0
+        }
+      ],
+      "expectedCost": 34.9552
+    },
+    {
+      "row": 50,
+      "sheetName": "BROWNIE",
+      "productName": "Brownie tradicional",
+      "flavorType": null,
+      "category": "BROWNIE",
+      "yieldUnits": 1,
+      "sheetCost": 2.953987815,
+      "items": [
+        {
+          "ingredientName": "BROWNIE",
+          "quantity": 80.0
+        }
+      ],
+      "expectedCost": 2.954
+    }
+  ],
+  "ingredientPrices": {
+    "MASSA TRADICIONAL AO LEITE": 0.01202690484,
+    "MASSA RED VELVET": 0.01322741604,
+    "MASSA CHOCOLATE": 0.01323742554,
+    "NUTELLA": 0.065,
+    "LAKA OREO": 0.0773776824,
+    "BARRA CHOCOLATE AO LEITE": 0.07571428571,
+    "M&M": 0.08116470588,
+    "BARRA CHOCOLATE BRANCO": 0.08238095238,
+    "MASSA BLUE VELVET": 0.01301251745,
+    "BRIGADEIRO DE CREAM CHEESE": 0.03495520902,
+    "GELEIA DE BLUEBERRY": 0.01890160714,
+    "MASSA LEMON": 0.01006946118,
+    "BRIGADEIRO DE LIMÃO": 0.01991114458,
+    "MASSA TRADICIONAL WHITE": 0.01191024957,
+    "BRIGADEIRO DE PISTACHE": 0.043239030868628854,
+    "DOCE DE LEITE": 0.02303877551,
+    "MASSA BROWNIE": 0.01595815422,
+    "BARRA CHOCOLATE MEIO AMARGO": 0.07591219512,
+    "MASSA FLORESTA NEGRA": 0.01836009734,
+    "Recheio Kinder": 0.03033,
+    "Recheio Ovomaltine": 0.04697333333,
+    "MASSA CAFÉ COM CARAMELO": 0.01210566726,
+    "BROWNIE": 0.03692484769
+  }
+}
