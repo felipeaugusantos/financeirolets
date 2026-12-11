@@ -1584,8 +1584,8 @@ export type Database = {
           kind: string
           last_purchase_date: string | null
           last_purchase_order_id: string | null
-          loss_pct: number
           last_purchase_tx_id: string | null
+          loss_pct: number
           min_stock: number
           name: string
           package_cost: number
@@ -1601,8 +1601,8 @@ export type Database = {
           kind?: string
           last_purchase_date?: string | null
           last_purchase_order_id?: string | null
-          loss_pct?: number
           last_purchase_tx_id?: string | null
+          loss_pct?: number
           min_stock?: number
           name: string
           package_cost?: number
@@ -1617,8 +1617,8 @@ export type Database = {
           kind?: string
           last_purchase_date?: string | null
           last_purchase_order_id?: string | null
-          loss_pct?: number
           last_purchase_tx_id?: string | null
+          loss_pct?: number
           min_stock?: number
           name?: string
           package_cost?: number
