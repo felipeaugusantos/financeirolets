@@ -144,3 +144,57 @@ describe('parsePackageSizeInput', () => {
     for (const v of ['', '0', 'abc', '-1', '500 g']) expect(parsePackageSizeInput(v)).toBeNull();
   });
 });
+
+import { withPreparationCosts, preparationSummary, type Ingredient } from '@/lib/factoryRules';
+describe('Preparos com custo não confiável', () => {
+  const base: Ingredient[] = [
+    { id: 'a', name: 'A', unit: 'g', package_size: 1000, package_cost: 10 },
+    { id: 'p1', name: 'Massa', unit: 'g', package_size: 2000, package_cost: 0 },
+    { id: 'p2', name: 'Recheio', unit: 'g', package_size: 1000, package_cost: 0 },
+  ];
+  const prodRecipe = (id: string) => ({ product_id: 'x', yield_units: 10, items: [{ ingredient_id: id, quantity: 100 }] });
+
+  it('preparo válido: custo calculado e sem alerta', () => {
+    const out = withPreparationCosts(base, [{ preparation_id: 'p1', ingredient_id: 'a', quantity: 1000 }]);
+    const p1 = out.find(i => i.id === 'p1')!;
+    expect(p1.package_cost).toBe(10);
+    expect(p1.cost_issue).toBe(false);
+    expect(recipeStatus(prodRecipe('p1'), out)).toBe('pronta');
+  });
+
+  it('ciclo entre preparos marca cost_issue e deixa a ficha incompleta', () => {
+    const items = [
+      { preparation_id: 'p1', ingredient_id: 'p2', quantity: 100 },
+      { preparation_id: 'p2', ingredient_id: 'p1', quantity: 100 },
+    ];
+    const out = withPreparationCosts(base, items);
+    expect(out.find(i => i.id === 'p1')!.cost_issue).toBe(true);
+    expect(out.find(i => i.id === 'p2')!.cost_issue).toBe(true);
+    expect(recipeStatus(prodRecipe('p1'), out)).toBe('incompleta');
+    expect(preparationSummary(out[1], items, out)).toMatchObject({ costIssue: true, complete: false });
+  });
+
+  it('componente ausente (arquivado) marca cost_issue', () => {
+    const out = withPreparationCosts(base, [{ preparation_id: 'p1', ingredient_id: 'sumiu', quantity: 5 }]);
+    expect(out.find(i => i.id === 'p1')!.cost_issue).toBe(true);
+  });
+
+  it('componente com tamanho de embalagem zero marca cost_issue', () => {
+    const zero = base.map(i => (i.id === 'a' ? { ...i, package_size: 0 } : i));
+    const out = withPreparationCosts(zero, [{ preparation_id: 'p1', ingredient_id: 'a', quantity: 5 }]);
+    expect(out.find(i => i.id === 'p1')!.cost_issue).toBe(true);
+  });
+
+  it('cadeia acima de 5 níveis marca cost_issue no topo', () => {
+    const ids = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6'];
+    const chain: Ingredient[] = ids.map(id => ({ id, name: id, unit: 'g', package_size: 100, package_cost: 5 }));
+    const items = ids.slice(0, -1).map((id, k) => ({ preparation_id: id, ingredient_id: ids[k + 1], quantity: 10 }));
+    expect(withPreparationCosts(chain, items).find(i => i.id === 'n0')!.cost_issue).toBe(true);
+  });
+
+  it('a ficha só fica incompleta pelo preparo problemático, não por outros', () => {
+    const out = withPreparationCosts(base, [{ preparation_id: 'p1', ingredient_id: 'a', quantity: 1000 }, { preparation_id: 'p2', ingredient_id: 'sumiu', quantity: 1 }]);
+    expect(recipeStatus(prodRecipe('p1'), out)).toBe('pronta');
+    expect(recipeStatus(prodRecipe('p2'), out)).toBe('incompleta');
+  });
+});
