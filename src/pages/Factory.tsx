@@ -14,6 +14,7 @@ import { FactoryStock } from '@/components/factory/FactoryStock';
 import { ProductStock } from '@/components/factory/ProductStock';
 import { StoreTransfers } from '@/components/factory/StoreTransfers';
 import { Preparations } from '@/components/factory/Preparations';
+import { PricingPanel } from '@/components/factory/PricingPanel';
 import { ChefHat, FileDown, Package, Plus, Trash2, Truck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -31,7 +32,7 @@ import { ordersDemand, purchaseToIngredient, ingredientCostPerUnit, parsePriceIn
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
 const num = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 type Row = { id: string; name: string };
-type ProductRow = Row & { code: string | null; cookies_per_package: number; price: number };
+type ProductRow = Row & { code: string | null; cookies_per_package: number; price: number; flavor_type: string | null; factory_price: number | null; transport_pack_cost: number; store_finish_cost: number; store_pack_cost: number };
 type RecipeRow = { id: string; product_id: string; yield_units: number; labor_cost: number; overhead_cost: number; loss_pct: number; factory_recipe_items: { id: string; ingredient_id: string; quantity: number }[] };
 
 export default function Factory() {
@@ -83,7 +84,7 @@ export default function Factory() {
   const load = useCallback(async () => {
     const [i, p, u, r, pi] = await Promise.all([
       supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date,kind,min_stock').eq('active', true).order('name'),
-      supabase.from('crm_products').select('id,name,code,cookies_per_package,price').eq('active', true).order('name'),
+      supabase.from('crm_products').select('id,name,code,cookies_per_package,price,flavor_type,factory_price,transport_pack_cost,store_finish_cost,store_pack_cost').eq('active', true).order('name'),
       supabase.from('units').select('id,name').eq('active', true).order('name'),
       supabase.from('factory_recipes').select('id,product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(id,ingredient_id,quantity)'),
       supabase.from('factory_preparation_items').select('id,preparation_id,ingredient_id,quantity').order('created_at'),
@@ -206,6 +207,8 @@ export default function Factory() {
         </TabsContent>
 
         <TabsContent value="bases"><Preparations ingredients={ingredients} items={prepItems} onChanged={() => void load()} /></TabsContent>
+
+        <TabsContent value="precificacao"><PricingPanel products={products} recipes={recipes.map(r => ({ id: r.id, product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items }))} ingredients={ingredients} prepItems={prepItems} onChanged={() => void load()} /></TabsContent>
 
         <TabsContent value="fichas" className="space-y-4">
           <RecipeCatalog products={products} recipes={recipes.map(r => ({ id: r.id, product_id: r.product_id, yield_units: r.yield_units, labor_cost: r.labor_cost, overhead_cost: r.overhead_cost, loss_pct: r.loss_pct, items: r.factory_recipe_items }))} ingredients={ingredients} selectedId={productId} onSelect={openRecipe} onChanged={() => void load()} />

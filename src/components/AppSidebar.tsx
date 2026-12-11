@@ -17,7 +17,7 @@ import {
   LifeBuoy,
   BookOpen,
   Star,
-  Truck, ShoppingCart, Factory as FactoryIcon, Store, Package,
+  Truck, ShoppingCart, Factory as FactoryIcon, Store, Package, Calculator,
 } from 'lucide-react';
 import { useMenuFavorites } from '@/hooks/useMenuFavorites';
 import { reportViews, reportUrl } from '@/lib/reportViews';
@@ -78,6 +78,7 @@ const productionItems = [
   { title: 'Fornadas', url: tabLink('fornadas'), icon: ChefHat },
   { title: 'Massas e recheios', url: tabLink('bases'), icon: ChefHat },
   { title: 'Fichas técnicas', url: tabLink('fichas'), icon: BookOpen },
+  { title: 'Precificação & margens', url: tabLink('precificacao'), icon: Calculator },
   { title: 'Produtos', url: tabLink('produtos'), icon: Package },
 ];
 const logisticsItems = [

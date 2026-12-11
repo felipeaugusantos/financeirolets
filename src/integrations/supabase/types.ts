@@ -1218,12 +1218,16 @@ export type Database = {
           code: string | null
           cookies_per_package: number
           created_at: string
+          factory_price: number | null
           flavor_type: string | null
           id: string
           name: string
           notes: string | null
           package: string
           price: number
+          store_finish_cost: number
+          store_pack_cost: number
+          transport_pack_cost: number
           updated_at: string
           weight_grams: number | null
         }
@@ -1233,12 +1237,16 @@ export type Database = {
           code?: string | null
           cookies_per_package?: number
           created_at?: string
+          factory_price?: number | null
           flavor_type?: string | null
           id?: string
           name: string
           notes?: string | null
           package?: string
           price?: number
+          store_finish_cost?: number
+          store_pack_cost?: number
+          transport_pack_cost?: number
           updated_at?: string
           weight_grams?: number | null
         }
@@ -1247,12 +1255,16 @@ export type Database = {
           code?: string | null
           cookies_per_package?: number
           created_at?: string
+          factory_price?: number | null
           flavor_type?: string | null
           id?: string
           name?: string
           notes?: string | null
           package?: string
           price?: number
+          store_finish_cost?: number
+          store_pack_cost?: number
+          transport_pack_cost?: number
           updated_at?: string
           weight_grams?: number | null
         }

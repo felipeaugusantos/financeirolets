@@ -204,6 +204,13 @@
       "when": 1796915113273,
       "tag": "0028_factory_preparations",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796950650967,
+      "tag": "0029_product_pricing_fields",
+      "breakpoints": true
     }
   ]
 }
