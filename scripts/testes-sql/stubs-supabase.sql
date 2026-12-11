@@ -13,3 +13,4 @@ alter table storage.objects enable row level security;
 create function storage.foldername(n text) returns text[] language sql as $$ select string_to_array(n,'/') $$;
 grant usage on schema public, auth to anon, authenticated, service_role;
 grant select on auth.users to authenticated;
+create publication supabase_realtime;
