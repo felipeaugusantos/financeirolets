@@ -2306,6 +2306,40 @@ export type Database = {
         }
         Relationships: []
       }
+      pricing_history: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          entity: string
+          entity_id: string
+          field: string
+          id: string
+          new_value: number | null
+          old_value: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          entity: string
+          entity_id: string
+          field: string
+          id?: string
+          new_value?: number | null
+          old_value?: number | null
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          entity?: string
+          entity_id?: string
+          field?: string
+          id?: string
+          new_value?: number | null
+          old_value?: number | null
+        }
+        Relationships: []
+      }
       pricing_sheet_links: {
         Row: {
           created_at: string

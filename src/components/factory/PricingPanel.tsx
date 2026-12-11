@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { HEALTHY_MARGIN_PCT, expandPreparations, ingredientCostPerUnit, parsePriceInput, recipeCatalog, recipeCost, type Ingredient, type MarginLevel, type PreparationItem, type Recipe } from '@/lib/factoryRules';
 import { PricingSheetImport } from '@/components/factory/PricingSheetImport';
+import { PriceHistoryDialog } from '@/components/factory/PriceHistoryDialog';
 import { FACTORY_HEALTHY_MARGIN_PCT, FACTORY_MIN_MARGIN_PCT, parseUnitCostInput, priceForCmv, priceForMargin, pricingRow, pricingSummary } from '@/lib/pricingRules';
 
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
@@ -161,11 +162,11 @@ export function PricingPanel({ products, recipes, ingredients, prepItems, onChan
       <p className="text-xs text-muted-foreground">Margem da fábrica = (preço para a loja − custo da ficha − embalagem de transporte) ÷ preço para a loja: verde a partir de {FACTORY_HEALTHY_MARGIN_PCT}%, amarelo de {FACTORY_MIN_MARGIN_PCT}% a {FACTORY_HEALTHY_MARGIN_PCT}%, vermelho abaixo. CMV = custo na vitrine ÷ preço de balcão: verde quando a margem da loja é de {HEALTHY_MARGIN_PCT}% ou mais. Sem preço da fábrica, a loja é calculada a custo da fábrica. Clique no produto para ver e ajustar os insumos.</p>
 
       {selected && <div className="space-y-3">
-        <div><h2 className="font-heading text-lg font-semibold">De onde vem o custo de {selected.product.name}</h2><p className="text-sm text-muted-foreground">Insumos comprados que entram em uma unidade, já contando massas e recheios. Mudar o preço aqui recalcula todos os produtos que usam o insumo.</p></div>
+        <div><div className="flex flex-wrap items-center gap-2"><h2 className="font-heading text-lg font-semibold">De onde vem o custo de {selected.product.name}</h2><PriceHistoryDialog entity="produto" entityId={selected.product.id} name={selected.product.name} /></div><p className="text-sm text-muted-foreground">Insumos comprados que entram em uma unidade, já contando massas e recheios. Mudar o preço aqui recalcula todos os produtos que usam o insumo.</p></div>
         {!breakdown?.lines.length ? <p className="text-sm text-muted-foreground">Este produto ainda não tem ficha técnica com insumos. Monte a ficha em Produção › Fichas técnicas.</p> : <div className="overflow-x-auto rounded-2xl border"><Table>
           <TableHeader><TableRow><TableHead>Insumo</TableHead><TableHead className="text-right">Quantidade por unidade</TableHead><TableHead className="text-right">Embalagem</TableHead><TableHead className="text-right">Preço da embalagem</TableHead><TableHead className="text-right">Custo no produto</TableHead><TableHead className="text-right">Peso no custo</TableHead></TableRow></TableHeader>
           <TableBody>{breakdown.lines.map(({ ing, quantity, cost }) => <TableRow key={ing.id}>
-            <TableCell>{ing.name}</TableCell>
+            <TableCell>{ing.name}{ing.kind !== 'preparo' && <PriceHistoryDialog entity="ingrediente" entityId={ing.id} name={ing.name} />}</TableCell>
             <TableCell className="text-right">{num(quantity, 2)} {ing.unit}</TableCell>
             <TableCell className="text-right">{num(Number(ing.package_size), 0)} {ing.unit}</TableCell>
             <TableCell className="text-right">{ing.kind === 'preparo' ? money(Number(ing.package_cost)) : <Input readOnly={readOnly} key={`${ing.id}${ing.package_cost}`} className="ml-auto h-8 w-28 text-right" inputMode="decimal" aria-label={`Preço da embalagem de ${ing.name}`} defaultValue={plain(Number(ing.package_cost))} onBlur={readOnly ? undefined : (e => void saveIngredientPrice(ing, e.target))} />}</TableCell>
