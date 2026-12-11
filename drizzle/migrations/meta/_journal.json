@@ -243,15 +243,36 @@
     {
       "idx": 34,
       "version": "7",
-      "when": 1797296744543,
-      "tag": "0034_pricing_baselines",
+      "when": 1797210344544,
+      "tag": "0034_reload_schema_after_pricing_updates",
       "breakpoints": true
     },
     {
       "idx": 35,
       "version": "7",
-      "when": 1797383144543,
-      "tag": "0035_preparation_loss",
+      "when": 1797210344545,
+      "tag": "0035_kaikin_usage_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797210344546,
+      "tag": "0036_save_and_delete_transaction_atomic",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797210344547,
+      "tag": "0037_pricing_baselines",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797210344548,
+      "tag": "0038_preparation_loss",
       "breakpoints": true
     }
   ]

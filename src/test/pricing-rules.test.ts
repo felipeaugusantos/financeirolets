@@ -124,8 +124,8 @@ describe('avisos de margem que piorou', () => {
     expect(marginAlerts({ factoryMarginPct: null, storeMarginPct: null }, base)).toEqual([]);
     expect(marginAlerts({ factoryMarginPct: 10, storeMarginPct: 10 }, { factory_margin_pct: null, store_margin_pct: null })).toEqual([]);
   });
-  it('a migração 0034 só deixa admin, financeiro e gerente gravarem a referência', () => {
-    const sql = readFileSync('drizzle/migrations/0034_pricing_baselines.sql', 'utf8');
+  it('a migração 0037 só deixa admin, financeiro e gerente gravarem a referência', () => {
+    const sql = readFileSync('drizzle/migrations/0037_pricing_baselines.sql', 'utf8');
     expect(sql).toMatch(/GRANT SELECT, INSERT, UPDATE ON public\.pricing_baselines TO authenticated;/);
     expect(sql).not.toMatch(/GRANT[^;]*(DELETE)[^;]*pricing_baselines TO authenticated|GRANT[^;]*\banon\b/);
   });

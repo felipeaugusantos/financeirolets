@@ -1,5 +1,5 @@
--- Referência de margens por produto (migração 0034). Idempotente: pode rodar de novo.
--- Mesmo SQL de drizzle/migrations/0034_pricing_baselines.sql, para colar no SQL Editor do Supabase quando a migração não chegou ao banco.
+-- Referência de margens por produto (migração 0037). Idempotente: pode rodar de novo.
+-- Mesmo SQL de drizzle/migrations/0037_pricing_baselines.sql, para colar no SQL Editor do Supabase quando a migração não chegou ao banco.
 -- Referência de margens por produto: as margens no momento da última revisão, para avisar quando uma piora depois de uma alta de custo.
 -- Só controle de revisão: não altera preços nem custos e não lança no financeiro.
 CREATE TABLE IF NOT EXISTS public.pricing_baselines (

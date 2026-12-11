@@ -5,7 +5,7 @@ Estado em 12/11/2026. O SQL chega ao banco por **três canais**; nenhum deles re
 | Canal | O que é | Como chega ao banco |
 |---|---|---|
 | `supabase/migrations/` (40 arquivos) | Histórico principal. Até `20260924…` gerado pelo Lovable; de `20261002…` em diante escrito à mão (RPCs atômicas, dashboard, iFood, Bradesco, cota do Kaikin). | Aplicado pelo Lovable Cloud |
-| `drizzle/migrations/` (0000–0035) | CRM, fábrica e repasses do iFood. `drizzle/legacy-migrations/` guarda o histórico antigo sem alteração (reaplicar blocos já aplicados bloqueia migrações aditivas; ver `AGENTS.md`). | `drizzle-kit` (`drizzle.config.ts`) |
+| `drizzle/migrations/` (0000–0038) | CRM, fábrica e repasses do iFood. `drizzle/legacy-migrations/` guarda o histórico antigo sem alteração (reaplicar blocos já aplicados bloqueia migrações aditivas; ver `AGENTS.md`). | `drizzle-kit` (`drizzle.config.ts`) |
 | `scripts/producao/` | Entrega manual para o SQL Editor do Supabase, em partes pequenas (o editor falha com função grande). Idempotente. | Colado à mão em produção |
 
 ## Relação entre os canais
@@ -18,7 +18,7 @@ Estado em 12/11/2026. O SQL chega ao banco por **três canais**; nenhum deles re
 
 ## Verificação automática
 
-- **CI `migrations-replay`**: num Postgres vazio com o stub do Supabase (`scripts/testes-sql/replay-migrations.sh`), aplica `supabase/migrations`, depois a base da fábrica (`scripts/producao/14-crm-fabrica/14d-fabrica-base.sql`) e por fim `drizzle/migrations`. Hoje as 40 + 36 passam. Rodar local: ver `scripts/testes-sql/README.md`.
+- **CI `migrations-replay`**: num Postgres vazio com o stub do Supabase (`scripts/testes-sql/replay-migrations.sh`), aplica `supabase/migrations`, depois a base da fábrica (`scripts/producao/14-crm-fabrica/14d-fabrica-base.sql`) e por fim `drizzle/migrations`. Hoje as 40 + 39 passam. Rodar local: ver `scripts/testes-sql/README.md`.
 - **`migrationsDrift.test.ts`**: cópias idênticas, nomes/prefixos únicos e `_journal.json` do drizzle coerente com os arquivos.
 
 ## Lacuna conhecida: a base da fábrica não está em migração
@@ -36,6 +36,6 @@ Não movi nem apaguei nada: o que já foi aplicado em produção não deve ser r
 3. ~~Definir uma ordem única de aplicação (supabase → base da fábrica → drizzle) e estendê-la ao job `migrations-replay`.~~ Feito; falta trocar o `14d` por uma migração própria (passo 2).
 4. Só então aposentar `scripts/producao`, mantendo-o como cópia gerada se o SQL Editor continuar sendo usado.
 
-## Precificação (0031–0034): se a tela acusar tabela inexistente
+## Precificação (0031–0033, 0037 e 0038): se a tela acusar tabela inexistente
 
 Se uma tela mostrar "Could not find the table ... in the schema cache", a migração drizzle ainda não chegou ao banco. Rode as partes de `scripts/producao/17-precificacao/` (17a histórico de preços, 17b taxas por canal, 17c custo pela compra, 17d referência de margens, 17e perda do preparo) no SQL Editor, em qualquer ordem, e recarregue a página. São idempotentes: pode rodar de novo sem efeito.

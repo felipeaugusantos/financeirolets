@@ -55,3 +55,7 @@ bun run scripts/testes-sql/dashboard-paridade.ts /tmp/pgtest 5544 t 25   # host 
 `16-kaikin-limites.test.sql` só precisa dos stubs e da migração `20261029120000_kaikin_usage_limits.sql` (não depende das demais).
 Cobre contagem por minuto e dia, recusa sem gastar a cota do dia, isolamento entre usuários, limites inválidos, usuário ausente e
 acesso negado à tabela e ao anônimo.
+
+## Estorno ao salvar (drizzle 0036)
+
+- `36-estorno-ao-salvar.test.sql`: as funções atômicas de salvar lançamento gravam `is_reversal` ao criar e ao editar. Preparar como acima, garantir a coluna (`alter table public.transactions add column if not exists is_reversal boolean not null default false`) e aplicar `drizzle/migrations/0036_save_and_delete_transaction_atomic.sql` (substitui a versão do SQL 09, que não grava o marcador).
