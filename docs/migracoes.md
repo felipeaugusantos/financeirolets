@@ -5,7 +5,7 @@ Estado em 12/11/2026. O SQL chega ao banco por **três canais**; nenhum deles re
 | Canal | O que é | Como chega ao banco |
 |---|---|---|
 | `supabase/migrations/` (40 arquivos) | Histórico principal. Até `20260924…` gerado pelo Lovable; de `20261002…` em diante escrito à mão (RPCs atômicas, dashboard, iFood, Bradesco, cota do Kaikin). | Aplicado pelo Lovable Cloud |
-| `drizzle/migrations/` (0000–0032) | CRM, fábrica e repasses do iFood. `drizzle/legacy-migrations/` guarda o histórico antigo sem alteração (reaplicar blocos já aplicados bloqueia migrações aditivas; ver `AGENTS.md`). | `drizzle-kit` (`drizzle.config.ts`) |
+| `drizzle/migrations/` (0000–0033) | CRM, fábrica e repasses do iFood. `drizzle/legacy-migrations/` guarda o histórico antigo sem alteração (reaplicar blocos já aplicados bloqueia migrações aditivas; ver `AGENTS.md`). | `drizzle-kit` (`drizzle.config.ts`) |
 | `scripts/producao/` | Entrega manual para o SQL Editor do Supabase, em partes pequenas (o editor falha com função grande). Idempotente. | Colado à mão em produção |
 
 ## Relação entre os canais
@@ -18,7 +18,7 @@ Estado em 12/11/2026. O SQL chega ao banco por **três canais**; nenhum deles re
 
 ## Verificação automática
 
-- **CI `migrations-replay`**: num Postgres vazio com o stub do Supabase (`scripts/testes-sql/replay-migrations.sh`), aplica `supabase/migrations`, depois a base da fábrica (`scripts/producao/14-crm-fabrica/14d-fabrica-base.sql`) e por fim `drizzle/migrations`. Hoje as 40 + 33 passam. Rodar local: ver `scripts/testes-sql/README.md`.
+- **CI `migrations-replay`**: num Postgres vazio com o stub do Supabase (`scripts/testes-sql/replay-migrations.sh`), aplica `supabase/migrations`, depois a base da fábrica (`scripts/producao/14-crm-fabrica/14d-fabrica-base.sql`) e por fim `drizzle/migrations`. Hoje as 40 + 34 passam. Rodar local: ver `scripts/testes-sql/README.md`.
 - **`migrationsDrift.test.ts`**: cópias idênticas, nomes/prefixos únicos e `_journal.json` do drizzle coerente com os arquivos.
 
 ## Lacuna conhecida: a base da fábrica não está em migração

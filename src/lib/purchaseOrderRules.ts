@@ -77,3 +77,39 @@ export function receiptMovements(orderId: string, items: PoItem[], date: string,
     unit_cost: r4(itemTotal(i) / Number(i.quantity)), purchase_order_id: orderId, notes: note,
   }));
 }
+
+export interface ReceivedOrder { id: string; number: string; received_at: string | null; purchase_order_items: PoItem[] }
+export interface CostIngredient { id: string; name: string; unit: string; kind: string; package_size: number; package_cost: number; last_purchase_order_id?: string | null; last_purchase_date?: string | null }
+export interface CostProposal {
+  ingredient_id: string; name: string; unit: string; order_id: string; order_number: string; received_date: string;
+  oldSize: number; oldCost: number; newSize: number; newCost: number; oldPerUnit: number; newPerUnit: number; variationPct: number | null;
+}
+
+/**
+ * Custo sugerido pelas compras recebidas: para cada ingrediente comprado, a linha da ordem recebida mais recente.
+ * Só sugere (quem aplica é o operador). Fica de fora: preparo, linha sem preço, ordem já aplicada/mantida, compra anterior a uma
+ * atualização mais nova do custo e linha que não muda nada. Maior variação primeiro.
+ */
+export function purchaseCostProposals(ingredients: CostIngredient[], orders: ReceivedOrder[]): CostProposal[] {
+  const received = orders.filter(o => o.received_at).sort((a, b) => String(b.received_at).localeCompare(String(a.received_at)));
+  const out: CostProposal[] = [];
+  for (const ing of ingredients) {
+    if (ing.kind === 'preparo') continue;
+    for (const o of received) {
+      const line = o.purchase_order_items.find(i => i.ingredient_id === ing.id && Number(i.packages) > 0 && Number(i.package_cost) > 0);
+      if (!line) continue;
+      const date = String(o.received_at).slice(0, 10);
+      // A compra mais recente é a única que vale: se ela já foi tratada ou ficou para trás de uma atualização manual, não sugere uma mais antiga.
+      if (ing.last_purchase_order_id === o.id || (ing.last_purchase_date && ing.last_purchase_date > date)) break;
+      const oldSize = Number(ing.package_size), oldCost = Number(ing.package_cost);
+      const newSize = Number(line.quantity) > 0 ? r4(Number(line.quantity) / Number(line.packages)) : oldSize;
+      const newCost = r2(Number(line.package_cost));
+      if (newSize === oldSize && newCost === oldCost) break;
+      const oldPerUnit = oldSize > 0 ? r4(oldCost / oldSize) : 0, newPerUnit = newSize > 0 ? r4(newCost / newSize) : 0;
+      out.push({ ingredient_id: ing.id, name: ing.name, unit: ing.unit, order_id: o.id, order_number: o.number, received_date: date, oldSize, oldCost, newSize, newCost, oldPerUnit, newPerUnit,
+        variationPct: oldPerUnit > 0 ? r2(((newPerUnit - oldPerUnit) / oldPerUnit) * 100) : null });
+      break;
+    }
+  }
+  return out.sort((a, b) => Math.abs(b.variationPct ?? 0) - Math.abs(a.variationPct ?? 0) || a.name.localeCompare(b.name));
+}

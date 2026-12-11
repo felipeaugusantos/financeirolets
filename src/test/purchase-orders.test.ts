@@ -50,3 +50,47 @@ describe('ordens de compra', () => {
     expect(newIngredientInput({ ...form, package_cost: '' }, existing)).toHaveProperty('error');
   });
 });
+
+import { purchaseCostProposals, type CostIngredient, type ReceivedOrder } from '@/lib/purchaseOrderRules';
+import { readFileSync } from 'node:fs';
+describe('custo sugerido pelas compras recebidas', () => {
+  const ing = (o: Partial<CostIngredient> = {}): CostIngredient => ({ id: 'f', name: 'Farinha', unit: 'g', kind: 'ingrediente', package_size: 1000, package_cost: 5, ...o });
+  const po = (id: string, received_at: string | null, cost: number, o: { packages?: number; quantity?: number; ingredient_id?: string } = {}): ReceivedOrder =>
+    ({ id, number: `OC-${id}`, received_at, purchase_order_items: [{ ingredient_id: o.ingredient_id ?? 'f', packages: o.packages ?? 10, quantity: o.quantity ?? 10000, package_cost: cost }] });
+
+  it('sugere o preço da compra recebida quando difere do custo cadastrado', () => {
+    const [p] = purchaseCostProposals([ing()], [po('1', '2026-12-05T10:00:00Z', 6)]);
+    expect(p).toMatchObject({ ingredient_id: 'f', order_id: '1', received_date: '2026-12-05', oldCost: 5, newCost: 6, newSize: 1000, oldPerUnit: 0.005, newPerUnit: 0.006, variationPct: 20 });
+  });
+  it('usa só a compra mais recente do ingrediente', () => {
+    const list = purchaseCostProposals([ing()], [po('1', '2026-11-01T10:00:00Z', 4), po('2', '2026-12-05T10:00:00Z', 7)]);
+    expect(list).toHaveLength(1);
+    expect(list[0].order_id).toBe('2');
+  });
+  it('não repete a ordem já aplicada ou mantida, nem cai para uma compra mais antiga', () => {
+    expect(purchaseCostProposals([ing({ last_purchase_order_id: '2' })], [po('1', '2026-11-01T10:00:00Z', 4), po('2', '2026-12-05T10:00:00Z', 7)])).toEqual([]);
+  });
+  it('respeita uma atualização de custo mais nova que a compra', () => {
+    expect(purchaseCostProposals([ing({ last_purchase_date: '2026-12-10' })], [po('1', '2026-12-05T10:00:00Z', 7)])).toEqual([]);
+  });
+  it('não sugere quando nada muda, sem preço, sem recebimento, preparo ou ordem de outro insumo', () => {
+    expect(purchaseCostProposals([ing()], [po('1', '2026-12-05T10:00:00Z', 5)])).toEqual([]);
+    expect(purchaseCostProposals([ing()], [po('1', '2026-12-05T10:00:00Z', 0)])).toEqual([]);
+    expect(purchaseCostProposals([ing()], [po('1', null, 9)])).toEqual([]);
+    expect(purchaseCostProposals([ing({ kind: 'preparo' })], [po('1', '2026-12-05T10:00:00Z', 9)])).toEqual([]);
+    expect(purchaseCostProposals([ing()], [po('1', '2026-12-05T10:00:00Z', 9, { ingredient_id: 'outro' })])).toEqual([]);
+  });
+  it('tamanho de embalagem diferente muda o custo por medida, não só o preço', () => {
+    const [p] = purchaseCostProposals([ing()], [po('1', '2026-12-05T10:00:00Z', 5, { packages: 4, quantity: 8000 })]);
+    expect(p).toMatchObject({ newSize: 2000, newCost: 5, oldPerUnit: 0.005, newPerUnit: 0.0025, variationPct: -50 });
+  });
+  it('ordena pela maior variação', () => {
+    const list = purchaseCostProposals([ing({ id: 'a', name: 'A' }), ing({ id: 'b', name: 'B' })], [po('1', '2026-12-05T10:00:00Z', 5.5, { ingredient_id: 'a' }), po('2', '2026-12-05T11:00:00Z', 8, { ingredient_id: 'b' })]);
+    expect(list.map(p => p.name)).toEqual(['B', 'A']);
+  });
+  it('a migração só adiciona o controle da ordem aplicada', () => {
+    const sql = readFileSync('drizzle/migrations/0033_ingredient_cost_from_purchase_order.sql', 'utf8').replace(/--.*$/gm, '');
+    expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS last_purchase_order_id uuid REFERENCES public\.purchase_orders\(id\)/);
+    expect(sql).not.toMatch(/\b(UPDATE|INSERT|DELETE|DROP)\b/i);
+  });
+});

@@ -232,6 +232,13 @@
       "when": 1797123944543,
       "tag": "0032_channel_fee_rates",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797210344543,
+      "tag": "0033_ingredient_cost_from_purchase_order",
+      "breakpoints": true
     }
   ]
 }
