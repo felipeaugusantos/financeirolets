@@ -3321,6 +3321,7 @@ export type Database = {
         Args: { p_qty: Json; p_step: string; p_transfer: string }
         Returns: undefined
       }
+      apply_bulk_prices: { Args: { p: Json }; Returns: number }
       apply_pricing_sheet: { Args: { p: Json }; Returns: Json }
       create_transaction_from_card_entry: {
         Args: { p_entry_id: string }

@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { HEALTHY_MARGIN_PCT, expandPreparations, ingredientCostPerUnit, parsePriceInput, recipeCatalog, recipeCost, type Ingredient, type MarginLevel, type PreparationItem, type Recipe } from '@/lib/factoryRules';
 import { PricingSheetImport } from '@/components/factory/PricingSheetImport';
+import { BulkRepriceDialog } from '@/components/factory/BulkRepriceDialog';
 import { PriceHistoryDialog } from '@/components/factory/PriceHistoryDialog';
 import { MarginAlerts } from '@/components/factory/MarginAlerts';
 import { ChannelMarginPanel } from '@/components/factory/ChannelMarginPanel';
@@ -126,6 +127,7 @@ export function PricingPanel({ products, recipes, ingredients, prepItems, onChan
             <SelectContent><SelectItem value="ficha">Com ficha técnica</SelectItem><SelectItem value="todos">Todos</SelectItem></SelectContent></Select></div>
         <div><Label htmlFor="preco-margem">Margem desejada da fábrica (%)</Label><Input id="preco-margem" className="w-44" inputMode="decimal" placeholder="ex.: 35" value={targetMarginText} onChange={e => setParam('margem', e.target.value)} /></div>
         <div><Label htmlFor="preco-cmv">CMV desejado da loja (%)</Label><Input id="preco-cmv" className="w-44" inputMode="decimal" placeholder="ex.: 25" value={targetCmvText} onChange={e => setParam('cmv', e.target.value)} /></div>
+        <BulkRepriceDialog rows={pool.map(r => ({ product: r.product, recipeUnitCost: r.recipeUnitCost, category: categoryKey(r.product.flavor_type) }))} categories={categories} defaultMargin={targetMarginText} defaultCmv={targetCmvText} defaultCategory={category} onChanged={onChanged} />
         <PricingSheetImport ingredients={ingredients} preparationItems={prepItems} products={products} recipes={recipes} onChanged={onChanged} />
       </div>
 

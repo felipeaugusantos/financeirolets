@@ -55,8 +55,8 @@ describe('dbErrorHint', () => {
 describe('SQL 17 (precificação para o SQL Editor)', () => {
   const dir = 'scripts/producao/17-precificacao';
   const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-  it('tem as partes 17a a 17e, em ordem, cada uma apontando para uma migração que existe', () => {
-    expect(files.map(f => f.slice(0, 3))).toEqual(['17a', '17b', '17c', '17d', '17e']);
+  it('tem as partes 17a a 17f, em ordem, cada uma apontando para uma migração que existe', () => {
+    expect(files.map(f => f.slice(0, 3))).toEqual(['17a', '17b', '17c', '17d', '17e', '17f']);
     const migs = new Set(readdirSync('drizzle/migrations'));
     for (const f of files) {
       const ref = readFileSync(`${dir}/${f}`, 'utf8').match(/drizzle\/migrations\/(\S+\.sql)/)?.[1];

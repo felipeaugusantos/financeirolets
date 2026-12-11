@@ -36,8 +36,8 @@ describe('Painel de precificação', () => {
     expect(pricingRow({ ...kinder, packageCost: null, factory_price: null })).toMatchObject({ factoryCost: null, storeCost: null, cmvPct: null });
     expect(pricingRow({ ...kinder, price: 0 })).toMatchObject({ cmvPct: null, storeProfit: null });
   });
-  it('preço sugerido: margem de 30% na Floresta Negra pede R$ 4,63; CMV de 25% no Kinder pede R$ 22,35', () => {
-    expect(priceForMargin(3.2419, 30)).toBe(4.63);
+  it('preço sugerido: margem de 30% na Floresta Negra pede R$ 4,64 (centavo para cima, 4,63 daria 29,98%); CMV de 25% no Kinder pede R$ 22,35', () => {
+    expect(priceForMargin(3.2419, 30)).toBe(4.64);
     expect(priceForCmv(5.5875, 25)).toBe(22.35);
     expect(priceForMargin(3.2419, 100)).toBeNull();
     expect(priceForMargin(null, 30)).toBeNull();
@@ -128,5 +128,49 @@ describe('avisos de margem que piorou', () => {
     const sql = readFileSync('drizzle/migrations/0037_pricing_baselines.sql', 'utf8');
     expect(sql).toMatch(/GRANT SELECT, INSERT, UPDATE ON public\.pricing_baselines TO authenticated;/);
     expect(sql).not.toMatch(/GRANT[^;]*(DELETE)[^;]*pricing_baselines TO authenticated|GRANT[^;]*\banon\b/);
+  });
+});
+
+import { repricePlan, roundRetailPrice } from '@/lib/pricingRules';
+
+describe('Reajuste em lote por margem', () => {
+  it('preço de balcão arredonda sempre para cima: final ,90 ou ,00/,50', () => {
+    expect(roundRetailPrice(14.23, 'final90')).toBe(14.9);
+    expect(roundRetailPrice(13.9, 'final90')).toBe(13.9);
+    expect(roundRetailPrice(13.91, 'final90')).toBe(14.9);
+    expect(roundRetailPrice(14.23, 'meio')).toBe(14.5);
+    expect(roundRetailPrice(14.5, 'meio')).toBe(14.5);
+    expect(roundRetailPrice(14.51, 'meio')).toBe(15);
+    expect(roundRetailPrice(14.23, 'exato')).toBe(14.23);
+  });
+  it('só fábrica: preço pela margem desejada em centavos exatos, sem arredondamento comercial, e balcão intocado', () => {
+    const r = repricePlan(florestaNegra, { scope: 'fabrica', marginPct: 35, cmvPct: 25, ending: 'final90' });
+    expect(r.factory).toEqual({ from: 4.26, to: 4.99 });
+    expect(r.price).toBeNull();
+    expect(r.after.price).toBe(16.9);
+    expect(r.after.factoryMarginPct).toBe(35.03);
+  });
+  it('só loja: balcão pelo CMV desejado sobre o preço da fábrica atual, com final comercial', () => {
+    const r = repricePlan(kinder, { scope: 'loja', marginPct: 35, cmvPct: 30, ending: 'final90' });
+    expect(r.factory).toBeNull();
+    expect(r.price).toEqual({ from: 15.9, to: 18.9 });
+    expect(r.after.cmvPct).toBeLessThanOrEqual(30);
+  });
+  it('ambos: o balcão é calculado em cadeia, já sobre o novo preço da fábrica', () => {
+    const r = repricePlan(florestaNegra, { scope: 'ambos', marginPct: 35, cmvPct: 25, ending: 'exato' });
+    expect(r.factory?.to).toBe(4.99);
+    expect(r.after.storeCost).toBe(5.5186);
+    expect(r.price).toEqual({ from: 16.9, to: 22.08 });
+    expect(r.after.cmvPct).toBeLessThanOrEqual(25);
+  });
+  it('o preço sugerido sobe ao centavo para nunca ficar abaixo do alvo', () => {
+    const r = repricePlan({ ...florestaNegra, packageCost: 2.8737, transport_pack_cost: 0.0763 }, { scope: 'fabrica', marginPct: 35, cmvPct: 25, ending: 'exato' });
+    expect(r.factory?.to).toBe(4.54);
+    expect(r.after.factoryMarginPct).toBeGreaterThanOrEqual(35);
+  });
+  it('preço que já está no alvo não entra como alteração; sem custo da ficha nada é sugerido', () => {
+    expect(repricePlan({ ...florestaNegra, factory_price: 4.99 }, { scope: 'fabrica', marginPct: 35, cmvPct: 25, ending: 'exato' }).factory).toBeNull();
+    const semFicha = repricePlan({ ...florestaNegra, packageCost: null, factory_price: null }, { scope: 'ambos', marginPct: 35, cmvPct: 25, ending: 'final90' });
+    expect([semFicha.noCost, semFicha.factory, semFicha.price]).toEqual([true, null, null]);
   });
 });

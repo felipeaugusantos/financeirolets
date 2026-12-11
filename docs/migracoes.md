@@ -38,4 +38,4 @@ Não movi nem apaguei nada: o que já foi aplicado em produção não deve ser r
 
 ## Precificação (0031–0033, 0037 e 0038): se a tela acusar tabela inexistente
 
-Se uma tela mostrar "Could not find the table ... in the schema cache", a migração drizzle ainda não chegou ao banco. Rode as partes de `scripts/producao/17-precificacao/` (17a histórico de preços, 17b taxas por canal, 17c custo pela compra, 17d referência de margens, 17e perda do preparo) no SQL Editor, em qualquer ordem, e recarregue a página. São idempotentes: pode rodar de novo sem efeito.
+Se uma tela mostrar "Could not find the table ... in the schema cache", a migração drizzle ainda não chegou ao banco. Rode as partes de `scripts/producao/17-precificacao/` (17a histórico de preços, 17b taxas por canal, 17c custo pela compra, 17d referência de margens, 17e perda do preparo, 17f reajuste em lote) no SQL Editor, em qualquer ordem, e recarregue a página. São idempotentes: pode rodar de novo sem efeito.

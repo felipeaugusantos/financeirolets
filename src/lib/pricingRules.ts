@@ -3,6 +3,8 @@ import { marginLevel, type MarginLevel } from './factoryRules';
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const r4 = (v: number) => Math.round(v * 10000) / 10000;
+/** Centavo para cima (com folga para o erro de ponto flutuante): o preço sugerido nunca fica abaixo do alvo. */
+const ceil2 = (v: number) => Math.ceil(Math.round(v * 1e6) / 1e4) / 100;
 const n = (v: unknown) => Number(v) || 0;
 
 /** Faixas da margem da fábrica ao vender para as lojas: saudável a partir de 35%, atenção a partir de 30%. */
@@ -56,12 +58,12 @@ export function pricingRow(p: PricingInput) {
 }
 export type PricingRow = ReturnType<typeof pricingRow>;
 
-/** Preço que entrega a margem desejada sobre o preço: custo ÷ (1 − margem). */
+/** Preço que entrega a margem desejada sobre o preço: custo ÷ (1 − margem), no centavo para cima. */
 export const priceForMargin = (cost: number | null, marginPct: number) =>
-  cost !== null && cost > 0 && marginPct >= 0 && marginPct < 100 ? r2(cost / (1 - marginPct / 100)) : null;
-/** Preço de balcão que deixa o custo na vitrine no CMV desejado: custo ÷ CMV. */
+  cost !== null && cost > 0 && marginPct >= 0 && marginPct < 100 ? ceil2(cost / (1 - marginPct / 100)) : null;
+/** Preço de balcão que deixa o custo na vitrine no CMV desejado: custo ÷ CMV, no centavo para cima. */
 export const priceForCmv = (storeCost: number | null, cmvPct: number) =>
-  storeCost !== null && storeCost > 0 && cmvPct > 0 && cmvPct <= 100 ? r2(storeCost / (cmvPct / 100)) : null;
+  storeCost !== null && storeCost > 0 && cmvPct > 0 && cmvPct <= 100 ? ceil2(storeCost / (cmvPct / 100)) : null;
 
 /** Médias simples do cardápio: só entram produtos com o número calculado. */
 export function pricingSummary(rows: PricingRow[]) {
@@ -142,4 +144,37 @@ export function marginAlerts(current: Pick<PricingRow, 'factoryMarginPct' | 'sto
   check('fabrica', baseline.factory_margin_pct === null ? null : Number(baseline.factory_margin_pct), current.factoryMarginPct, factoryMarginLevel);
   check('loja', baseline.store_margin_pct === null ? null : Number(baseline.store_margin_pct), current.storeMarginPct, marginLevel);
   return out;
+}
+
+/** Reajuste em lote: o que reajustar e o final comercial do preço de balcão. */
+export type RepriceScope = 'fabrica' | 'loja' | 'ambos';
+export type RetailEnding = 'exato' | 'final90' | 'meio';
+export interface RepriceOptions { scope: RepriceScope; marginPct: number; cmvPct: number; ending: RetailEnding }
+
+/** Final comercial do preço de balcão, sempre para cima (o CMV nunca passa do desejado): ,90 ou ,00/,50. Não se aplica ao preço da fábrica. */
+export function roundRetailPrice(value: number, ending: RetailEnding) {
+  const cents = Math.round(value * 100);
+  if (ending === 'final90') return (Math.max(0, Math.ceil((cents - 90) / 100)) * 100 + 90) / 100;
+  if (ending === 'meio') return (Math.ceil(cents / 50) * 50) / 100;
+  return cents / 100;
+}
+
+/**
+ * Reajuste de um produto pelos alvos: preço da fábrica pela margem desejada (centavos exatos) e preço de balcão pelo CMV desejado
+ * (com final comercial). Em 'ambos' o balcão é calculado em cadeia, já sobre o novo preço da fábrica.
+ * `factory` e `price` só vêm quando o valor muda; sem custo da ficha nada é sugerido.
+ */
+export function repricePlan(p: PricingInput, o: RepriceOptions) {
+  const before = pricingRow(p);
+  const factoryTo = o.scope === 'loja' ? null : priceForMargin(before.factoryCost, o.marginPct);
+  const chained = pricingRow({ ...p, factory_price: factoryTo ?? p.factory_price });
+  const raw = o.scope === 'fabrica' ? null : priceForCmv(chained.storeCost, o.cmvPct);
+  const priceTo = raw === null ? null : roundRetailPrice(raw, o.ending);
+  return {
+    before,
+    after: pricingRow({ ...p, factory_price: factoryTo ?? p.factory_price, price: priceTo ?? p.price }),
+    factory: factoryTo !== null && factoryTo !== before.factoryPrice ? { from: before.factoryPrice, to: factoryTo } : null,
+    price: priceTo !== null && priceTo !== before.price ? { from: before.price, to: priceTo } : null,
+    noCost: before.factoryCost === null,
+  };
 }
