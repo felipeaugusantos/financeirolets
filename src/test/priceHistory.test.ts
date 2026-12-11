@@ -73,3 +73,23 @@ describe('SQL 17 (precificação para o SQL Editor)', () => {
     expect(s).toContain("NOTIFY pgrst, 'reload schema'");
   });
 });
+
+describe('relatório de alterações de preço', async () => {
+  const { filterHistory, historySummary, SYSTEM_USER } = await import('@/lib/priceHistory');
+  const row = (o: Partial<import('@/lib/priceHistory').PricingHistoryRow>) => ({ id: 'x', entity: 'produto' as const, entity_id: 'p1', field: 'price', old_value: 10, new_value: 12, changed_by: 'u1', changed_at: '2026-12-01T10:00:00Z', ...o });
+  const rows = [row({ id: 'a' }), row({ id: 'b', entity_id: 'p2', field: 'factory_price', old_value: 5, new_value: 4, changed_by: null }), row({ id: 'c', entity: 'ingrediente', entity_id: 'i1', field: 'package_cost', old_value: null, new_value: 8, changed_by: 'u2' })];
+  const names: Record<string, string> = { p1: 'Cookie Pistache', p2: 'Brownie', i1: 'Açúcar' };
+  const nameOf = (r: { entity_id: string }) => names[r.entity_id];
+
+  it('filtra por campo, por quem alterou e pelo nome sem acento', () => {
+    expect(filterHistory(rows, { field: 'factory_price' }, nameOf).map(r => r.id)).toEqual(['b']);
+    expect(filterHistory(rows, { user: 'u1' }, nameOf).map(r => r.id)).toEqual(['a']);
+    expect(filterHistory(rows, { user: SYSTEM_USER }, nameOf).map(r => r.id)).toEqual(['b']);
+    expect(filterHistory(rows, { search: 'acucar' }, nameOf).map(r => r.id)).toEqual(['c']);
+    expect(filterHistory(rows, {}, nameOf)).toHaveLength(3);
+  });
+
+  it('conta alterações, itens, aumentos e reduções; valor antigo vazio não é aumento', () => {
+    expect(historySummary(rows)).toEqual({ changes: 3, items: 3, up: 1, down: 1 });
+  });
+});

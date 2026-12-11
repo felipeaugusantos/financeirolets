@@ -27,3 +27,30 @@ export function dbErrorHint(message: string, script: string): string {
     ? `A tabela ainda não existe no banco. Rode o script ${script} (scripts/producao/17-precificacao) no SQL Editor do Supabase e recarregue a página.`
     : message;
 }
+
+export const pricingEntityLabel = (entity: PricingEntity) => (entity === 'ingrediente' ? 'Ingrediente' : 'Produto');
+
+export interface HistoryFilter { field?: string; user?: string; search?: string }
+/** Chave usada no filtro "Quem" para alterações sem pessoa identificada (rotinas do sistema). */
+export const SYSTEM_USER = 'sistema';
+
+/** Filtra o relatório por campo alterado, por quem alterou e por parte do nome do item (sem diferenciar maiúsculas ou acentos). */
+export function filterHistory(rows: PricingHistoryRow[], filter: HistoryFilter, nameOf: (row: PricingHistoryRow) => string): PricingHistoryRow[] {
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const q = norm(filter.search ?? '');
+  return rows.filter(r =>
+    (!filter.field || r.field === filter.field)
+    && (!filter.user || (r.changed_by ?? SYSTEM_USER) === filter.user)
+    && (!q || norm(nameOf(r)).includes(q)));
+}
+
+/** Totais do relatório: alterações, itens distintos e quantas subiram ou caíram (valor anterior vazio não conta como alta nem queda). */
+export function historySummary(rows: PricingHistoryRow[]) {
+  let up = 0, down = 0;
+  for (const r of rows) {
+    if (r.old_value === null || r.new_value === null) continue;
+    if (Number(r.new_value) > Number(r.old_value)) up++;
+    else if (Number(r.new_value) < Number(r.old_value)) down++;
+  }
+  return { changes: rows.length, items: new Set(rows.map(r => `${r.entity}:${r.entity_id}`)).size, up, down };
+}

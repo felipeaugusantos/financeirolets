@@ -15,6 +15,7 @@ export const operationAreas: OperationArea[] = [
       { key: 'bases', label: 'Massas e recheios' },
       { key: 'fichas', label: 'Fichas técnicas' },
       { key: 'precificacao', label: 'Precificação & margens' },
+      { key: 'alteracoes-preco', label: 'Alterações de preço' },
       { key: 'produtos', label: 'Produtos' },
     ],
   },
