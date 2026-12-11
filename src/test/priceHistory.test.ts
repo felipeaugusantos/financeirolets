@@ -56,7 +56,7 @@ describe('SQL 17 (precificação para o SQL Editor)', () => {
   const dir = 'scripts/producao/17-precificacao';
   const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
   it('tem uma parte para cada migração 0031 em diante, em ordem', () => {
-    expect(files.map(f => f.slice(0, 3))).toEqual(['17a', '17b', '17c', '17d']);
+    expect(files.map(f => f.slice(0, 3))).toEqual(['17a', '17b', '17c', '17d', '17e']);
     const migs = readdirSync('drizzle/migrations').filter(f => /^003[1-9]_.*\.sql$/.test(f));
     expect(migs).toHaveLength(files.length);
   });

@@ -85,7 +85,7 @@ export default function Factory() {
   const fail = (e: { message: string } | null) => { if (e) toast({ title: 'Não foi possível salvar', description: e.message, variant: 'destructive' }); return !e; };
   const load = useCallback(async () => {
     const [i, p, u, r, pi] = await Promise.all([
-      supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date,last_purchase_order_id,kind,min_stock').eq('active', true).order('name'),
+      supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date,last_purchase_order_id,loss_pct,kind,min_stock').eq('active', true).order('name'),
       supabase.from('crm_products').select('id,name,code,cookies_per_package,price,flavor_type,factory_price,transport_pack_cost,store_finish_cost,store_pack_cost').eq('active', true).order('name'),
       supabase.from('units').select('id,name').eq('active', true).order('name'),
       supabase.from('factory_recipes').select('id,product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(id,ingredient_id,quantity)'),
