@@ -246,6 +246,20 @@
       "when": 1797210344544,
       "tag": "0034_reload_schema_after_pricing_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797210344545,
+      "tag": "0035_kaikin_usage_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797210344546,
+      "tag": "0036_save_and_delete_transaction_atomic",
+      "breakpoints": true
     }
   ]
 }

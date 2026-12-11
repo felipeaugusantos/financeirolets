@@ -2183,6 +2183,28 @@ export type Database = {
         }
         Relationships: []
       }
+      kaikin_usage: {
+        Row: {
+          bucket: string
+          used: number
+          user_id: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          used?: number
+          user_id: string
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          used?: number
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       ofx_import_rules: {
         Row: {
           account_id: string | null
@@ -3310,6 +3332,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_transactions_with_allocations: {
+        Args: { p_allocations?: Json; p_rows: Json }
+        Returns: string[]
+      }
       crm_can_access: {
         Args: { p_owner: string; p_unit: string }
         Returns: boolean
@@ -3465,6 +3491,10 @@ export type Database = {
         }
         Returns: Json
       }
+      delete_transaction_with_children: {
+        Args: { p_id: string }
+        Returns: Json
+      }
       generate_recurring_transactions: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3478,6 +3508,10 @@ export type Database = {
         Returns: boolean
       }
       is_period_closed: { Args: { _d: string }; Returns: boolean }
+      kaikin_consume: {
+        Args: { p_per_day: number; p_per_minute: number }
+        Returns: Json
+      }
       log_reconciliation_fix: {
         Args: { _new_data: Json; _old_data: Json; _record_id: string }
         Returns: string
@@ -3500,6 +3534,10 @@ export type Database = {
       unlink_statement_entries: {
         Args: { p_entry_ids: string[] }
         Returns: Json
+      }
+      update_transaction_with_allocations: {
+        Args: { p_allocations?: Json; p_id: string; p_patch: Json }
+        Returns: undefined
       }
     }
     Enums: {
