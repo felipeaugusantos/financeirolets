@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { HEALTHY_MARGIN_PCT, expandPreparations, ingredientCostPerUnit, parsePriceInput, recipeCatalog, recipeCost, type Ingredient, type MarginLevel, type PreparationItem, type Recipe } from '@/lib/factoryRules';
 import { PricingSheetImport } from '@/components/factory/PricingSheetImport';
 import { PriceHistoryDialog } from '@/components/factory/PriceHistoryDialog';
+import { MarginAlerts } from '@/components/factory/MarginAlerts';
 import { ChannelMarginPanel } from '@/components/factory/ChannelMarginPanel';
 import { FACTORY_HEALTHY_MARGIN_PCT, FACTORY_MIN_MARGIN_PCT, parseUnitCostInput, priceForCmv, priceForMargin, pricingRow, pricingSummary } from '@/lib/pricingRules';
 
@@ -105,6 +106,8 @@ export function PricingPanel({ products, recipes, ingredients, prepItems, onChan
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">Da compra do insumo ao preço de balcão em uma tela só. Mude um preço e veja na hora a margem da fábrica e o CMV da loja. Nada aqui gera lançamento financeiro.</p>
+
+      <MarginAlerts rows={rows.map(r => ({ id: r.product.id, name: r.product.name, calc: r.calc }))} onSelect={id => setParam('produto', id)} />
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Margem média da fábrica</p><p className="text-lg font-bold">{summary.factoryMarginAvg === null ? '—' : `${num(summary.factoryMarginAvg)}%`}</p><p className="text-xs text-muted-foreground">{summary.factoryPriced} produto(s) com preço da fábrica</p></CardContent></Card>

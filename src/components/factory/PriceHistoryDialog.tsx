@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { isMoneyField, pricingFieldLabel, sortHistory, variationPct, type PricingEntity, type PricingHistoryRow } from '@/lib/priceHistory';
+import { dbErrorHint, isMoneyField, pricingFieldLabel, sortHistory, variationPct, type PricingEntity, type PricingHistoryRow } from '@/lib/priceHistory';
 
 const LIMIT = 100;
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -24,7 +24,7 @@ export function PriceHistoryDialog({ entity, entityId, name }: { entity: Pricing
     void (async () => {
       const { data, error: err } = await supabase.from('pricing_history').select('*').eq('entity', entity).eq('entity_id', entityId).order('changed_at', { ascending: false }).limit(LIMIT);
       if (cancel) return;
-      if (err) { setError(err.message); return; }
+      if (err) { setError(dbErrorHint(err.message, '17a-historico-de-precos.sql')); return; }
       const list = sortHistory((data ?? []) as PricingHistoryRow[]);
       const ids = [...new Set(list.map(r => r.changed_by).filter((v): v is string => !!v))];
       const names = new Map<string, string>();

@@ -119,3 +119,27 @@ export function parsePercentInput(text: string): number | null {
   const v = Number(t.replace(',', '.'));
   return v >= 0 && v <= 100 ? r2(v) : null;
 }
+
+/** Queda mínima de margem (em pontos percentuais) que gera aviso, mesmo sem trocar de faixa. */
+export const MARGIN_DROP_ALERT_PTS = 2;
+export interface MarginBaseline { factory_margin_pct: number | null; store_margin_pct: number | null }
+export interface MarginAlert { scope: 'fabrica' | 'loja'; from: number; to: number; dropPts: number; levelFrom: MarginLevel; levelTo: MarginLevel }
+const LEVEL_RANK: Record<MarginLevel, number> = { baixa: 0, atencao: 1, boa: 2 };
+
+/**
+ * Avisos de margem que piorou desde a última revisão: queda de {MARGIN_DROP_ALERT_PTS} pontos ou mais, ou mudança para uma faixa pior.
+ * Compara a margem da fábrica e a da loja com a referência salva; sem referência ou sem margem atual não há aviso.
+ */
+export function marginAlerts(current: Pick<PricingRow, 'factoryMarginPct' | 'storeMarginPct'>, baseline: MarginBaseline | undefined): MarginAlert[] {
+  if (!baseline) return [];
+  const out: MarginAlert[] = [];
+  const check = (scope: 'fabrica' | 'loja', from: number | null, to: number | null, level: (pct: number) => MarginLevel) => {
+    if (from === null || to === null) return;
+    const dropPts = r2(from - to);
+    const levelFrom = level(Number(from)), levelTo = level(to);
+    if (dropPts >= MARGIN_DROP_ALERT_PTS || LEVEL_RANK[levelTo] < LEVEL_RANK[levelFrom]) out.push({ scope, from: Number(from), to, dropPts, levelFrom, levelTo });
+  };
+  check('fabrica', baseline.factory_margin_pct === null ? null : Number(baseline.factory_margin_pct), current.factoryMarginPct, factoryMarginLevel);
+  check('loja', baseline.store_margin_pct === null ? null : Number(baseline.store_margin_pct), current.storeMarginPct, marginLevel);
+  return out;
+}

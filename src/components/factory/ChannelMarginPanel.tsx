@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { SALES_CHANNELS, channelFeesPct, channelMargin, parsePercentInput, priceForChannelMargin, type ChannelRates, type SalesChannelKey } from '@/lib/pricingRules';
 import type { MarginLevel } from '@/lib/factoryRules';
+import { dbErrorHint } from '@/lib/priceHistory';
 
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const num = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
@@ -32,7 +33,7 @@ export function ChannelMarginPanel({ products }: { products: ChannelProduct[] })
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('channel_fee_rates').select('*');
-    if (error) { toast({ title: 'Não foi possível carregar as taxas dos canais', description: error.message, variant: 'destructive' }); return; }
+    if (error) { toast({ title: 'Não foi possível carregar as taxas dos canais', description: dbErrorHint(error.message, '17b-taxas-por-canal.sql'), variant: 'destructive' }); return; }
     setRates(prev => { const next = { ...prev }; (data ?? []).forEach(r => { next[r.channel as SalesChannelKey] = { commission_pct: Number(r.commission_pct), payment_fee_pct: Number(r.payment_fee_pct), tax_pct: Number(r.tax_pct) }; }); return next; });
     setLoaded(true);
   }, [toast]);

@@ -100,3 +100,33 @@ describe('migração 0032 (taxas por canal)', () => {
     expect(update).toContain("'admin'"); expect(update).toContain("'financeiro'"); expect(update).not.toContain('gerente_unidade');
   });
 });
+
+import { marginAlerts, MARGIN_DROP_ALERT_PTS } from '@/lib/pricingRules';
+describe('avisos de margem que piorou', () => {
+  const base = { factory_margin_pct: 40, store_margin_pct: 62 };
+  it('sem referência não há aviso', () => { expect(marginAlerts({ factoryMarginPct: 10, storeMarginPct: 10 }, undefined)).toEqual([]); });
+  it('avisa a queda de 2 pontos ou mais', () => {
+    expect(MARGIN_DROP_ALERT_PTS).toBe(2);
+    const a = marginAlerts({ factoryMarginPct: 37.5, storeMarginPct: 62 }, base);
+    expect(a).toEqual([{ scope: 'fabrica', from: 40, to: 37.5, dropPts: 2.5, levelFrom: 'boa', levelTo: 'boa' }]);
+  });
+  it('queda pequena sem trocar de faixa não avisa; melhora também não', () => {
+    expect(marginAlerts({ factoryMarginPct: 39, storeMarginPct: 61 }, base)).toEqual([]);
+    expect(marginAlerts({ factoryMarginPct: 45, storeMarginPct: 70 }, base)).toEqual([]);
+  });
+  it('trocar para uma faixa pior avisa mesmo com queda de 1 ponto', () => {
+    // loja: 60,5% (boa) → 59,5% (atenção)
+    const a = marginAlerts({ factoryMarginPct: 40, storeMarginPct: 59.5 }, { factory_margin_pct: 40, store_margin_pct: 60.5 });
+    expect(a).toHaveLength(1);
+    expect(a[0]).toMatchObject({ scope: 'loja', levelFrom: 'boa', levelTo: 'atencao', dropPts: 1 });
+  });
+  it('margem ausente (hoje ou na referência) não gera aviso', () => {
+    expect(marginAlerts({ factoryMarginPct: null, storeMarginPct: null }, base)).toEqual([]);
+    expect(marginAlerts({ factoryMarginPct: 10, storeMarginPct: 10 }, { factory_margin_pct: null, store_margin_pct: null })).toEqual([]);
+  });
+  it('a migração 0034 só deixa admin, financeiro e gerente gravarem a referência', () => {
+    const sql = readFileSync('drizzle/migrations/0034_pricing_baselines.sql', 'utf8');
+    expect(sql).toMatch(/GRANT SELECT, INSERT, UPDATE ON public\.pricing_baselines TO authenticated;/);
+    expect(sql).not.toMatch(/GRANT[^;]*(DELETE)[^;]*pricing_baselines TO authenticated|GRANT[^;]*\banon\b/);
+  });
+});

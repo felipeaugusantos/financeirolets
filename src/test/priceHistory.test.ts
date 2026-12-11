@@ -41,3 +41,32 @@ describe('migração 0031 (histórico de preços)', () => {
     for (const col of ['package_cost', 'package_size', 'price', 'factory_price', 'transport_pack_cost', 'store_finish_cost', 'store_pack_cost']) expect(sql).toContain(`'${col}'`);
   });
 });
+
+import { dbErrorHint } from '@/lib/priceHistory';
+import { readdirSync } from 'node:fs';
+describe('dbErrorHint', () => {
+  it('orienta quando a tabela não existe no banco', () => {
+    expect(dbErrorHint("Could not find the table 'public.channel_fee_rates' in the schema cache", '17b-taxas-por-canal.sql')).toContain('17b-taxas-por-canal.sql');
+    expect(dbErrorHint('relation "x" does not exist', '17a.sql')).toContain('SQL Editor');
+  });
+  it('outros erros seguem como vieram', () => { expect(dbErrorHint('permission denied', '17a.sql')).toBe('permission denied'); });
+});
+
+describe('SQL 17 (precificação para o SQL Editor)', () => {
+  const dir = 'scripts/producao/17-precificacao';
+  const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
+  it('tem uma parte para cada migração 0031 em diante, em ordem', () => {
+    expect(files.map(f => f.slice(0, 3))).toEqual(['17a', '17b', '17c', '17d']);
+    const migs = readdirSync('drizzle/migrations').filter(f => /^003[1-9]_.*\.sql$/.test(f));
+    expect(migs).toHaveLength(files.length);
+  });
+  it.each(files)('%s é idempotente e sem acesso anônimo', f => {
+    const s = readFileSync(`${dir}/${f}`, 'utf8');
+    expect(s).not.toMatch(/CREATE TABLE (?!IF NOT EXISTS)/);
+    expect(s).not.toMatch(/CREATE (UNIQUE )?INDEX (?!IF NOT EXISTS)/);
+    for (const [, name, table] of s.matchAll(/CREATE POLICY ("[^"]+"|\w+) ON (public\.\w+)/g)) expect(s).toContain(`DROP POLICY IF EXISTS ${name} ON ${table};`);
+    for (const [, name, table] of s.matchAll(/CREATE TRIGGER (\w+) [\w ,]+? ON (public\.\w+)/g)) expect(s).toContain(`DROP TRIGGER IF EXISTS ${name} ON ${table};`);
+    expect(s).not.toMatch(/GRANT[^;]*\banon\b/);
+    expect(s).toContain("NOTIFY pgrst, 'reload schema'");
+  });
+});

@@ -20,3 +20,10 @@ export function variationPct(oldValue: number | null, newValue: number | null): 
 /** Mais recentes primeiro; empate de horário mantém a ordem recebida. */
 export const sortHistory = (rows: PricingHistoryRow[]) =>
   [...rows].sort((a, b) => b.changed_at.localeCompare(a.changed_at));
+
+/** Quando a tabela ainda não existe no banco (migração não aplicada), explica o que fazer em vez de só repetir o erro técnico. */
+export function dbErrorHint(message: string, script: string): string {
+  return /schema cache|does not exist|could not find the table/i.test(message)
+    ? `A tabela ainda não existe no banco. Rode o script ${script} (scripts/producao/17-precificacao) no SQL Editor do Supabase e recarregue a página.`
+    : message;
+}
