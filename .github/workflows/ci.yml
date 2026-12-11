@@ -50,7 +50,7 @@ jobs:
       - name: Typecheck da edge function kaikin (strict, sem Deno)
         run: bunx tsc -p supabase/functions/_check/tsconfig.json
 
-  # Garante que supabase/migrations reproduz o schema num banco vazio (pega migração quebrada ou fora de ordem).
+  # Garante que supabase/migrations + base da fábrica + drizzle/migrations reproduzem o schema num banco vazio (pega migração quebrada ou fora de ordem).
   migrations-replay:
     runs-on: ubuntu-latest
     services:

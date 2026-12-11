@@ -1,5 +1,6 @@
 // Ficha técnica, sugestão de produção e custo de pedidos. Só planejamento: não lança no financeiro.
-export interface Ingredient { id: string; name: string; unit: string; package_size: number; package_cost: number }
+/** cost_issue: o custo do preparo não é confiável (ciclo, profundidade acima do limite ou componente ausente/sem tamanho); preenchido por withPreparationCosts. */
+export interface Ingredient { id: string; name: string; unit: string; package_size: number; package_cost: number; cost_issue?: boolean }
 export interface RecipeItem { ingredient_id: string; quantity: number }
 export interface Recipe { product_id: string; yield_units: number; items: RecipeItem[]; labor_cost?: number; overhead_cost?: number; loss_pct?: number }
 export interface Forecast { unit_id: string; product_id: string; quantity: number }
@@ -121,7 +122,8 @@ export type RecipeStatus = 'pronta' | 'incompleta' | 'sem_ficha';
 export function recipeStatus(recipe: Recipe | undefined, ingredients: Ingredient[]): RecipeStatus {
   if (!recipe) return 'sem_ficha';
   const ids = new Set(ingredients.map(i => i.id));
-  return recipe.items.length && recipe.items.every(it => Number(it.quantity) > 0 && ids.has(it.ingredient_id)) ? 'pronta' : 'incompleta';
+  const withIssue = new Set(ingredients.filter(i => i.cost_issue).map(i => i.id));
+  return recipe.items.length && recipe.items.every(it => Number(it.quantity) > 0 && ids.has(it.ingredient_id) && !withIssue.has(it.ingredient_id)) ? 'pronta' : 'incompleta';
 }
 
 export interface CatalogProduct { id: string; name: string; code?: string | null; cookies_per_package: number; price: number }
@@ -159,18 +161,29 @@ export function withPreparationCosts<T extends Ingredient>(ingredients: T[], ite
   const byId = new Map(ingredients.map(i => [i.id, i]));
   const byPrep = new Map<string, PreparationItem[]>();
   items.forEach(it => byPrep.set(it.preparation_id, [...(byPrep.get(it.preparation_id) ?? []), it]));
-  const batchCost = (id: string, depth: number): number => {
+  // Custo da batelada + se algum ponto do caminho é inválido: ciclo, profundidade acima do limite, componente ausente ou sem tamanho.
+  const batchCost = (id: string, depth: number, path: Set<string>): { cost: number; bad: boolean } => {
     const ing = byId.get(id);
-    if (!ing) return 0;
+    if (!ing) return { cost: 0, bad: true };
     const parts = byPrep.get(id);
-    if (!parts) return Number(ing.package_cost);
-    if (depth >= MAX_PREPARATION_DEPTH) return 0;
-    return parts.reduce((s, p) => {
+    if (!parts) return { cost: Number(ing.package_cost), bad: false };
+    if (depth >= MAX_PREPARATION_DEPTH || path.has(id)) return { cost: 0, bad: true };
+    const next = new Set(path).add(id);
+    let bad = false;
+    const cost = parts.reduce((sum, p) => {
       const part = byId.get(p.ingredient_id);
-      return s + (part && Number(part.package_size) > 0 ? (batchCost(part.id, depth + 1) / Number(part.package_size)) * Number(p.quantity) : 0);
+      if (!part || !(Number(part.package_size) > 0)) { bad = true; return sum; }
+      const sub = batchCost(part.id, depth + 1, next);
+      if (sub.bad) bad = true;
+      return sum + (sub.cost / Number(part.package_size)) * Number(p.quantity);
     }, 0);
+    return { cost, bad };
   };
-  return ingredients.map(i => (byPrep.has(i.id) ? { ...i, package_cost: r4(batchCost(i.id, 0)) } : i));
+  return ingredients.map(i => {
+    if (!byPrep.has(i.id)) return i;
+    const { cost, bad } = batchCost(i.id, 0, new Set());
+    return { ...i, package_cost: r4(cost), cost_issue: bad };
+  });
 }
 
 /**
@@ -196,9 +209,11 @@ export function expandPreparations(items: RecipeItem[], ingredients: Ingredient[
 export function preparationSummary(preparation: Ingredient, items: PreparationItem[], ingredients: Ingredient[]) {
   const mine = items.filter(it => it.preparation_id === preparation.id);
   const ids = new Set(ingredients.map(i => i.id));
-  const batchCost = withPreparationCosts(ingredients, items).find(i => i.id === preparation.id)?.package_cost ?? 0;
+  const costed = withPreparationCosts(ingredients, items).find(i => i.id === preparation.id);
+  const batchCost = costed?.package_cost ?? 0;
   const batch = Number(preparation.package_size);
   const perUnit = batch > 0 && mine.length ? batchCost / batch : 0;
   return { items: mine.length, batchCost: r2(mine.length ? batchCost : 0), perUnit, perThousand: r2(perUnit * 1000),
-    complete: mine.length > 0 && mine.every(it => Number(it.quantity) > 0 && ids.has(it.ingredient_id)) };
+    costIssue: !!costed?.cost_issue,
+    complete: mine.length > 0 && !costed?.cost_issue && mine.every(it => Number(it.quantity) > 0 && ids.has(it.ingredient_id)) };
 }

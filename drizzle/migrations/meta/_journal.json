@@ -218,6 +218,13 @@
       "when": 1796951144543,
       "tag": "0030_pricing_sheet_import",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797037544543,
+      "tag": "0031_pricing_history",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,7 @@ Estado em 12/11/2026. O SQL chega ao banco por **três canais**; nenhum deles re
 | Canal | O que é | Como chega ao banco |
 |---|---|---|
 | `supabase/migrations/` (40 arquivos) | Histórico principal. Até `20260924…` gerado pelo Lovable; de `20261002…` em diante escrito à mão (RPCs atômicas, dashboard, iFood, Bradesco, cota do Kaikin). | Aplicado pelo Lovable Cloud |
-| `drizzle/migrations/` (0000–0009) | CRM, fábrica e repasses do iFood. `drizzle/legacy-migrations/` guarda o histórico antigo sem alteração (reaplicar blocos já aplicados bloqueia migrações aditivas; ver `AGENTS.md`). | `drizzle-kit` (`drizzle.config.ts`) |
+| `drizzle/migrations/` (0000–0031) | CRM, fábrica e repasses do iFood. `drizzle/legacy-migrations/` guarda o histórico antigo sem alteração (reaplicar blocos já aplicados bloqueia migrações aditivas; ver `AGENTS.md`). | `drizzle-kit` (`drizzle.config.ts`) |
 | `scripts/producao/` | Entrega manual para o SQL Editor do Supabase, em partes pequenas (o editor falha com função grande). Idempotente. | Colado à mão em produção |
 
 ## Relação entre os canais
@@ -18,17 +18,14 @@ Estado em 12/11/2026. O SQL chega ao banco por **três canais**; nenhum deles re
 
 ## Verificação automática
 
-- **CI `migrations-replay`**: aplica `supabase/migrations` em ordem num Postgres vazio com o stub do Supabase (`scripts/testes-sql/replay-migrations.sh`). Hoje as 40 passam. Rodar local: ver `scripts/testes-sql/README.md`.
+- **CI `migrations-replay`**: num Postgres vazio com o stub do Supabase (`scripts/testes-sql/replay-migrations.sh`), aplica `supabase/migrations`, depois a base da fábrica (`scripts/producao/14-crm-fabrica/14d-fabrica-base.sql`) e por fim `drizzle/migrations`. Hoje as 40 + 32 passam. Rodar local: ver `scripts/testes-sql/README.md`.
 - **`migrationsDrift.test.ts`**: cópias idênticas, nomes/prefixos únicos e `_journal.json` do drizzle coerente com os arquivos.
 
-## Lacuna conhecida: o schema não se reconstrói só pelo repositório
+## Lacuna conhecida: a base da fábrica não está em migração
 
-Aplicando `supabase/migrations` e depois `drizzle/migrations` num banco vazio, três migrações drizzle falham:
+`crm_products`, `factory_ingredients`, `factory_recipes`, `factory_recipe_items` e `factory_forecasts` só são criadas em `scripts/producao/14-crm-fabrica/14d-fabrica-base.sql` (manual, reconstruído a partir de `types.ts`) e não constam em `drizzle/schema.ts`. Sem elas, `drizzle/migrations` `0005`, `0007` e `0009` (e as seguintes que as referenciam) falham em banco vazio.
 
-- `0005_crm_order_items` e `0009_factory_batches`: `public.crm_products` não existe.
-- `0007_ingredient_purchase_link`: `public.factory_ingredients` não existe.
-
-`crm_products`, `factory_ingredients`, `factory_recipes`, `factory_recipe_items` e `factory_forecasts` só são criadas em `scripts/producao/14-crm-fabrica/14d-fabrica-base.sql` (manual) e não constam em `drizzle/schema.ts`. Ou seja, um clone novo (por exemplo, homologação) não sai do repositório sozinho.
+Para o CI cobrir tudo, o replay aplica o `14d` (idempotente) entre `supabase/migrations` e `drizzle/migrations`. Isso valida que o conjunto aplica em ordem, mas o `14d` é uma reconstrução: pode diferir do schema real de produção. O stub também cria a publicação `supabase_realtime` exigida pela `0010`.
 
 ## Caminho recomendado (precisa de decisão e de acesso ao banco)
 
@@ -36,5 +33,5 @@ Não movi nem apaguei nada: o que já foi aplicado em produção não deve ser r
 
 1. Tirar um `pg_dump --schema-only` de produção e conferir o que existe de fato contra os três canais.
 2. Declarar as tabelas faltantes (`crm_products`, `factory_*`) em `drizzle/schema.ts` e numa migração `IF NOT EXISTS` que rode **antes** de `0005`, sem alterar o que já existe em produção.
-3. Definir uma ordem única de aplicação (supabase → drizzle) e estendê-la ao job `migrations-replay`.
+3. ~~Definir uma ordem única de aplicação (supabase → base da fábrica → drizzle) e estendê-la ao job `migrations-replay`.~~ Feito; falta trocar o `14d` por uma migração própria (passo 2).
 4. Só então aposentar `scripts/producao`, mantendo-o como cópia gerada se o SQL Editor continuar sendo usado.

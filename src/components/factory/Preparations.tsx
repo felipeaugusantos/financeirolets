@@ -79,6 +79,7 @@ export function Preparations({ ingredients, items, onChanged }: Props) {
 
       {selected && summary && <div className="space-y-3">
         <div><h2 className="font-heading text-lg font-semibold">Composição de {selected.name}</h2><p className="text-sm text-muted-foreground">Quantidade de cada insumo em uma batelada de {num(Number(selected.package_size))} {selected.unit}.</p></div>
+        {summary.costIssue && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-sm text-destructive">O custo desta batelada não é confiável: há um insumo ausente ou sem tamanho de embalagem, ou os preparos se referem uns aos outros em ciclo (ou em mais de 5 níveis). Fichas que usam este preparo ficam incompletas até corrigir.</p>}
         <div className="flex flex-wrap gap-3">
           <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo da batelada</p><p className="text-lg font-bold">{money(summary.batchCost)}</p></CardContent></Card>
           {bigUnit(selected.unit) && <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo por {bigUnit(selected.unit)}</p><p className="text-lg font-bold">{money(summary.perThousand)}</p></CardContent></Card>}
