@@ -2344,6 +2344,45 @@ export type Database = {
         }
         Relationships: []
       }
+      pricing_baselines: {
+        Row: {
+          factory_cost: number | null
+          factory_margin_pct: number | null
+          product_id: string
+          reviewed_at: string
+          reviewed_by: string | null
+          store_cost: number | null
+          store_margin_pct: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          factory_cost?: number | null
+          factory_margin_pct?: number | null
+          product_id: string
+          reviewed_at?: string
+          reviewed_by?: string | null
+          store_cost?: number | null
+          store_margin_pct?: number | null
+        }
+        Update: {
+          factory_cost?: number | null
+          factory_margin_pct?: number | null
+          product_id?: string
+          reviewed_at?: string
+          reviewed_by?: string | null
+          store_cost?: number | null
+          store_margin_pct?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_baselines_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "crm_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pricing_history: {
         Row: {
           changed_at: string
