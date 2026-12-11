@@ -2306,6 +2306,31 @@ export type Database = {
         }
         Relationships: []
       }
+      pricing_sheet_links: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          sheet_key: string
+          target_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          sheet_key: string
+          target_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          sheet_key?: string
+          target_id?: string
+        }
+        Relationships: []
+      }
       product_stock_movements: {
         Row: {
           batch_id: string | null
@@ -3160,6 +3185,7 @@ export type Database = {
         Args: { p_qty: Json; p_step: string; p_transfer: string }
         Returns: undefined
       }
+      apply_pricing_sheet: { Args: { p: Json }; Returns: Json }
       create_transaction_from_card_entry: {
         Args: { p_entry_id: string }
         Returns: string

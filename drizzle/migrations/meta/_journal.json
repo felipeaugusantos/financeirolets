@@ -211,6 +211,13 @@
       "when": 1796950650967,
       "tag": "0029_product_pricing_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796951144543,
+      "tag": "0030_pricing_sheet_import",
+      "breakpoints": true
     }
   ]
 }

@@ -11,6 +11,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { HEALTHY_MARGIN_PCT, expandPreparations, ingredientCostPerUnit, parsePriceInput, recipeCatalog, recipeCost, type Ingredient, type MarginLevel, type PreparationItem, type Recipe } from '@/lib/factoryRules';
+import { PricingSheetImport } from '@/components/factory/PricingSheetImport';
 import { FACTORY_HEALTHY_MARGIN_PCT, FACTORY_MIN_MARGIN_PCT, parseUnitCostInput, priceForCmv, priceForMargin, pricingRow, pricingSummary } from '@/lib/pricingRules';
 
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
@@ -120,6 +121,7 @@ export function PricingPanel({ products, recipes, ingredients, prepItems, onChan
             <SelectContent><SelectItem value="ficha">Com ficha técnica</SelectItem><SelectItem value="todos">Todos</SelectItem></SelectContent></Select></div>
         <div><Label htmlFor="preco-margem">Margem desejada da fábrica (%)</Label><Input id="preco-margem" className="w-44" inputMode="decimal" placeholder="ex.: 35" value={targetMarginText} onChange={e => setParam('margem', e.target.value)} /></div>
         <div><Label htmlFor="preco-cmv">CMV desejado da loja (%)</Label><Input id="preco-cmv" className="w-44" inputMode="decimal" placeholder="ex.: 25" value={targetCmvText} onChange={e => setParam('cmv', e.target.value)} /></div>
+        <PricingSheetImport ingredients={ingredients} preparationItems={prepItems} products={products} recipes={recipes} onChanged={onChanged} />
       </div>
 
       <div className="overflow-x-auto rounded-2xl border">
