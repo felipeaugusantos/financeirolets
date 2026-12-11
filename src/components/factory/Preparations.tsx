@@ -45,6 +45,12 @@ export function Preparations({ ingredients, items, onChanged }: Props) {
     if (size === null) { invalid(input, p.package_size, 'Rendimento'); return; }
     if (size !== Number(p.package_size)) done((await supabase.from('factory_ingredients').update({ package_size: size }).eq('id', p.id)).error);
   };
+  const saveLoss = async (p: IngredientRow, input: HTMLInputElement) => {
+    const text = input.value.replace('%', '').replace(/\s/g, '').replace(',', '.');
+    const loss = text === '' ? 0 : /^\d+(\.\d+)?$/.test(text) ? Number(text) : null;
+    if (loss === null || loss >= 100) { input.value = String(p.loss_pct ?? 0).replace('.', ','); toast({ title: 'Perda inválida', description: 'Digite um percentual de 0 a menos de 100, por exemplo 6,5. O valor anterior foi mantido.', variant: 'destructive' }); return; }
+    if (loss !== Number(p.loss_pct ?? 0)) done((await supabase.from('factory_ingredients').update({ loss_pct: loss }).eq('id', p.id)).error);
+  };
   const archive = async (p: IngredientRow) => { done((await supabase.from('factory_ingredients').update({ active: false }).eq('id', p.id)).error); };
   const addItem = async (ingredient_id: string) => { if (selected) done((await supabase.from('factory_preparation_items').insert({ preparation_id: selected.id, ingredient_id, quantity: 0 })).error); };
   const saveQty = async (it: ItemRow, input: HTMLInputElement) => {
@@ -66,10 +72,11 @@ export function Preparations({ ingredients, items, onChanged }: Props) {
         <Button mutation onClick={() => void add()}><Plus className="mr-1 h-4 w-4" />Adicionar</Button>
       </div>}
       {!preparations.length ? <p className="text-sm text-muted-foreground">Nenhuma massa ou recheio cadastrado.</p> : <div className="overflow-x-auto"><Table>
-        <TableHeader><TableRow><TableHead>Massa ou recheio</TableHead><TableHead className="text-right">Rendimento da batelada</TableHead><TableHead className="text-right">Insumos</TableHead><TableHead className="text-right">Custo da batelada</TableHead><TableHead className="text-right">Custo por kg</TableHead><TableHead className="text-right">Custo por medida</TableHead><TableHead /></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>Massa ou recheio</TableHead><TableHead className="text-right">Rendimento da batelada</TableHead><TableHead className="text-right">Perda</TableHead><TableHead className="text-right">Insumos</TableHead><TableHead className="text-right">Custo da batelada</TableHead><TableHead className="text-right">Custo por kg</TableHead><TableHead className="text-right">Custo por medida</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>{preparations.map(p => { const s = preparationSummary(p, items, ingredients); const big = bigUnit(p.unit); return <TableRow key={p.id} data-state={selected?.id === p.id ? 'selected' : undefined}>
           <TableCell><button type="button" className="text-left font-medium text-primary underline-offset-2 hover:underline" onClick={() => select(p.id)}>{p.name}</button>{!s.complete && <Badge variant="outline" className="ml-2">Incompleta</Badge>}</TableCell>
           <TableCell className="text-right"><span className="inline-flex items-center justify-end gap-1"><Input readOnly={readOnly} key={p.id + p.package_size} className="w-28 text-right" inputMode="decimal" aria-label={`Rendimento da batelada de ${p.name}`} defaultValue={p.package_size} onBlur={readOnly ? undefined : (e => void saveYield(p, e.target))} /><span className="text-xs text-muted-foreground">{p.unit}</span></span></TableCell>
+          <TableCell className="text-right"><span className="inline-flex items-center justify-end gap-1"><Input readOnly={readOnly} key={p.id + (p.loss_pct ?? 0)} className="w-20 text-right" inputMode="decimal" aria-label={`Perda da batelada de ${p.name}`} defaultValue={String(p.loss_pct ?? 0).replace('.', ',')} onBlur={readOnly ? undefined : (e => void saveLoss(p, e.target))} /><span className="text-xs text-muted-foreground">%</span></span></TableCell>
           <TableCell className="text-right">{s.items}</TableCell>
           <TableCell className="text-right">{money(s.batchCost)}</TableCell>
           <TableCell className="text-right">{big ? money(s.perThousand) : '—'}</TableCell>
@@ -78,7 +85,7 @@ export function Preparations({ ingredients, items, onChanged }: Props) {
         </TableRow>; })}</TableBody></Table></div>}
 
       {selected && summary && <div className="space-y-3">
-        <div><h2 className="font-heading text-lg font-semibold">Composição de {selected.name}</h2><p className="text-sm text-muted-foreground">Quantidade de cada insumo em uma batelada de {num(Number(selected.package_size))} {selected.unit}.</p></div>
+        <div><h2 className="font-heading text-lg font-semibold">Composição de {selected.name}</h2><p className="text-sm text-muted-foreground">Quantidade de cada insumo em uma batelada de {num(Number(selected.package_size))} {selected.unit}{summary.lossPct > 0 && <>, com perda de {num(summary.lossPct)}%: rendem {num(summary.goodYield)} {selected.unit} aproveitáveis e o custo por {selected.unit} usa só esse rendimento</>}.</p></div>
         {summary.costIssue && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-sm text-destructive">O custo desta batelada não é confiável: há um insumo ausente ou sem tamanho de embalagem, ou os preparos se referem uns aos outros em ciclo (ou em mais de 5 níveis). Fichas que usam este preparo ficam incompletas até corrigir.</p>}
         <div className="flex flex-wrap gap-3">
           <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo da batelada</p><p className="text-lg font-bold">{money(summary.batchCost)}</p></CardContent></Card>

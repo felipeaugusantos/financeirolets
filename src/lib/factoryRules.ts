@@ -1,6 +1,6 @@
 // Ficha técnica, sugestão de produção e custo de pedidos. Só planejamento: não lança no financeiro.
-/** cost_issue: o custo do preparo não é confiável (ciclo, profundidade acima do limite ou componente ausente/sem tamanho); preenchido por withPreparationCosts. */
-export interface Ingredient { id: string; name: string; unit: string; package_size: number; package_cost: number; cost_issue?: boolean }
+/** loss_pct: perda esperada da batelada de um preparo (%); o rendimento aproveitável é package_size × (1 − perda). cost_issue: o custo do preparo não é confiável (ciclo, profundidade acima do limite ou componente ausente/sem tamanho); preenchido por withPreparationCosts. */
+export interface Ingredient { id: string; name: string; unit: string; package_size: number; package_cost: number; cost_issue?: boolean; loss_pct?: number }
 export interface RecipeItem { ingredient_id: string; quantity: number }
 export interface Recipe { product_id: string; yield_units: number; items: RecipeItem[]; labor_cost?: number; overhead_cost?: number; loss_pct?: number }
 export interface Forecast { unit_id: string; product_id: string; quantity: number }
@@ -152,6 +152,10 @@ export function recipeCopy(source: Recipe) {
 
 export interface PreparationItem { preparation_id: string; ingredient_id: string; quantity: number }
 const MAX_PREPARATION_DEPTH = 5;
+/** Perda do preparo limitada a 0–99%: 100% ou mais zeraria o rendimento aproveitável. */
+const prepLoss = (i?: { loss_pct?: number }) => Math.min(Math.max(Number(i?.loss_pct ?? 0) || 0, 0), 99);
+/** Rendimento aproveitável da batelada de um preparo: tamanho × (1 − perda). */
+export const preparationGoodYield = (i: { package_size: number; loss_pct?: number }) => Number(i.package_size) * (1 - prepLoss(i) / 100);
 
 /**
  * Preparos (massas e recheios): o custo da batelada é sempre a soma dos insumos que a compõem, nunca um valor digitado.
@@ -175,14 +179,16 @@ export function withPreparationCosts<T extends Ingredient>(ingredients: T[], ite
       if (!part || !(Number(part.package_size) > 0)) { bad = true; return sum; }
       const sub = batchCost(part.id, depth + 1, next);
       if (sub.bad) bad = true;
-      return sum + (sub.cost / Number(part.package_size)) * Number(p.quantity);
+      // Um preparo dentro de outro rende só a parte aproveitável da batelada dele.
+      return sum + (sub.cost / (byPrep.has(part.id) ? preparationGoodYield(part) : Number(part.package_size))) * Number(p.quantity);
     }, 0);
     return { cost, bad };
   };
   return ingredients.map(i => {
     if (!byPrep.has(i.id)) return i;
     const { cost, bad } = batchCost(i.id, 0, new Set());
-    return { ...i, package_cost: r4(cost), cost_issue: bad };
+    // O custo da batelada se divide só pelo rendimento aproveitável: package_cost embute a perda, e o custo por medida (custo ÷ tamanho) fica certo.
+    return { ...i, package_cost: r4(cost / (1 - prepLoss(i) / 100)), cost_issue: bad };
   });
 }
 
@@ -197,7 +203,8 @@ export function expandPreparations(items: RecipeItem[], ingredients: Ingredient[
   const out = new Map<string, number>();
   const add = (id: string, quantity: number, depth: number) => {
     const parts = byPrep.get(id);
-    const batch = Number(byId.get(id)?.package_size);
+    const prep = byId.get(id);
+    const batch = prep ? (parts ? preparationGoodYield(prep) : Number(prep.package_size)) : 0;
     if (!parts || !(batch > 0) || depth >= MAX_PREPARATION_DEPTH) { out.set(id, (out.get(id) ?? 0) + quantity); return; }
     parts.forEach(p => add(p.ingredient_id, (quantity * Number(p.quantity)) / batch, depth + 1));
   };
@@ -210,10 +217,13 @@ export function preparationSummary(preparation: Ingredient, items: PreparationIt
   const mine = items.filter(it => it.preparation_id === preparation.id);
   const ids = new Set(ingredients.map(i => i.id));
   const costed = withPreparationCosts(ingredients, items).find(i => i.id === preparation.id);
-  const batchCost = costed?.package_cost ?? 0;
+  const loss = prepLoss(preparation);
+  // Custo da batelada = soma dos insumos (package_cost já embute a perda).
+  const batchCost = (costed?.package_cost ?? 0) * (1 - loss / 100);
   const batch = Number(preparation.package_size);
-  const perUnit = batch > 0 && mine.length ? batchCost / batch : 0;
+  const perUnit = batch > 0 && mine.length ? batchCost / (batch * (1 - loss / 100)) : 0;
   return { items: mine.length, batchCost: r2(mine.length ? batchCost : 0), perUnit, perThousand: r2(perUnit * 1000),
+    lossPct: loss, goodYield: r2(batch * (1 - loss / 100)),
     costIssue: !!costed?.cost_issue,
     complete: mine.length > 0 && !costed?.cost_issue && mine.every(it => Number(it.quantity) > 0 && ids.has(it.ingredient_id)) };
 }

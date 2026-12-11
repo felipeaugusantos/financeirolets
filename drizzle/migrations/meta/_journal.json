@@ -260,6 +260,20 @@
       "when": 1797210344546,
       "tag": "0036_save_and_delete_transaction_atomic",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797210344547,
+      "tag": "0037_pricing_baselines",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797210344548,
+      "tag": "0038_preparation_loss",
+      "breakpoints": true
     }
   ]
 }

@@ -198,3 +198,45 @@ describe('Preparos com custo não confiável', () => {
     expect(recipeStatus(prodRecipe('p2'), out)).toBe('incompleta');
   });
 });
+
+import { preparationGoodYield, expandPreparations } from '@/lib/factoryRules';
+describe('perda do preparo', () => {
+  // Massa: 10 kg de insumos a R$ 100 no total → batelada de 1000 g.
+  const base: Ingredient[] = [
+    { id: 'a', name: 'Insumo', unit: 'g', package_size: 1000, package_cost: 100 },
+    { id: 'massa', name: 'Massa', unit: 'g', package_size: 1000, package_cost: 0 },
+  ];
+  const parts = [{ preparation_id: 'massa', ingredient_id: 'a', quantity: 1000 }];
+  const withLoss = (loss: number) => base.map(i => (i.id === 'massa' ? { ...i, loss_pct: loss } : i));
+
+  it('sem perda nada muda', () => {
+    const m = withPreparationCosts(withLoss(0), parts).find(i => i.id === 'massa')!;
+    expect(m.package_cost).toBe(100);
+    expect(preparationSummary(m, parts, withLoss(0))).toMatchObject({ batchCost: 100, perUnit: 0.1, lossPct: 0, goodYield: 1000 });
+  });
+  it('perda de 20% divide o custo só pelo rendimento aproveitável', () => {
+    const list = withLoss(20);
+    const m = withPreparationCosts(list, parts).find(i => i.id === 'massa')!;
+    expect(m.package_cost).toBe(125); // custo por medida = 125 ÷ 1000 = 0,125 (antes 0,10)
+    expect(preparationGoodYield(m)).toBe(800);
+    const s = preparationSummary(list[1], parts, list);
+    expect(s).toMatchObject({ batchCost: 100, perUnit: 0.125, lossPct: 20, goodYield: 800 });
+    expect(recipeCost({ product_id: 'x', yield_units: 1, items: [{ ingredient_id: 'massa', quantity: 100 }] }, withPreparationCosts(list, parts)).total).toBe(12.5);
+  });
+  it('a lista de compras e o estoque consomem mais insumo por grama aproveitável', () => {
+    const out = expandPreparations([{ ingredient_id: 'massa', quantity: 800 }], withLoss(20), parts);
+    expect(out).toEqual([{ ingredient_id: 'a', quantity: 1000 }]); // 800 g aproveitáveis = batelada inteira de insumos
+    expect(expandPreparations([{ ingredient_id: 'massa', quantity: 800 }], withLoss(0), parts)).toEqual([{ ingredient_id: 'a', quantity: 800 }]);
+  });
+  it('preparo dentro de outro respeita a perda do interno', () => {
+    const items = [...parts, { preparation_id: 'bolo', ingredient_id: 'massa', quantity: 500 }];
+    const list: Ingredient[] = [...withLoss(20), { id: 'bolo', name: 'Bolo', unit: 'g', package_size: 500, package_cost: 0 }];
+    const bolo = withPreparationCosts(list, items).find(i => i.id === 'bolo')!;
+    expect(bolo.package_cost).toBe(62.5); // 500 g de massa × R$ 0,125/g
+    expect(expandPreparations([{ ingredient_id: 'bolo', quantity: 500 }], list, items)).toEqual([{ ingredient_id: 'a', quantity: 625 }]);
+  });
+  it('perda fora de 0–99% é limitada: nunca zera o rendimento', () => {
+    expect(preparationGoodYield({ package_size: 1000, loss_pct: 150 })).toBeCloseTo(10, 6);
+    expect(preparationGoodYield({ package_size: 1000, loss_pct: -5 })).toBe(1000);
+  });
+});

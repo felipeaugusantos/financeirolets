@@ -27,7 +27,7 @@ export function OrderItemsDialog({ orderId, locked, onClose, onSaved }: Props) {
     const [p, r, i, it, pi] = await Promise.all([
       supabase.from('crm_products').select('id,name,price,cookies_per_package,package').eq('active', true).order('name'),
       supabase.from('factory_recipes').select('product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(ingredient_id,quantity)'),
-      supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost'),
+      supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,loss_pct'),
       supabase.from('crm_order_items').select('*').eq('order_id', orderId).order('created_at'),
       supabase.from('factory_preparation_items').select('preparation_id,ingredient_id,quantity'),
     ]);

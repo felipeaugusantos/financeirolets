@@ -41,3 +41,35 @@ describe('migração 0031 (histórico de preços)', () => {
     for (const col of ['package_cost', 'package_size', 'price', 'factory_price', 'transport_pack_cost', 'store_finish_cost', 'store_pack_cost']) expect(sql).toContain(`'${col}'`);
   });
 });
+
+import { dbErrorHint } from '@/lib/priceHistory';
+import { readdirSync } from 'node:fs';
+describe('dbErrorHint', () => {
+  it('orienta quando a tabela não existe no banco', () => {
+    expect(dbErrorHint("Could not find the table 'public.channel_fee_rates' in the schema cache", '17b-taxas-por-canal.sql')).toContain('17b-taxas-por-canal.sql');
+    expect(dbErrorHint('relation "x" does not exist', '17a.sql')).toContain('SQL Editor');
+  });
+  it('outros erros seguem como vieram', () => { expect(dbErrorHint('permission denied', '17a.sql')).toBe('permission denied'); });
+});
+
+describe('SQL 17 (precificação para o SQL Editor)', () => {
+  const dir = 'scripts/producao/17-precificacao';
+  const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
+  it('tem as partes 17a a 17e, em ordem, cada uma apontando para uma migração que existe', () => {
+    expect(files.map(f => f.slice(0, 3))).toEqual(['17a', '17b', '17c', '17d', '17e']);
+    const migs = new Set(readdirSync('drizzle/migrations'));
+    for (const f of files) {
+      const ref = readFileSync(`${dir}/${f}`, 'utf8').match(/drizzle\/migrations\/(\S+\.sql)/)?.[1];
+      expect(ref && migs.has(ref), `${f} -> ${ref}`).toBe(true);
+    }
+  });
+  it.each(files)('%s é idempotente e sem acesso anônimo', f => {
+    const s = readFileSync(`${dir}/${f}`, 'utf8');
+    expect(s).not.toMatch(/CREATE TABLE (?!IF NOT EXISTS)/);
+    expect(s).not.toMatch(/CREATE (UNIQUE )?INDEX (?!IF NOT EXISTS)/);
+    for (const [, name, table] of s.matchAll(/CREATE POLICY ("[^"]+"|\w+) ON (public\.\w+)/g)) expect(s).toContain(`DROP POLICY IF EXISTS ${name} ON ${table};`);
+    for (const [, name, table] of s.matchAll(/CREATE TRIGGER (\w+) [\w ,]+? ON (public\.\w+)/g)) expect(s).toContain(`DROP TRIGGER IF EXISTS ${name} ON ${table};`);
+    expect(s).not.toMatch(/GRANT[^;]*\banon\b/);
+    expect(s).toContain("NOTIFY pgrst, 'reload schema'");
+  });
+});

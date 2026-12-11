@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { purchaseCostProposals, type CostIngredient, type CostProposal, type ReceivedOrder } from '@/lib/purchaseOrderRules';
+import { dbErrorHint } from '@/lib/priceHistory';
 
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtDate = (d: string) => d.split('-').reverse().join('/');
@@ -21,7 +22,7 @@ export function PurchaseCostProposals({ ingredients, onChanged }: { ingredients:
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('purchase_orders').select('id,number,received_at,purchase_order_items(ingredient_id,packages,quantity,package_cost)')
       .eq('status', 'recebida').not('received_at', 'is', null).order('received_at', { ascending: false }).limit(200);
-    if (error) { toast({ title: 'Não foi possível carregar as compras recebidas', description: error.message, variant: 'destructive' }); return; }
+    if (error) { toast({ title: 'Não foi possível carregar as compras recebidas', description: dbErrorHint(error.message, '17c-custo-pela-compra.sql'), variant: 'destructive' }); return; }
     setOrders((data ?? []) as ReceivedOrder[]);
   }, [toast]);
   useEffect(() => { void load(); }, [load]);
