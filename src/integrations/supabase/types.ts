@@ -661,34 +661,6 @@ export type Database = {
           },
         ]
       }
-      channel_fee_rates: {
-        Row: {
-          channel: string
-          commission_pct: number
-          payment_fee_pct: number
-          tax_pct: number
-          updated_at: string
-          updated_by: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          channel: string
-          commission_pct?: number
-          payment_fee_pct?: number
-          tax_pct?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          channel?: string
-          commission_pct?: number
-          payment_fee_pct?: number
-          tax_pct?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: []
-      }
       closed_periods: {
         Row: {
           closed_at: string
@@ -1583,7 +1555,6 @@ export type Database = {
           id: string
           kind: string
           last_purchase_date: string | null
-          last_purchase_order_id: string | null
           last_purchase_tx_id: string | null
           min_stock: number
           name: string
@@ -1599,7 +1570,6 @@ export type Database = {
           id?: string
           kind?: string
           last_purchase_date?: string | null
-          last_purchase_order_id?: string | null
           last_purchase_tx_id?: string | null
           min_stock?: number
           name: string
@@ -1614,7 +1584,6 @@ export type Database = {
           id?: string
           kind?: string
           last_purchase_date?: string | null
-          last_purchase_order_id?: string | null
           last_purchase_tx_id?: string | null
           min_stock?: number
           name?: string
@@ -1624,13 +1593,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "factory_ingredients_last_purchase_order_id_fkey"
-            columns: ["last_purchase_order_id"]
-            isOneToOne: false
-            referencedRelation: "purchase_orders"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "factory_ingredients_last_purchase_tx_id_fkey"
             columns: ["last_purchase_tx_id"]
@@ -2341,40 +2303,6 @@ export type Database = {
           pix_key_type?: string | null
           type?: Database["public"]["Enums"]["partner_type"]
           updated_at?: string
-        }
-        Relationships: []
-      }
-      pricing_history: {
-        Row: {
-          changed_at: string
-          changed_by: string | null
-          entity: string
-          entity_id: string
-          field: string
-          id: string
-          new_value: number | null
-          old_value: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          changed_at?: string
-          changed_by?: string | null
-          entity: string
-          entity_id: string
-          field: string
-          id?: string
-          new_value?: number | null
-          old_value?: number | null
-        }
-        Update: {
-          changed_at?: string
-          changed_by?: string | null
-          entity?: string
-          entity_id?: string
-          field?: string
-          id?: string
-          new_value?: number | null
-          old_value?: number | null
         }
         Relationships: []
       }
