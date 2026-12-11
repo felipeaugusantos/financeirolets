@@ -239,6 +239,13 @@
       "when": 1797210344543,
       "tag": "0033_ingredient_cost_from_purchase_order",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797210344544,
+      "tag": "0034_reload_schema_after_pricing_updates",
+      "breakpoints": true
     }
   ]
 }
