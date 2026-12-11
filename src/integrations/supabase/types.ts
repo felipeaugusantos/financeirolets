@@ -1583,6 +1583,7 @@ export type Database = {
           id: string
           kind: string
           last_purchase_date: string | null
+          last_purchase_order_id: string | null
           last_purchase_tx_id: string | null
           min_stock: number
           name: string
@@ -1598,6 +1599,7 @@ export type Database = {
           id?: string
           kind?: string
           last_purchase_date?: string | null
+          last_purchase_order_id?: string | null
           last_purchase_tx_id?: string | null
           min_stock?: number
           name: string
@@ -1612,6 +1614,7 @@ export type Database = {
           id?: string
           kind?: string
           last_purchase_date?: string | null
+          last_purchase_order_id?: string | null
           last_purchase_tx_id?: string | null
           min_stock?: number
           name?: string
@@ -1621,6 +1624,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "factory_ingredients_last_purchase_order_id_fkey"
+            columns: ["last_purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "factory_ingredients_last_purchase_tx_id_fkey"
             columns: ["last_purchase_tx_id"]

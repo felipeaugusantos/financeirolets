@@ -10,6 +10,7 @@ import { DeliveryCouriers } from '@/components/delivery/DeliveryCouriers';
 import { FactoryBatches } from '@/components/factory/FactoryBatches';
 import { RecipeCatalog } from '@/components/factory/RecipeCatalog';
 import { PurchaseOrders } from '@/components/factory/PurchaseOrders';
+import { PurchaseCostProposals } from '@/components/factory/PurchaseCostProposals';
 import { FactoryStock } from '@/components/factory/FactoryStock';
 import { ProductStock } from '@/components/factory/ProductStock';
 import { StoreTransfers } from '@/components/factory/StoreTransfers';
@@ -27,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import type { CostIngredient } from '@/lib/purchaseOrderRules';
 import { ordersDemand, purchaseToIngredient, ingredientCostPerUnit, parsePriceInput, parsePackageSizeInput, productionPlan, recipeCost, expandPreparations, withPreparationCosts, type Ingredient, type PreparationItem, type Recipe } from '@/lib/factoryRules';
 
 const money = (v: number, d = 2) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: d, maximumFractionDigits: d });
@@ -83,7 +85,7 @@ export default function Factory() {
   const fail = (e: { message: string } | null) => { if (e) toast({ title: 'Não foi possível salvar', description: e.message, variant: 'destructive' }); return !e; };
   const load = useCallback(async () => {
     const [i, p, u, r, pi] = await Promise.all([
-      supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date,kind,min_stock').eq('active', true).order('name'),
+      supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,last_purchase_tx_id,last_purchase_date,last_purchase_order_id,kind,min_stock').eq('active', true).order('name'),
       supabase.from('crm_products').select('id,name,code,cookies_per_package,price,flavor_type,factory_price,transport_pack_cost,store_finish_cost,store_pack_cost').eq('active', true).order('name'),
       supabase.from('units').select('id,name').eq('active', true).order('name'),
       supabase.from('factory_recipes').select('id,product_id,yield_units,labor_cost,overhead_cost,loss_pct,factory_recipe_items(id,ingredient_id,quantity)'),
@@ -187,6 +189,7 @@ export default function Factory() {
         <TabsContent value="compras"><PurchaseOrders ingredients={purchased} onIngredientsChanged={() => void load()} /></TabsContent>
         <TabsContent value="estoque"><FactoryStock ingredients={purchased} onChanged={() => void load()} /></TabsContent>
         <TabsContent value="ingredientes" className="space-y-3">
+          <PurchaseCostProposals ingredients={purchased as unknown as CostIngredient[]} onChanged={() => void load()} />
           <Card className="rounded-2xl"><CardContent className="p-3 text-sm"><p className="text-muted-foreground">Matéria-prima e embalagens no Contas a Pagar neste mês</p><p className="text-lg font-bold">{money(realMonth)}</p><p className="text-xs text-muted-foreground">Use "Pela conta a pagar" para atualizar o custo do ingrediente com o valor real da compra.</p></CardContent></Card>
           <div className="flex flex-wrap items-end gap-2">
             <div><Label>Ingrediente</Label><Input value={newIng.name} onChange={e => setNewIng({ ...newIng, name: e.target.value })} placeholder="Farinha de trigo" /></div>
