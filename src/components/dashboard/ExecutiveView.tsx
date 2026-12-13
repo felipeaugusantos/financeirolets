@@ -36,7 +36,7 @@ function Kpi({ title, value, tone = 'neutral', hint, icon: Icon, children }: {
         <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
       </CardHeader>
       <CardContent className="min-w-0 space-y-1.5">
-        <p className={cn('font-heading text-[15px] font-bold leading-tight tabular-nums whitespace-nowrap sm:text-xl lg:text-2xl', toneClass[tone])}>{value}</p>
+        <p className={cn('font-heading text-[15px] font-bold leading-tight tabular-nums whitespace-nowrap sm:text-xl 2xl:text-2xl', toneClass[tone])}>{value}</p>
         {children}
         <p className="text-[11px] text-muted-foreground">{hint}</p>
       </CardContent>
@@ -116,7 +116,7 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         {!dreReady ? ['EBITDA', 'Ponto de equilíbrio'].map(kpiSkeleton) : !ind ? (
           <Card className="col-span-2 shadow-card rounded-2xl border-border"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível calcular o DRE do período. Use Atualizar para tentar de novo.</CardContent></Card>
         ) : (
