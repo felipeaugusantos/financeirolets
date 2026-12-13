@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Download, Loader2 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { callRpc } from '@/lib/rpc';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -11,48 +9,12 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn, toLocalISODate } from '@/lib/utils';
 import { exportToCsv, csvNumber, csvDate } from '@/lib/exportCsv';
-import { movementValue, type CmvMove } from '@/lib/cmvRules';
-import { addDays, averageTermDays, buildTreasury, cashCycle, stockDays, weeklyRunRate, type SettledRow, type TreasuryBill } from '@/lib/treasury';
+import { averageTermDays, buildTreasury, cashCycle, stockDays, weeklyRunRate } from '@/lib/treasury';
+import { loadTreasury, TREASURY_WEEKS as WEEKS, type TreasuryData } from '@/lib/treasuryLoad';
 
-const WEEKS = 13;
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const days = (v: number | null) => (v === null ? '—' : `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} dias`);
-
-async function fetchAll<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await build(from, from + 999);
-    if (error) throw new Error(error.message);
-    out.push(...((data ?? []) as T[]));
-    if (!data || data.length < 1000) break;
-  }
-  return out;
-}
-
-async function loadTreasury(today: string) {
-  const [balance, bills, settled, moves] = await Promise.all([
-    callRpc<{ movimentacaoCalculada: number | string; saldoInicialTotal: number | string }>('dash_balance', { p_unit: null, p_front: null, p_today: today }),
-    fetchAll<TreasuryBill>((a, b) => supabase.from('transactions').select('type, net_amount, due_date')
-      .in('status', ['pendente', 'agendado']).eq('affects_cashflow', true).not('due_date', 'is', null)
-      .lte('due_date', addDays(today, WEEKS * 7 - 1)).order('id').range(a, b)),
-    // Transferências entre contas próprias não são entrada nem saída do grupo.
-    fetchAll<SettledRow>((a, b) => supabase.from('transactions').select('type, net_amount, competence_date, payment_date')
-      .in('status', ['pago', 'recebido']).eq('affects_cashflow', true).is('internal_transfer_group_id', null)
-      .gte('payment_date', addDays(today, -90)).lt('payment_date', today).order('id').range(a, b)),
-    fetchAll<CmvMove>((a, b) => supabase.from('factory_stock_movements').select('ingredient_id, movement_date, kind, quantity, unit_cost, batch_id')
-      .order('id').range(a, b)),
-  ]);
-  if (balance.error || !balance.data) throw new Error(balance.error?.message ?? 'Saldo indisponível.');
-  const none = new Map<string, number>();
-  const from30 = addDays(today, -30);
-  return {
-    openingBalance: Number(balance.data.movimentacaoCalculada) + Number(balance.data.saldoInicialTotal),
-    bills, settled,
-    stockValue: moves.reduce((s, m) => s + movementValue(m, none), 0),
-    consumption30d: moves.filter(m => m.kind === 'saida' && m.movement_date >= from30).reduce((s, m) => s - movementValue(m, none), 0),
-  };
-}
 
 /** Projeção de caixa das próximas 13 semanas e prazos médios. Só leitura. */
 export default function TreasuryReport({ onBack }: { onBack: () => void }) {
@@ -66,7 +28,7 @@ export default function TreasuryReport({ onBack }: { onBack: () => void }) {
   }, { replace: true });
 
   const today = toLocalISODate(new Date());
-  const [data, setData] = useState<Awaited<ReturnType<typeof loadTreasury>> | null>(null);
+  const [data, setData] = useState<TreasuryData | null>(null);
   const [error, setError] = useState<Error | null>(null);
   // Projeto sem cache de consultas compartilhado: mesma forma de busca dos demais relatórios.
   useEffect(() => {

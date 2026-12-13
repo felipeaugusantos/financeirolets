@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dreIndicators, groupByMonth, monthKeysBetween, monthLabel } from '@/lib/dreInsights';
+import { breakEvenProgress, dreIndicators, groupByMonth, monthKeysBetween, monthLabel } from '@/lib/dreInsights';
 
 const lines = (over: Record<string, number> = {}) => Object.entries({
   '1': 100000, '2': -40000, '3': 60000, '4': -45000, '5': 15000,
@@ -43,5 +43,16 @@ describe('Visão mês a mês', () => {
   });
   it('rotula o mês em português', () => {
     expect(monthLabel('2026-05')).toBe('mai/26');
+  });
+});
+
+describe('breakEvenProgress', () => {
+  it('receita ÷ ponto de equilíbrio', () => {
+    expect(breakEvenProgress({ receita: 100000, breakEven: 75000 })).toBeCloseTo(1.3333, 3);
+    expect(breakEvenProgress({ receita: 30000, breakEven: 75000 })).toBe(0.4);
+  });
+  it('sem despesas fixas já está atingido; sem margem positiva não mede', () => {
+    expect(breakEvenProgress({ receita: 1000, breakEven: 0 })).toBe(1);
+    expect(breakEvenProgress({ receita: 1000, breakEven: null })).toBeNull();
   });
 });

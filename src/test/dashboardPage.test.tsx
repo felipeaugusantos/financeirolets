@@ -14,6 +14,11 @@ vi.mock('recharts', async (orig) => {
   return { ...real, ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div> };
 });
 
+// A aba Executivo tem leituras próprias (DRE, tesouraria, conciliação): aqui só importa quando ela aparece.
+vi.mock('@/components/dashboard/ExecutiveView', () => ({
+  ExecutiveView: (p: { from: string; unitId?: string }) => <div data-testid="visao-executiva">executivo {p.from} {p.unitId ?? 'todas'}</div>,
+}));
+
 import Dashboard from '@/pages/Dashboard';
 
 const base = {
@@ -104,5 +109,25 @@ describe('Dashboard (tela)', () => {
   it('período na URL é aplicado ao título dos gráficos', async () => {
     await mount('/?periodo=last_3_months');
     expect(text()).toContain('Últimos 3 meses');
+  });
+
+  it('abre na aba Operacional; a aba Executivo troca o conteúdo e mantém os filtros', async () => {
+    const unit = '11111111-2222-3333-4444-555555555555';
+    await mount(`/?unidade=${unit}`);
+    expect(document.querySelector('[data-testid="visao-executiva"]')).toBeNull();
+    expect(text()).toContain('Receitas do mês');
+    const tab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent === 'Executivo') as HTMLElement;
+    await act(async () => { tab.click(); });
+    expect(tab.getAttribute('aria-selected')).toBe('true');
+    expect(document.querySelector('[data-testid="visao-executiva"]')!.textContent).toContain(unit);
+    expect(text()).not.toContain('Receitas do mês');
+  });
+
+  it('link com ?visao=executivo abre direto na aba Executivo e Limpar filtros não sai dela', async () => {
+    await mount('/?visao=executivo&periodo=last_3_months');
+    expect(document.querySelector('[data-testid="visao-executiva"]')).not.toBeNull();
+    const clear = Array.from(document.querySelectorAll('button')).find(b => /Limpar filtros/.test(b.textContent ?? ''))!;
+    await act(async () => { clear.click(); });
+    expect(document.querySelector('[data-testid="visao-executiva"]')).not.toBeNull();
   });
 });

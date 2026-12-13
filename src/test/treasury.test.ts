@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { averageTermDays, buildTreasury, cashCycle, stockDays, weeklyRunRate } from '@/lib/treasury';
+import { averageTermDays, buildTreasury, cashCycle, cashRunwayDays, stockDays, weeklyRunRate } from '@/lib/treasury';
 
 const today = '2026-12-10';
 
@@ -69,5 +69,16 @@ describe('médias e prazos', () => {
     expect(cashCycle(20, 15, 28)).toBe(7);
     expect(cashCycle(20, null, 28)).toBe(-8);
     expect(cashCycle(null, 15, 28)).toBeNull();
+  });
+});
+
+describe('cashRunwayDays', () => {
+  it('saldo ÷ saída média diária, em dias inteiros', () => {
+    expect(cashRunwayDays(30000, 7000)).toBe(30); // R$ 1.000 por dia
+    expect(cashRunwayDays(1500, 7000)).toBe(1);
+  });
+  it('saldo negativo dá zero dia; sem saídas no histórico não mede', () => {
+    expect(cashRunwayDays(-500, 7000)).toBe(0);
+    expect(cashRunwayDays(1000, 0)).toBeNull();
   });
 });

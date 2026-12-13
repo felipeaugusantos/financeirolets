@@ -14,9 +14,11 @@ export interface DashboardView {
   includeProvisioned: boolean;
   /** Padrão competência (igual ao DRE); caixa = pela data de pagamento. */
   regime: 'competencia' | 'caixa';
+  /** Aba aberta: rotina do dia a dia (padrão) ou indicadores para diretoria e consultoria. */
+  tab: 'operacional' | 'executivo';
 }
 
-export const DEFAULT_VIEW: DashboardView = { preset: 'current_month', unitId: '', frontId: '', includeProvisioned: false, regime: 'competencia' };
+export const DEFAULT_VIEW: DashboardView = { preset: 'current_month', unitId: '', frontId: '', includeProvisioned: false, regime: 'competencia', tab: 'operacional' };
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,6 +39,7 @@ export function parseView(sp: URLSearchParams): DashboardView {
     frontId: front && UUID.test(front) ? front : '',
     includeProvisioned: sp.get('prov') === '1',
     regime: sp.get('regime') === 'caixa' ? 'caixa' : 'competencia',
+    tab: sp.get('visao') === 'executivo' ? 'executivo' : 'operacional',
   };
 }
 
@@ -52,6 +55,7 @@ export function serializeView(v: DashboardView): URLSearchParams {
   if (v.frontId && v.frontId !== 'all') sp.set('frente', v.frontId);
   if (v.includeProvisioned) sp.set('prov', '1');
   if (v.regime === 'caixa') sp.set('regime', 'caixa');
+  if (v.tab === 'executivo') sp.set('visao', 'executivo');
   return sp;
 }
 

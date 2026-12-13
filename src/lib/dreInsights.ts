@@ -56,6 +56,10 @@ export function dreIndicators(lines: DreValueLine[]): DreIndicators {
   };
 }
 
+/** Quanto do ponto de equilíbrio a receita do período já cobriu (1 = atingido); null quando não há ponto de equilíbrio. */
+export const breakEvenProgress = (ind: Pick<DreIndicators, 'receita' | 'breakEven'>): number | null =>
+  ind.breakEven === null ? null : ind.breakEven > 0 ? ind.receita / ind.breakEven : 1;
+
 /** Meses (YYYY-MM) cobertos pelo período, em ordem. Datas são texto local, sem UTC. */
 export function monthKeysBetween(dateFrom: string, dateTo: string): string[] {
   const [fy, fm] = dateFrom.split('-').map(Number);

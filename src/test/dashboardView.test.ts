@@ -10,7 +10,7 @@ describe('filtros do Dashboard na URL', () => {
   });
 
   it('ida e volta com período personalizado, unidade, frente e provisionados', () => {
-    const v = { preset: 'custom' as const, from: '2026-08-01', to: '2026-09-30', unitId: U, frontId: U.replace('1111', '9999'), includeProvisioned: true, regime: 'caixa' as const };
+    const v = { preset: 'custom' as const, from: '2026-08-01', to: '2026-09-30', unitId: U, frontId: U.replace('1111', '9999'), includeProvisioned: true, regime: 'caixa' as const, tab: 'executivo' as const };
     const back = parseView(serializeView(v));
     expect(back).toEqual(v);
   });
@@ -22,6 +22,12 @@ describe('filtros do Dashboard na URL', () => {
     expect(v.includeProvisioned).toBe(false);
     expect(v.from).toBeUndefined();                   // datas só valem com período personalizado
     expect(parseView(new URLSearchParams('periodo=custom&de=ontem&ate=2026-09-30'))).toMatchObject({ from: undefined, to: '2026-09-30' });
+  });
+
+  it('aba executiva vai para a URL; qualquer outro valor abre a operacional', () => {
+    expect(serializeView({ ...DEFAULT_VIEW, tab: 'executivo' }).toString()).toBe('visao=executivo');
+    expect(parseView(new URLSearchParams('visao=executivo')).tab).toBe('executivo');
+    expect(parseView(new URLSearchParams('visao=outra')).tab).toBe('operacional');
   });
 
   it('"all" do seletor não vai para a URL', () => {

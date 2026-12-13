@@ -94,3 +94,7 @@ export const stockDays = (stockValue: number, consumption30d: number): number | 
 /** Ciclo financeiro = recebimento + estoque − pagamento. Positivo: a empresa financia a operação. */
 export const cashCycle = (pmr: number | null, pme: number | null, pmp: number | null): number | null =>
   pmr === null || pmp === null ? null : Math.round((pmr + (pme ?? 0) - pmp) * 10) / 10;
+
+/** Dias de caixa: quantos dias o saldo de hoje cobre no ritmo médio de saídas. Sem saídas no histórico, não há como medir. */
+export const cashRunwayDays = (balance: number, weeklyOutflow: number): number | null =>
+  weeklyOutflow > 0 ? Math.max(0, Math.floor(balance / (weeklyOutflow / 7))) : null;
