@@ -142,6 +142,27 @@
   }
 }
 
+@layer components {
+  /* Size dashboard values from their available space, not the viewport. */
+  .dashboard-number-container {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  .dashboard-number {
+    @apply font-heading font-bold tabular-nums whitespace-nowrap;
+    font-size: 1rem;
+    font-size: clamp(0.75rem, 7cqi, 1.5rem);
+    line-height: 2rem;
+  }
+
+  .dashboard-kpi-title {
+    @apply text-xs font-medium text-muted-foreground;
+    min-height: 2rem;
+    line-height: 1rem;
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

@@ -33,17 +33,17 @@ export function ReconciliationCard({ from, to, unitId, refreshKey }: { from: str
         {error ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">Não foi possível consultar a conciliação.<Button variant="outline" size="sm" onClick={reload}>Tentar novamente</Button></div>
           : !data ? <Skeleton className="h-28 w-full" /> : <>
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="min-w-0 space-y-2">
+              <div className="dashboard-number-container space-y-2">
                 <p className="text-xs text-muted-foreground">Progresso do extrato</p>
-                <p className="text-2xl font-heading font-bold tabular-nums">{data.pct}%</p>
+                <p className="dashboard-number">{data.pct}%</p>
                 <div className="h-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Progresso da conciliação" aria-valuenow={data.pct} aria-valuemin={0} aria-valuemax={100}>
                   <div className={cn('h-full transition-all motion-reduce:transition-none', data.total > 0 && data.pendingCount === 0 ? 'bg-success' : 'bg-secondary')} style={{ width: `${data.pct}%` }} />
                 </div>
                 <p className="text-xs text-muted-foreground">{data.done} de {data.total} linhas resolvidas · {data.pendingCount} pendentes</p>
               </div>
-              <div className="min-w-0 space-y-2">
+              <div className="dashboard-number-container space-y-2">
                 <p className="text-xs text-muted-foreground">Saldo líquido pendente</p>
-                <p className={cn('break-words text-2xl font-heading font-bold tabular-nums', data.pendingCount ? 'text-warning' : 'text-success')}>{money(data.pendingBalance)}</p>
+                <p className={cn('dashboard-number', data.pendingCount ? 'text-warning' : 'text-success')}>{money(data.pendingBalance)}</p>
                 <p className="text-xs text-muted-foreground">Entradas {money(data.incoming)} · Saídas {money(data.outgoing)}</p>
                 <p className="text-xs text-muted-foreground">Total a conciliar: {money(data.pendingVolume)}</p>
               </div>

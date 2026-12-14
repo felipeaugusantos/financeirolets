@@ -66,7 +66,7 @@ export function CashForecastCard() {
         ) : !data ? (
           <Skeleton className="h-24 rounded-xl" />
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-3">
             {[
               { label: 'Vencidos', entradas: data.atrasadoEntradas, saidas: data.atrasadoSaidas, saldo: data.atrasadoEntradas - data.atrasadoSaidas },
               ...data.buckets.map((b) => ({ label: `Próximos ${b.days} dias`, ...b })),
@@ -75,14 +75,14 @@ export function CashForecastCard() {
                 key={b.label}
                 type="button"
                 onClick={() => navigate('/contas')}
-                className="text-left rounded-xl border border-border p-3 hover:bg-muted/40 transition-colors"
+                className="dashboard-number-container text-left rounded-xl border border-border p-3 hover:bg-muted/40 transition-colors"
               >
                 <div className="text-[11px] text-muted-foreground mb-1">{b.label}</div>
-                <div className={cn('text-base font-bold font-heading tabular-nums', b.saldo >= 0 ? 'text-success' : 'text-destructive')}>
+                <div className={cn('dashboard-number', b.saldo >= 0 ? 'text-success' : 'text-destructive')}>
                   {fmt(b.saldo)}
                 </div>
-                <div className="text-[10px] text-muted-foreground mt-1 tabular-nums">
-                  <span className="text-success">+{fmt(b.entradas)}</span> · <span className="text-destructive">−{fmt(b.saidas)}</span>
+                <div className="flex flex-col gap-0.5 text-[10px] text-muted-foreground mt-1 tabular-nums">
+                  <span className="text-success">+{fmt(b.entradas)}</span><span className="text-destructive">−{fmt(b.saidas)}</span>
                 </div>
               </button>
             ))}

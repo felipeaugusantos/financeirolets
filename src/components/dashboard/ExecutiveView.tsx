@@ -31,12 +31,12 @@ function Kpi({ title, value, tone = 'neutral', hint, icon: Icon, children }: {
 }) {
   return (
     <Card className="shadow-card rounded-2xl border-border min-w-0">
-      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-        <CardTitle className="text-xs font-medium text-muted-foreground">{title}</CardTitle>
+      <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-4 pb-2">
+        <CardTitle className="dashboard-kpi-title text-xs font-medium leading-4">{title}</CardTitle>
         <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="min-w-0 space-y-1.5">
-        <p className={cn('font-heading text-[15px] font-bold leading-tight tabular-nums whitespace-nowrap sm:text-xl 2xl:text-2xl', toneClass[tone])}>{value}</p>
+      <CardContent className="dashboard-number-container space-y-1.5 px-4 pb-4">
+        <p data-testid="dashboard-kpi-value" className={cn('dashboard-number', toneClass[tone])}>{value}</p>
         {children}
         <p className="text-[11px] text-muted-foreground">{hint}</p>
       </CardContent>
@@ -116,9 +116,9 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+      <div data-testid="executive-kpis" className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         {!dreReady ? ['EBITDA', 'Ponto de equilíbrio'].map(kpiSkeleton) : !ind ? (
-          <Card className="col-span-2 shadow-card rounded-2xl border-border"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível calcular o DRE do período. Use Atualizar para tentar de novo.</CardContent></Card>
+          <Card className="min-[400px]:col-span-2 shadow-card rounded-2xl border-border"><CardContent className="p-4 text-sm text-muted-foreground">Não foi possível calcular o DRE do período. Use Atualizar para tentar de novo.</CardContent></Card>
         ) : (
           <>
             <Kpi title="EBITDA" icon={TrendingUp} value={brl(ind.ebitda)} tone={ind.ebitda > 0 ? 'good' : ind.ebitda < 0 ? 'bad' : 'neutral'}
@@ -226,11 +226,11 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
           <CardContent>
             {treasuryError ? <p className="text-sm text-destructive" role="alert">Não foi possível calcular os prazos.</p> : !treasury ? <Skeleton className="h-24 w-full" /> : (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div><p className="text-xs text-muted-foreground">Recebimento (PMR)</p><p className="font-heading text-lg font-bold tabular-nums">{days(pmr)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Estoque (PME)</p><p className="font-heading text-lg font-bold tabular-nums">{days(pme)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Pagamento (PMP)</p><p className="font-heading text-lg font-bold tabular-nums">{days(pmp)}</p></div>
-                  <div><p className="text-xs text-muted-foreground">Ciclo de caixa</p><p className={cn('font-heading text-lg font-bold tabular-nums', cycle !== null && cycle > 0 ? 'text-destructive' : cycle !== null ? 'text-success' : '')}>{days(cycle)}</p></div>
+                <div className="grid grid-cols-2 gap-3 2xl:grid-cols-4">
+                  <div className="dashboard-number-container"><p className="dashboard-kpi-title">Recebimento (PMR)</p><p className="dashboard-number">{days(pmr)}</p></div>
+                  <div className="dashboard-number-container"><p className="dashboard-kpi-title">Estoque (PME)</p><p className="dashboard-number">{days(pme)}</p></div>
+                  <div className="dashboard-number-container"><p className="dashboard-kpi-title">Pagamento (PMP)</p><p className="dashboard-number">{days(pmp)}</p></div>
+                  <div className="dashboard-number-container"><p className="dashboard-kpi-title">Ciclo de caixa</p><p className={cn('dashboard-number', cycle !== null && cycle > 0 ? 'text-destructive' : cycle !== null ? 'text-success' : '')}>{days(cycle)}</p></div>
                 </div>
                 <p className="mt-3 text-[11px] text-muted-foreground">Recebimento + estoque − pagamento. Acima de zero, a empresa paga antes de receber e financia a operação com o próprio caixa. Grupo todo.</p>
               </>
@@ -244,7 +244,7 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
             <Link to={`/conciliacao/conciliar?${new URLSearchParams({ from, to })}`} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Abrir conciliação<ArrowRight className="h-3 w-3" /></Link>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 2xl:grid-cols-4 [&>div]:min-w-0 [&>div>p:first-child]:min-h-8">
               <div>
                 <p className="text-xs text-muted-foreground">Extrato conciliado</p>
                 {recon.error ? <p className="text-sm text-destructive" role="alert">Indisponível</p> : !recon.data ? <Skeleton className="h-7 w-16" />

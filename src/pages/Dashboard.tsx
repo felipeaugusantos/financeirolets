@@ -381,7 +381,7 @@ export default function Dashboard() {
           <h1 className="font-heading text-2xl font-bold text-card-foreground">Dashboard</h1>
           <p className="text-sm text-muted-foreground">Visão geral financeira do grupo</p>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 2xl:grid-cols-5 gap-3 md:gap-4">
           {[1, 2, 3, 4, 5].map(i => (
             <Card key={i} className="shadow-card rounded-2xl border-border min-w-0">
               <CardHeader className="pb-2"><Skeleton className="h-4 w-24" /></CardHeader>
@@ -594,7 +594,7 @@ export default function Dashboard() {
       })()}
 
       {/* KPI Cards */}
-      <div className={cn('grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 transition-opacity', refreshing && 'opacity-60')}>
+      <div data-testid="operational-kpis" className={cn('grid grid-cols-1 min-[400px]:grid-cols-2 2xl:grid-cols-5 gap-3 md:gap-4 transition-opacity', refreshing && 'opacity-60')}>
         {cards.map((card) => (
           <Card
             key={card.title}
@@ -605,12 +605,12 @@ export default function Dashboard() {
               onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') navigate(card.href!); },
             } : {})}
           >
-            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0 gap-2">
-              <CardTitle className="text-xs font-medium text-muted-foreground truncate">{card.title}</CardTitle>
+            <CardHeader className="flex flex-row items-start justify-between p-4 pb-2 space-y-0 gap-2">
+              <CardTitle className="dashboard-kpi-title text-xs font-medium leading-4">{card.title}</CardTitle>
               <card.icon className={`h-4 w-4 shrink-0 ${card.color}`} />
             </CardHeader>
-            <CardContent className="min-w-0">
-              <div className="text-base sm:text-lg lg:text-2xl font-bold font-heading text-card-foreground break-words tabular-nums leading-tight">
+            <CardContent className="dashboard-number-container px-4 pb-4">
+              <div className="dashboard-number font-heading text-card-foreground" data-testid="dashboard-kpi-value">
                 {card.value}
               </div>
               {card.sub && (
