@@ -4,6 +4,7 @@ import { useSupabaseCrud } from '@/hooks/useSupabaseCrud';
 import { CrudTable, type ColumnConfig } from '@/components/settings/CrudTable';
 import { CrudDialog, type FieldConfig, type FormValues } from '@/components/settings/CrudDialog';
 import { normalizeSku, skuTaken } from '@/lib/deliveryRules';
+import { SaiposCodesImport } from '@/components/crm/SaiposCodesImport';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Product = Tables<'crm_products'>;
@@ -48,7 +49,10 @@ export function CrmProducts() {
   };
 
   return <>
-    <input aria-label="Buscar produto" placeholder="Buscar por SKU ou nome" value={q} onChange={e => setQ(e.target.value)} className="mb-3 h-9 w-full max-w-xs rounded-md border bg-background px-3 text-sm" />
+    <div className="mb-3 flex flex-wrap items-center gap-2">
+      <input aria-label="Buscar produto" placeholder="Buscar por SKU ou nome" value={q} onChange={e => setQ(e.target.value)} className="h-9 w-full max-w-xs rounded-md border bg-background px-3 text-sm" />
+      <SaiposCodesImport products={products.data} onChanged={products.fetch} />
+    </div>
     <CrudTable title="Produtos (tipos de cookies)" columns={columns} data={products.data.filter(p => p.active && (!q || `${p.code ?? ''} ${p.name}`.toLowerCase().includes(q.toLowerCase())))} loading={products.loading} hasActive={false}
       onAdd={() => setEditor({ package: 'caixa', cookies_per_package: 1, price: 0 })} onEdit={p => setEditor({ ...p })}
       onDelete={id => { if (window.confirm('Arquivar este produto?')) void products.update(id, { active: false }); }} />
