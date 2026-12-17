@@ -144,6 +144,11 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
   const marginTone = margin.marginPct === null ? 'neutral' : ({ boa: 'good', atencao: 'warn', baixa: 'bad' } as const)[marginLevel(margin.marginPct)];
   return (
     <div className="space-y-4">
+      {hasOrders && !unitId && s.byUnit.length > 1 && (
+        <Card className="rounded-2xl border-border shadow-card"><CardHeader className="p-4 pb-2"><CardTitle className="text-sm font-semibold">Comparativo entre lojas</CardTitle></CardHeader>
+          <CardContent className="p-4 pt-2"><ShareBars rows={s.byUnit.map((u) => ({ name: unitName(u.unitId), gross: u.gross, sharePct: u.sharePct, orders: u.orders }))} empty="" /></CardContent></Card>
+      )}
+
       <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 2xl:grid-cols-5">
         <Kpi title="Faturamento" icon={TrendingUp} value={hasOrders ? brl(s.gross) : '—'}
           tone={s.variationPct === null ? 'neutral' : s.variationPct >= 0 ? 'good' : 'bad'}
@@ -184,10 +189,6 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
             <CardContent className="p-4 pt-2"><ShareBars rows={s.byChannel} empty="Sem canal informado" /></CardContent></Card>
           <Card className="rounded-2xl border-border shadow-card"><CardHeader className="p-4 pb-2"><CardTitle className="text-sm font-semibold">Formas de pagamento</CardTitle></CardHeader>
             <CardContent className="p-4 pt-2"><ShareBars rows={s.byPayment} empty="Sem forma de pagamento informada" /></CardContent></Card>
-          {!unitId && s.byUnit.length > 1 && (
-            <Card className="rounded-2xl border-border shadow-card lg:col-span-2"><CardHeader className="p-4 pb-2"><CardTitle className="text-sm font-semibold">Comparativo entre lojas</CardTitle></CardHeader>
-              <CardContent className="p-4 pt-2"><ShareBars rows={s.byUnit.map((u) => ({ name: unitName(u.unitId), gross: u.gross, sharePct: u.sharePct, orders: u.orders }))} empty="" /></CardContent></Card>
-          )}
         </div>
       )}
 
