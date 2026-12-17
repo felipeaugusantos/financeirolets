@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { parseIfoodSheet, type IfoodSheetOrder } from '@/lib/ifoodSheet';
+import { isConciliationSheet } from '@/lib/ifoodConciliation';
 
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -22,6 +23,11 @@ export function IfoodSheetImport({ storeId, storeName, onDone }: { storeId: stri
     let res = { orders: [] as IfoodSheetOrder[], missing: ['cabeçalho com pedido e valor'] };
     for (const name of wb.SheetNames) {
       const rows = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name], { header: 1, raw: true, defval: '' });
+      if (isConciliationSheet(rows)) {
+        if (ref.current) ref.current.value = '';
+        toast({ title: 'Este é o Relatório de Conciliação', description: 'Use o botão "Importar conciliação do iFood", ao lado. Nada foi importado.' });
+        return;
+      }
       const r = parseIfoodSheet(rows);
       if (r.orders.length) { res = r; break; }
     }

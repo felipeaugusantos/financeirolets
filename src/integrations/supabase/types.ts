@@ -1845,6 +1845,7 @@ export type Database = {
           merchant_promo: number
           net_value: number
           order_id: string
+          paid_at_store: number
           payment_fee: number
           raw: Json | null
           updated_at: string
@@ -1861,6 +1862,7 @@ export type Database = {
           merchant_promo?: number
           net_value?: number
           order_id: string
+          paid_at_store?: number
           payment_fee?: number
           raw?: Json | null
           updated_at?: string
@@ -1876,6 +1878,7 @@ export type Database = {
           merchant_promo?: number
           net_value?: number
           order_id?: string
+          paid_at_store?: number
           payment_fee?: number
           raw?: Json | null
           updated_at?: string
@@ -3322,6 +3325,7 @@ export type Database = {
         Returns: undefined
       }
       apply_bulk_prices: { Args: { p: Json }; Returns: number }
+      apply_ifood_conciliation: { Args: { p: Json }; Returns: Json }
       apply_pricing_sheet: { Args: { p: Json }; Returns: Json }
       apply_saipos_codes: { Args: { p: Json }; Returns: number }
       create_transaction_from_card_entry: {

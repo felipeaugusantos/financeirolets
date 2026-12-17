@@ -59,3 +59,7 @@ acesso negado à tabela e ao anônimo.
 ## Estorno ao salvar (drizzle 0036)
 
 - `36-estorno-ao-salvar.test.sql`: as funções atômicas de salvar lançamento gravam `is_reversal` ao criar e ao editar. Preparar como acima, garantir a coluna (`alter table public.transactions add column if not exists is_reversal boolean not null default false`) e aplicar `drizzle/migrations/0036_save_and_delete_transaction_atomic.sql` (substitui a versão do SQL 09, que não grava o marcador).
+
+## iFood: Relatório de Conciliação (drizzle 0042)
+
+- `42-ifood-conciliacao.test.sql`: rodar no banco criado por `replay-migrations.sh`. Importa, reimporta sem duplicar (repasse que saiu do arquivo é zerado), barra operador, loja inexistente, mês inválido e arquivo sem pedidos, confirma que uma falha não grava nada e que nenhum lançamento financeiro é criado.

@@ -43,3 +43,7 @@ Se uma tela mostrar "Could not find the table ... in the schema cache", a migra�
 ## Cadastro (0040): importação dos códigos da Saipos
 
 Se a importação em Produtos › Importar códigos da Saipos acusar que a função `apply_saipos_codes` não existe, rode `scripts/producao/18-cadastro/18a-codigos-saipos.sql` no SQL Editor e recarregue a página. É idempotente.
+
+## iFood (0042): importação do Relatório de Conciliação
+
+Se a importação em iFood › Importar conciliação do iFood acusar que a função `apply_ifood_conciliation` ou a coluna `paid_at_store` não existe, rode `scripts/producao/20-ifood-conciliacao.sql` no SQL Editor e recarregue a página. É idempotente e não cria lançamentos financeiros.
