@@ -32,6 +32,16 @@ export function matchIfoodPayouts(lines: StatementLine[], payouts: PayoutCandida
   return out;
 }
 
+/**
+ * Repasses que podem cair numa conta: quando a conta pertence a uma unidade, só os das lojas iFood dessa unidade.
+ * Conta sem unidade mantém todos (a regra de combinação única continua valendo).
+ */
+export function payoutsForAccount<T extends { store_id: string }>(postings: T[], stores: { id: string; unit_id: string | null }[], accountUnitId: string | null): T[] {
+  if (!accountUnitId) return postings;
+  const ok = new Set(stores.filter((s) => s.unit_id === accountUnitId).map((s) => s.id));
+  return postings.filter((p) => ok.has(p.store_id));
+}
+
 /** Vincula e baixa automaticamente os repasses iFood reconhecidos nas linhas pendentes da conta. */
 export async function autoLinkIfoodPayouts(accountId: string, userId: string | null): Promise<number> {
   const { data: lines } = await supabase
@@ -41,8 +51,14 @@ export async function autoLinkIfoodPayouts(accountId: string, userId: string | n
   const ifoodLines = (lines ?? []).filter((l) => looksLikeIfood(l.memo)).map((l) => ({ ...l, amount: Number(l.amount) }));
   if (ifoodLines.length === 0) return 0;
 
-  const { data: postings } = await supabase.from('ifood_payout_postings').select('receivable_id, week_start, net');
-  if (!postings?.length) return 0;
+  const [{ data: all }, { data: account }, { data: stores }] = await Promise.all([
+    supabase.from('ifood_payout_postings').select('receivable_id, week_start, net, store_id'),
+    supabase.from('accounts').select('default_unit_id').eq('id', accountId).maybeSingle(),
+    supabase.from('ifood_stores').select('id, unit_id'),
+  ]);
+  // Repasse de uma loja nunca é baixado pelo extrato da conta de outra loja.
+  const postings = payoutsForAccount(all ?? [], stores ?? [], account?.default_unit_id ?? null);
+  if (!postings.length) return 0;
   const ids = postings.map((p) => p.receivable_id);
   const [{ data: open }, { data: linked }] = await Promise.all([
     supabase.from('transactions').select('id').in('id', ids).in('status', ['pendente', 'agendado']),

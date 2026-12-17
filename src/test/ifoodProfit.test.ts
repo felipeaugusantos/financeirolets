@@ -58,3 +58,17 @@ describe('iFood — fechamento em 2 OKs', () => {
     expect(p.revenue - p.expenses.reduce((s, e) => s + e.amount, 0)).toBe(p.net);
   });
 });
+
+import { payoutAccounts } from '@/lib/ifoodProfit';
+describe('iFood — contas onde o repasse é conferido', () => {
+  const acc = (id: string, unit: string | null, type = 'banco', active = true) => ({ id, name: id, type, active, default_unit_id: unit });
+  const all = [acc('blv', 'u-blv'), acc('cafe', 'u-cafe'), acc('carteira', 'u-blv', 'carteira'), acc('velha', 'u-blv', 'banco', false), acc('xp', null)];
+  it('usa só a conta bancária ativa da unidade da loja', () => {
+    expect(payoutAccounts([{ unit_id: 'u-blv' }], all).map(a => a.id)).toEqual(['blv']);
+    expect(payoutAccounts([{ unit_id: 'u-blv' }, { unit_id: 'u-cafe' }], all).map(a => a.id)).toEqual(['blv', 'cafe']);
+  });
+  it('loja sem unidade ou sem conta não confere com nenhum extrato', () => {
+    expect(payoutAccounts([{ unit_id: null }], all)).toEqual([]);
+    expect(payoutAccounts([{ unit_id: 'u-outra' }], all)).toEqual([]);
+  });
+});

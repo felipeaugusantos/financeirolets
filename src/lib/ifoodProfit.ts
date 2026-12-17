@@ -32,6 +32,13 @@ export function profitIndicators(orders: IfoodOrderRow[], costs: { rider: number
   };
 }
 
+export interface PayoutAccount { id: string; name: string; type: string; active: boolean; default_unit_id: string | null }
+/** Contas onde o repasse de uma loja pode cair: só contas bancárias ativas da unidade da loja. Sem unidade ou sem conta, não há onde conferir. */
+export function payoutAccounts(stores: { unit_id: string | null }[], accounts: PayoutAccount[]) {
+  const units = new Set(stores.map(s => s.unit_id).filter(Boolean));
+  return accounts.filter(a => a.active && a.type === 'banco' && !!a.default_unit_id && units.has(a.default_unit_id));
+}
+
 /** Repasse previsto por data x créditos "iFood" no extrato até 3 dias depois. Diferença > R$1 = divergente. */
 export function payoutReconciliation(orders: IfoodOrderRow[], bank: BankLine[], today: string, charges: PayoutCharge[] = []) {
   const byDate = new Map<string, number>();
