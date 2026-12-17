@@ -3535,6 +3535,10 @@ export type Database = {
         Args: { p_in_entry: string; p_out_entry: string }
         Returns: string
       }
+      sales_dashboard: {
+        Args: { p_from: string; p_to: string; p_unit?: string }
+        Returns: Json
+      }
       undo_internal_transfer: { Args: { p_entry_id: string }; Returns: boolean }
       unlink_statement_entries: {
         Args: { p_entry_ids: string[] }

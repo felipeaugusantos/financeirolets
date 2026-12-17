@@ -28,6 +28,8 @@ describe('filtros do Dashboard na URL', () => {
     expect(serializeView({ ...DEFAULT_VIEW, tab: 'executivo' }).toString()).toBe('visao=executivo');
     expect(parseView(new URLSearchParams('visao=executivo')).tab).toBe('executivo');
     expect(parseView(new URLSearchParams('visao=outra')).tab).toBe('operacional');
+    expect(serializeView({ ...DEFAULT_VIEW, tab: 'vendas' }).toString()).toBe('visao=vendas');
+    expect(parseView(new URLSearchParams('visao=vendas&unidade=' + U)).tab).toBe('vendas');
   });
 
   it('"all" do seletor não vai para a URL', () => {

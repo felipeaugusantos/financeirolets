@@ -3,6 +3,9 @@
 export const PERIOD_PRESETS = ['current_month', 'last_month', 'last_3_months', 'last_6_months', 'ytd', 'last_year', 'custom'] as const;
 export type PeriodPreset = (typeof PERIOD_PRESETS)[number];
 
+export const DASHBOARD_TABS = ['operacional', 'executivo', 'vendas'] as const;
+export type DashboardTab = (typeof DASHBOARD_TABS)[number];
+
 export interface DashboardView {
   preset: PeriodPreset;
   /** Só vale com preset "custom" (AAAA-MM-DD). */
@@ -14,8 +17,8 @@ export interface DashboardView {
   includeProvisioned: boolean;
   /** Padrão competência (igual ao DRE); caixa = pela data de pagamento. */
   regime: 'competencia' | 'caixa';
-  /** Aba aberta: rotina do dia a dia (padrão) ou indicadores para diretoria e consultoria. */
-  tab: 'operacional' | 'executivo';
+  /** Aba aberta: rotina do dia a dia (padrão), indicadores para diretoria e consultoria, ou vendas das lojas. */
+  tab: DashboardTab;
 }
 
 export const DEFAULT_VIEW: DashboardView = { preset: 'current_month', unitId: '', frontId: '', includeProvisioned: false, regime: 'competencia', tab: 'operacional' };
@@ -39,7 +42,7 @@ export function parseView(sp: URLSearchParams): DashboardView {
     frontId: front && UUID.test(front) ? front : '',
     includeProvisioned: sp.get('prov') === '1',
     regime: sp.get('regime') === 'caixa' ? 'caixa' : 'competencia',
-    tab: sp.get('visao') === 'executivo' ? 'executivo' : 'operacional',
+    tab: (DASHBOARD_TABS as readonly string[]).includes(sp.get('visao') ?? '') ? (sp.get('visao') as DashboardTab) : 'operacional',
   };
 }
 
@@ -55,7 +58,7 @@ export function serializeView(v: DashboardView): URLSearchParams {
   if (v.frontId && v.frontId !== 'all') sp.set('frente', v.frontId);
   if (v.includeProvisioned) sp.set('prov', '1');
   if (v.regime === 'caixa') sp.set('regime', 'caixa');
-  if (v.tab === 'executivo') sp.set('visao', 'executivo');
+  if (v.tab !== 'operacional') sp.set('visao', v.tab);
   return sp;
 }
 

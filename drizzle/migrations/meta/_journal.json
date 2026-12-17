@@ -288,6 +288,13 @@
       "when": 1797520038919,
       "tag": "0040_saipos_codes_import",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797534780291,
+      "tag": "0041_sales_dashboard",
+      "breakpoints": true
     }
   ]
 }

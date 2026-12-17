@@ -21,6 +21,7 @@ import { CashForecastCard } from '@/components/dashboard/CashForecastCard';
 import { ReconciliationCard } from '@/components/dashboard/ReconciliationCard';
 import { ExecutiveView } from '@/components/dashboard/ExecutiveView';
 import { UnitResultCard } from '@/components/dashboard/UnitResultCard';
+import { SalesView } from '@/components/dashboard/SalesView';
 import { useSupabaseCrud } from '@/hooks/useSupabaseCrud';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DEFAULT_VIEW, parseView, serializeView, variationTone, compactBRL, drilldownUrl, type DashboardView, type PeriodPreset } from '@/lib/dashboardView';
@@ -522,7 +523,7 @@ export default function Dashboard() {
       </div>
 
       <div role="tablist" aria-label="Visão do Dashboard" className="inline-flex rounded-xl border border-border bg-muted/40 p-1">
-        {([['operacional', 'Operacional', 'Rotina: contas, vencimentos e caixa'], ['executivo', 'Executivo', 'Diretoria e consultoria: EBITDA, equilíbrio, caixa e ciclo']] as const).map(([key, label, title]) => (
+        {([['operacional', 'Operacional', 'Rotina: contas, vencimentos e caixa'], ['executivo', 'Executivo', 'Diretoria e consultoria: EBITDA, equilíbrio, caixa e ciclo'], ['vendas', 'Vendas', 'Lojas: faturamento, pedidos, ticket médio, canais e produtos']] as const).map(([key, label, title]) => (
           <button
             key={key} type="button" role="tab" aria-selected={view.tab === key} title={title}
             onClick={() => updateView({ tab: key })}
@@ -547,7 +548,9 @@ export default function Dashboard() {
         </Alert>
       )}
 
-      {view.tab === 'executivo' ? (
+      {view.tab === 'vendas' ? (
+        <SalesView from={period.from} to={period.to} periodLabel={period.label} unitId={dashFilters.unitId} units={units ?? []} refreshKey={updatedAt} />
+      ) : view.tab === 'executivo' ? (
         <ExecutiveView
           from={period.from} to={period.to} periodLabel={period.label}
           unitId={dashFilters.unitId} frontId={dashFilters.frontId} regime={regime}

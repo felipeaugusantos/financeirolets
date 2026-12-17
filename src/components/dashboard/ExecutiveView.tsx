@@ -26,7 +26,7 @@ const RUNWAY_ATTENTION_DAYS = 30;
 type Tone = 'good' | 'bad' | 'warn' | 'neutral';
 const toneClass: Record<Tone, string> = { good: 'text-success', bad: 'text-destructive', warn: 'text-warning', neutral: 'text-card-foreground' };
 
-function Kpi({ title, value, tone = 'neutral', hint, icon: Icon, children }: {
+export function Kpi({ title, value, tone = 'neutral', hint, icon: Icon, children }: {
   title: string; value: string; tone?: Tone; hint: React.ReactNode; icon: typeof Gauge; children?: React.ReactNode;
 }) {
   return (
