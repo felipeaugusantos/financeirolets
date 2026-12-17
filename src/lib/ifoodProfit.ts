@@ -100,3 +100,28 @@ export function weekPostingLines(w: { gross: number; commission: number; payment
     net: r2(w.net),
   };
 }
+
+/**
+ * Fechamento de uma semana: importado (só conferência) → 1º OK, lançado no financeiro → 2º OK, baixado pelo extrato.
+ * Baixa feita à mão, sem linha do extrato vinculada, não vale como 2º OK.
+ */
+export type ClosingStep = 'importado' | 'lancado' | 'conciliado' | 'baixado_sem_extrato' | 'cancelado';
+export function closingStep(posting: { status: string | null; bankLinked: boolean } | null | undefined): ClosingStep {
+  if (!posting) return 'importado';
+  if (posting.status === 'cancelado') return 'cancelado';
+  if (posting.status === 'recebido' || posting.status === 'pago') return posting.bankLinked ? 'conciliado' : 'baixado_sem_extrato';
+  return 'lancado';
+}
+
+/** Resumo do fechamento: o período só está fechado quando todas as semanas têm os 2 OKs. */
+export function closingSummary(steps: ClosingStep[]) {
+  const posted = steps.filter(s => s === 'lancado' || s === 'conciliado' || s === 'baixado_sem_extrato').length;
+  const reconciled = steps.filter(s => s === 'conciliado').length;
+  return { weeks: steps.length, posted, reconciled, closed: steps.length > 0 && reconciled === steps.length };
+}
+
+/** Dados enviados à gravação única do Lançar (post_ifood_payout_week). */
+export function payoutPostingPayload(storeId: string, w: { start: string; payoutDate: string | null } & Parameters<typeof weekPostingLines>[0], cat: { revenue: string; fees: string; promo: string }) {
+  const l = weekPostingLines(w);
+  return { store_id: storeId, week_start: w.start, payout_date: w.payoutDate, revenue: l.revenue, net: l.net, revenue_category: cat.revenue, expenses: l.expenses.map(e => ({ kind: e.kind, amount: e.amount, category: cat[e.kind] })) };
+}

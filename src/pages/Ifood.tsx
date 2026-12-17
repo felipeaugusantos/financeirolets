@@ -14,13 +14,21 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { IfoodSheetImport } from '@/components/ifood/IfoodSheetImport';
 import { IfoodConciliationImport } from '@/components/ifood/IfoodConciliationImport';
-import { weekPostingLines, profitIndicators, weeklyStatement, cancelRate, weekStart, addDays, spDate, type BankLine, type IfoodOrderRow, type IfoodFinancial, type PayoutStatus, type PayoutCharge } from '@/lib/ifoodProfit';
+import { weekPostingLines, payoutPostingPayload, closingStep, closingSummary, profitIndicators, weeklyStatement, cancelRate, weekStart, addDays, spDate, type BankLine, type IfoodOrderRow, type IfoodFinancial, type PayoutStatus, type PayoutCharge, type ClosingStep } from '@/lib/ifoodProfit';
 
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dateLabel = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/');
 const payoutLabel: Record<PayoutStatus, { text: string; variant: 'default' | 'destructive' | 'secondary' | 'outline' }> = {
   conferido: { text: 'Conferido', variant: 'default' }, divergente: { text: 'Divergente', variant: 'destructive' },
   sem_credito: { text: 'Sem crédito', variant: 'destructive' }, a_receber: { text: 'A receber', variant: 'outline' },
+};
+
+const closingLabel: Record<ClosingStep, { text: string; hint: string; variant: 'default' | 'destructive' | 'secondary' | 'outline' }> = {
+  importado: { text: 'Só importado', hint: 'sem efeito no financeiro', variant: 'outline' },
+  lancado: { text: '1º OK · Lançado', hint: 'aguarda o crédito no extrato', variant: 'secondary' },
+  conciliado: { text: '2º OK · Conciliado', hint: 'baixado pelo extrato', variant: 'default' },
+  baixado_sem_extrato: { text: 'Recebido sem extrato', hint: 'falta vincular ao extrato', variant: 'destructive' },
+  cancelado: { text: 'Lançamento cancelado', hint: 'não entra no resultado', variant: 'destructive' },
 };
 
 export default function Ifood() {
@@ -36,16 +44,15 @@ export default function Ifood() {
   const { roles } = useCurrentUserRoles();
   const { toast } = useToast();
   const canPost = roles.some(r => r === 'admin' || r === 'financeiro');
-  const [postings, setPostings] = useState<{ store_id: string; week_start: string }[]>([]);
+  const [postings, setPostings] = useState<{ store_id: string; week_start: string; status: string | null; bankLinked: boolean }[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string; type: string }[]>([]);
   const [posting, setPosting] = useState<ReturnType<typeof weeklyStatement>[number] | null>(null);
   const [cat, setCat] = useState({ revenue: '', fees: '', promo: '' });
   const [busy, setBusy] = useState(false);
   const [reload, setReload] = useState(0);
-  const loadPostings = () => supabase.from('ifood_payout_postings').select('store_id,week_start').then(({ data }) => setPostings(data ?? []));
-  useEffect(() => { void loadPostings(); supabase.from('categories').select('id,name,type').eq('active', true).order('name').then(({ data }) => setCategories(data ?? [])); }, []);
+  useEffect(() => { supabase.from('categories').select('id,name,type').eq('active', true).order('name').then(({ data }) => setCategories(data ?? [])); }, []);
   const store = stores.find(s => s.id === storeId);
-  const isPosted = (week: string) => postings.some(p => p.store_id === storeId && p.week_start === week);
+  const stepOf = (week: string) => closingStep(postings.find(p => p.store_id === storeId && p.week_start === week));
 
   const post = async () => {
     if (!posting || !store || !user) return;
@@ -53,16 +60,16 @@ export default function Ifood() {
     if (!cat.revenue || lines.expenses.some(e => !cat[e.kind])) { toast({ title: 'Escolha as categorias', variant: 'destructive' }); return; }
     setBusy(true);
     const due = posting.payoutDate ?? posting.end;
-    const desc = `iFood ${store.name} — vendas ${dateLabel(posting.start)} a ${dateLabel(posting.end)}`;
-    const base = { competence_date: posting.end, due_date: due, status: 'pendente' as const, unit_id: store.unit_id, created_by: user.id, tax_amount: 0, payment_method: 'transferencia' as const };
-    const { data: rec, error } = await supabase.from('transactions').insert({ ...base, type: 'receita', description: desc, amount: lines.revenue, net_amount: lines.revenue, category_id: cat.revenue, notes: `Repasse previsto ${money(lines.net)} (líquido). Gerado pela tela iFood.` }).select('id').single();
-    if (error || !rec) { setBusy(false); toast({ title: 'Não foi possível lançar', description: error?.message, variant: 'destructive' }); return; }
-    const exp = lines.expenses.length ? await supabase.from('transactions').insert(lines.expenses.map(e => ({ ...base, type: 'despesa' as const, description: `${e.label} — ${dateLabel(posting.start)} a ${dateLabel(posting.end)} (${store.name})`, amount: e.amount, net_amount: e.amount, category_id: cat[e.kind], notes: 'Descontado do repasse iFood. Baixa junto com o repasse na conciliação.' }))).select('id') : { data: [], error: null };
-    const link = await supabase.from('ifood_payout_postings').insert({ store_id: store.id, week_start: posting.start, receivable_id: rec.id, expense_ids: (exp.data ?? []).map(x => x.id), gross: lines.revenue, net: lines.net, created_by: user.id });
+    // Uma gravação só no banco: conta a receber, despesas e registro do lançamento entram juntos ou nada é gravado.
+    const { error } = await supabase.rpc('post_ifood_payout_week', { p: payoutPostingPayload(store.id, posting, cat) as never });
     setBusy(false);
-    if (exp.error || link.error) { toast({ title: 'Lançamento incompleto', description: (exp.error ?? link.error)?.message, variant: 'destructive' }); return; }
+    if (error) {
+      const missing = /post_ifood_payout_week|schema cache/i.test(error.message);
+      toast({ title: 'Não foi possível lançar. Nada foi gravado.', description: missing ? 'A rotina de lançamento ainda não está no banco: rode scripts/producao/21-ifood-lancar-repasse.sql e recarregue a página.' : error.message, variant: 'destructive' });
+      return;
+    }
     toast({ title: 'Repasse lançado no Contas a Receber', description: `Recebimento previsto ${money(lines.net)} em ${dateLabel(due)}` });
-    setPosting(null); void loadPostings(); setReload((r) => r + 1);
+    setPosting(null); setReload((r) => r + 1);
   };
 
   useEffect(() => { supabase.from('ifood_stores').select('id,name,unit_id,merchant_id').eq('active', true).then(({ data }) => setStores(data ?? [])); }, []);
@@ -89,6 +96,16 @@ export default function Ifood() {
       if (storeId !== 'all') sq = sq.eq('store_id', storeId);
       const { data: st } = await sq;
       setCharges((st ?? []).map((x) => ({ payoutDate: x.payment_date, periodStart: x.period_start, amount: Number((x.raw as { charges?: number } | null)?.charges) || 0 })).filter((c) => c.amount));
+      // Fechamento: semana lançada (1º OK) e conta a receber baixada por uma linha do extrato (2º OK).
+      const { data: ps } = await supabase.from('ifood_payout_postings').select('store_id,week_start,receivable_id').gte('week_start', from).lte('week_start', to);
+      const recIds = (ps ?? []).map(p => p.receivable_id);
+      const [{ data: recs }, { data: links }] = recIds.length ? await Promise.all([
+        supabase.from('transactions').select('id,status').in('id', recIds),
+        supabase.from('bank_statement_entries').select('transaction_id').in('transaction_id', recIds),
+      ]) : [{ data: [] }, { data: [] }];
+      const statusOf = new Map((recs ?? []).map(t => [t.id, t.status as string]));
+      const linked = new Set((links ?? []).map(l => l.transaction_id));
+      setPostings((ps ?? []).map(p => ({ store_id: p.store_id, week_start: p.week_start, status: statusOf.get(p.receivable_id) ?? null, bankLinked: linked.has(p.receivable_id) })));
       // Repasse cai até cerca de 30 dias depois da semana de vendas.
       const { data: b } = await supabase.from('bank_statement_entries').select('id,posted_at,amount,memo').ilike('memo', '%ifood%').gte('posted_at', start).lte('posted_at', new Date(Date.UTC(y, m + 1, 10)).toISOString().slice(0, 10));
       setBank(b ?? []);
@@ -105,6 +122,7 @@ export default function Ifood() {
   const paidAtStore = useMemo(() => monthOrders.filter(o => !/CANCEL/i.test(o.status ?? '')).reduce((s, o) => s + (Number(o.financial?.paid_at_store) || 0), 0), [monthOrders]);
   const ind = useMemo(() => profitIndicators(monthOrders, costs, monthCharges), [monthOrders, costs, monthCharges]);
   const weeks = useMemo(() => weeklyStatement(orders, bank, today, charges), [orders, bank, today, charges]);
+  const closing = useMemo(() => closingSummary(weeks.map(w => closingStep(postings.find(p => p.store_id === storeId && p.week_start === w.start)))), [weeks, postings, storeId]);
   const cards = [
     { t: 'Faturamento', v: money(ind.gross) },
     { t: 'Descontos', v: money(ind.discountStore + ind.discountIfood), s: `Loja ${money(ind.discountStore)} · iFood ${money(ind.discountIfood)}` },
@@ -147,14 +165,20 @@ export default function Ifood() {
       <p className="text-xs text-muted-foreground">Cancelamentos no mês: {cancelRate(monthOrders)}% · Custos de motoqueiro e produto vêm do financeiro da unidade e incluem vendas de balcão.</p>
       <section className="space-y-2">
         <h2 className="font-heading text-lg font-semibold">Repasses semanais</h2>
+        <p className="text-xs text-muted-foreground">Fechamento em 2 OKs: <strong>1º OK</strong> é o Lançar desta tela (cria contas pendentes); <strong>2º OK</strong> é a baixa pelo extrato na Conciliação Bancária. Importar o relatório, sozinho, não muda o financeiro nem o DRE.</p>
+        {store && weeks.length > 0 && <p data-testid="ifood-closing" className={`text-sm ${closing.closed ? 'font-medium text-primary' : 'text-muted-foreground'}`}>{closing.closed ? 'Período fechado: ' : 'Fechamento em andamento: '}{closing.posted} de {closing.weeks} semana(s) lançada(s) · {closing.reconciled} de {closing.weeks} conciliada(s) no banco.</p>}
         {weeks.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma semana com valores do iFood neste mês.</p> : <div className="overflow-x-auto"><Table>
-          <TableHeader><TableRow><TableHead>Semana de vendas</TableHead><TableHead className="text-right">Pedidos</TableHead><TableHead className="text-right">Bruto</TableHead><TableHead className="text-right">Comissão</TableHead><TableHead className="text-right">Taxa pagamento</TableHead><TableHead className="text-right">Promoções loja</TableHead><TableHead className="text-right">Pago na loja</TableHead><TableHead className="text-right">Entrega, anúncios e ajustes</TableHead><TableHead className="text-right">Líquido previsto</TableHead><TableHead>Repasse x extrato</TableHead><TableHead>Financeiro</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Semana de vendas</TableHead><TableHead>Fechamento</TableHead><TableHead className="text-right">Pedidos</TableHead><TableHead className="text-right">Bruto</TableHead><TableHead className="text-right">Comissão</TableHead><TableHead className="text-right">Taxa pagamento</TableHead><TableHead className="text-right">Promoções loja</TableHead><TableHead className="text-right">Pago na loja</TableHead><TableHead className="text-right">Entrega, anúncios e ajustes</TableHead><TableHead className="text-right">Líquido previsto</TableHead><TableHead>Repasse x extrato</TableHead></TableRow></TableHeader>
           <TableBody>{weeks.map(w => <TableRow key={w.start}>
-            <TableCell>{dateLabel(w.start)} a {dateLabel(w.end)}</TableCell><TableCell className="text-right">{w.orders}</TableCell>
+            <TableCell>{dateLabel(w.start)} a {dateLabel(w.end)}</TableCell>
+            <TableCell>{storeId === 'all' ? <span className="text-xs text-muted-foreground">escolha a loja</span> : (() => { const step = stepOf(w.start), l = closingLabel[step]; return <div className="flex min-w-36 flex-col items-start gap-1">
+              <Badge variant={l.variant} className="whitespace-nowrap">{l.text}</Badge>
+              <span className="text-xs text-muted-foreground">{l.hint}</span>
+              {step === 'importado' && canPost && <Button mutation size="sm" variant="outline" onClick={() => setPosting(w)}>Lançar</Button>}
+            </div>; })()}</TableCell><TableCell className="text-right">{w.orders}</TableCell>
             <TableCell className="text-right">{money(w.gross)}</TableCell><TableCell className="text-right">{money(w.commission)}</TableCell><TableCell className="text-right">{money(w.paymentFee)}</TableCell><TableCell className="text-right">{money(w.promo)}</TableCell><TableCell className="text-right">{money(w.paidAtStore)}</TableCell><TableCell className="text-right">{money(w.other)}</TableCell>
             <TableCell className="text-right font-medium">{money(w.net)}</TableCell>
             <TableCell><span className="block text-xs text-muted-foreground">{w.payoutDate ? `repasse ${dateLabel(w.payoutDate)}` : 'sem data'}{w.received ? ` · banco ${money(w.received)}` : ''}</span><Badge variant={payoutLabel[w.status].variant}>{payoutLabel[w.status].text}</Badge></TableCell>
-            <TableCell>{storeId === 'all' ? <span className="text-xs text-muted-foreground">escolha a loja</span> : isPosted(w.start) ? <Badge variant="secondary">Lançado</Badge> : canPost ? <Button mutation size="sm" variant="outline" onClick={() => setPosting(w)}>Lançar</Button> : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
           </TableRow>)}</TableBody></Table></div>}
       </section>
       <Dialog open={!!posting} onOpenChange={o => !o && setPosting(null)}>

@@ -302,6 +302,13 @@
       "when": 1797540204347,
       "tag": "0042_ifood_conciliation_import",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797546609999,
+      "tag": "0043_ifood_post_payout_week",
+      "breakpoints": true
     }
   ]
 }

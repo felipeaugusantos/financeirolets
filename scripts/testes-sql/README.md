@@ -63,3 +63,7 @@ acesso negado à tabela e ao anônimo.
 ## iFood: Relatório de Conciliação (drizzle 0042)
 
 - `42-ifood-conciliacao.test.sql`: rodar no banco criado por `replay-migrations.sh`. Importa, reimporta sem duplicar (repasse que saiu do arquivo é zerado), barra operador, loja inexistente, mês inválido e arquivo sem pedidos, confirma que uma falha não grava nada e que nenhum lançamento financeiro é criado.
+
+## iFood: Lançar o repasse semanal (drizzle 0043)
+
+- `43-ifood-lancar-repasse.test.sql`: rodar no banco criado por `replay-migrations.sh`. Barra operador, loja inexistente, semana que não começa na segunda, valores que não fecham com o líquido, categoria errada, receita zerada e despesa repetida sem gravar nada; lança 1 receita + 2 despesas pendentes com o registro vinculado; recusa lançar a mesma semana de novo; semana sem descontos lança só a receita.

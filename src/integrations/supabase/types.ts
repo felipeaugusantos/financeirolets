@@ -3535,6 +3535,7 @@ export type Database = {
         }
         Returns: string
       }
+      post_ifood_payout_week: { Args: { p: Json }; Returns: Json }
       register_internal_transfer: {
         Args: { p_in_entry: string; p_out_entry: string }
         Returns: string

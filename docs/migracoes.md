@@ -47,3 +47,7 @@ Se a importação em Produtos › Importar códigos da Saipos acusar que a funç
 ## iFood (0042): importação do Relatório de Conciliação
 
 Se a importação em iFood › Importar conciliação do iFood acusar que a função `apply_ifood_conciliation` ou a coluna `paid_at_store` não existe, rode `scripts/producao/20-ifood-conciliacao.sql` no SQL Editor e recarregue a página. É idempotente e não cria lançamentos financeiros.
+
+## iFood (0043): Lançar o repasse semanal em uma gravação só
+
+Se o botão Lançar da tela iFood acusar que a função `post_ifood_payout_week` não existe, rode `scripts/producao/21-ifood-lancar-repasse.sql` no SQL Editor e recarregue a página. É idempotente; sozinho não cria lançamento nenhum — a função só grava quando Admin ou Financeiro clica em Lançar.

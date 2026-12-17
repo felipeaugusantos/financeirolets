@@ -34,3 +34,27 @@ describe('iFood — repasse semanal no financeiro', () => {
     expect(p.revenue - p.expenses.reduce((s, e) => s + e.amount, 0)).toBe(p.net);
   });
 });
+
+import { closingStep, closingSummary, payoutPostingPayload } from '@/lib/ifoodProfit';
+describe('iFood — fechamento em 2 OKs', () => {
+  it('importar não é OK nenhum; Lançar é o 1º OK; só a baixa pelo extrato é o 2º OK', () => {
+    expect(closingStep(null)).toBe('importado');
+    expect(closingStep({ status: 'pendente', bankLinked: false })).toBe('lancado');
+    expect(closingStep({ status: 'recebido', bankLinked: true })).toBe('conciliado');
+  });
+  it('baixa feita à mão, sem extrato, não vale como conciliado; cancelado não conta', () => {
+    expect(closingStep({ status: 'recebido', bankLinked: false })).toBe('baixado_sem_extrato');
+    expect(closingStep({ status: 'cancelado', bankLinked: true })).toBe('cancelado');
+  });
+  it('o período só fecha quando todas as semanas estão conciliadas', () => {
+    expect(closingSummary(['conciliado', 'lancado', 'importado', 'cancelado'])).toEqual({ weeks: 4, posted: 2, reconciled: 1, closed: false });
+    expect(closingSummary(['conciliado', 'conciliado'])).toMatchObject({ posted: 2, reconciled: 2, closed: true });
+    expect(closingSummary([]).closed).toBe(false);
+  });
+  it('a gravação única leva receita, despesas e líquido que fecham entre si', () => {
+    const p = payoutPostingPayload('loja', { start: '2026-10-12', payoutDate: '2026-10-21', gross: 200, commission: 20, paymentFee: 4, promo: 10, net: 160, paidAtStore: 0 }, { revenue: 'r', fees: 'f', promo: 'p' });
+    expect(p).toEqual({ store_id: 'loja', week_start: '2026-10-12', payout_date: '2026-10-21', revenue: 200, net: 160, revenue_category: 'r',
+      expenses: [{ kind: 'fees', amount: 30, category: 'f' }, { kind: 'promo', amount: 10, category: 'p' }] });
+    expect(p.revenue - p.expenses.reduce((s, e) => s + e.amount, 0)).toBe(p.net);
+  });
+});
