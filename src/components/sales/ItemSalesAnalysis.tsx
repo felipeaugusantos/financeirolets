@@ -132,7 +132,7 @@ export function ItemSalesAnalysis({ units }: { units: { id: string; name: string
         </div>
       </CardHeader><CardContent className="overflow-x-auto">
         <Table><TableHeader><TableRow><TableHead>Item</TableHead><TableHead>Curva</TableHead><TableHead className="text-right">Qtd.</TableHead><TableHead className="text-right">Faturamento</TableHead><TableHead className="text-right">% do total</TableHead><TableHead className="text-right">% acumulado</TableHead><TableHead className="text-right">Preço médio</TableHead><TableHead className="text-right">Preço no cadastro</TableHead></TableRow></TableHeader>
-          <TableBody>{rows.map(i => { const p = matchProduct(i.name, products); return <TableRow key={i.name}>
+          <TableBody>{rows.map((i, idx) => { const p = matchProduct(i.name, products); return <TableRow key={`${i.name}-${idx}`}>
             <TableCell>{i.name}{p?.code && <span className="ml-2 text-xs text-muted-foreground">SKU {p.code}</span>}</TableCell>
             <TableCell><Badge className={abcColor[i.abc]}>{i.abc}</Badge></TableCell>
             <TableCell className="text-right">{i.quantity.toLocaleString('pt-BR')}</TableCell>

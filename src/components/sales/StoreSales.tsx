@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
+import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { ToastAction } from '@/components/ui/toast';
+import { parseItemsSold } from '@/lib/itemSalesRules';
 import { channelTotals, parseSaiposSheet, type SaiposSale } from '@/lib/channelRules';
 
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -13,6 +16,7 @@ type Row = { channel: string; gross: number; net: number; status: string | null;
 
 export function StoreSales({ units }: { units: { id: string; name: string }[] }) {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const ref = useRef<HTMLInputElement>(null);
   const [unit, setUnit] = useState('');
   const now = new Date();
@@ -34,9 +38,18 @@ export function StoreSales({ units }: { units: { id: string; name: string }[] })
     if (!f) return;
     const XLSX = await import('xlsx');
     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-    let sales: SaiposSale[] = [];
-    for (const n of wb.SheetNames) { sales = parseSaiposSheet(XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[n], { header: 1, raw: true, defval: '' })); if (sales.length) break; }
+    let sales: SaiposSale[] = []; let itemsReport = false;
+    for (const n of wb.SheetNames) {
+      const sheet = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[n], { header: 1, raw: true, defval: '' });
+      sales = parseSaiposSheet(sheet); if (sales.length) break;
+      if (parseItemsSold(sheet).items.length) itemsReport = true;
+    }
     if (ref.current) ref.current.value = '';
+    // O relatório "Itens vendidos" lista produtos, não pedidos: ele entra na aba Análise de itens.
+    if (!sales.length && itemsReport) {
+      toast({ title: 'Este é o relatório "Itens vendidos"', description: 'Ele lista produtos, não pedidos. Importe este arquivo na aba Análise de itens.', duration: 15000, action: <ToastAction altText="Abrir Análise de itens" onClick={() => navigate('/vendas-lojas/itens')}>Abrir aba</ToastAction> });
+      return;
+    }
     if (!sales.length) { toast({ title: 'Não encontrei vendas na planilha', description: 'Use o relatório de vendas da Saipos com colunas de pedido e total.', variant: 'destructive' }); return; }
     setPreview({ file: f.name, sales });
   };
