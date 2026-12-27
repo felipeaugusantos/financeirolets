@@ -26,5 +26,6 @@ dist-ssr
 # O .env gerado pela Lovable Cloud contém só valores PÚBLICOS (URL, chave publicável, id) e
 # precisa ser versionado: a publicação compila a partir do repositório e falha sem ele.
 # Nunca coloque segredos no .env; overrides locais vão em .env.local (ignorado).
+.env
 .env.*
 !.env.example
