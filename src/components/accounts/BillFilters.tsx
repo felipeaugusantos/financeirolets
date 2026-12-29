@@ -28,7 +28,7 @@ interface BillFiltersProps {
   onChange: (filters: BillFiltersState) => void;
 }
 
-export const emptyFilters: BillFiltersState = {
+const emptyFilters: BillFiltersState = {
   dateFrom: null,
   dateTo: null,
   partnerId: null,

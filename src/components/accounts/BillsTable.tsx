@@ -12,7 +12,7 @@ import type { BillRow } from '@/hooks/useBills';
 
 const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-export function formatDate(d: string | null) {
+function formatDate(d: string | null) {
   if (!d) return '—';
   const [y, m, day] = d.split('-');
   return `${day}/${m}/${y}`;

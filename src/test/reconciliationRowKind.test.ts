@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { rowKind } from '@/components/ofx/ClassicReconciliation';
+import { rowKind } from '@/lib/ofxRowKind';
+import type { EnrichedEntry } from '@/hooks/useOfxImport';
 
-const mk = (o: any = {}) => ({
+type Fake = { entry?: Record<string, unknown>; suggestions?: unknown[]; ruleLabel?: string };
+const mk = (o: Fake = {}) => ({
   entry: { status: 'pendente', match_note: null, ...o.entry },
   suggestions: o.suggestions ?? [],
   ruleLabel: o.ruleLabel ?? null,
-}) as any;
+}) as unknown as EnrichedEntry;
 
 describe('cores das linhas da conciliação', () => {
   it('transferência própria fica azul', () => {
