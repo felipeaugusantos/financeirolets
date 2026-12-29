@@ -22,7 +22,7 @@ const IGNORAR = new Set(['ltda', 'me', 'epp', 'sa', 'eireli', 'cnpj', 'cpf']);
  * Extrai o nome da contraparte do histórico do extrato: descarta prefixos
  * bancários, números e datas, e fica com as duas primeiras palavras do nome.
  */
-export function nomeDoHistorico(memo: string): string | null {
+function nomeDoHistorico(memo: string): string | null {
   const palavras = normalizeText(memo)
     .replace(/\b\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?\b/g, ' ')
     .split(/\s+/)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveOfxSplit } from '@/components/ofx/OfxAllocationEditor';
+import { resolveOfxSplit } from '@/lib/ofxSplit';
 
 describe('rateio manual de uma linha OFX', () => {
   it('envia a divisão 50/50 para duas unidades em um único lançamento', () => {

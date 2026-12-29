@@ -12,7 +12,7 @@ import { settlementAmounts } from '@/lib/billRules';
 import { ATTACHMENT_ACCEPT } from '@/lib/attachments';
 import type { BillRow, SettleInput } from '@/hooks/useBills';
 
-export const PAYMENT_METHODS = [
+const PAYMENT_METHODS = [
   { value: 'pix', label: 'PIX' },
   { value: 'dinheiro', label: 'Dinheiro' },
   { value: 'boleto', label: 'Boleto' },
@@ -30,7 +30,7 @@ const PIX_LABELS: Record<string, string> = {
 const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 /** "1.234,56", "1234,56" ou "1234.56" → número; vazio vale zero. */
-export function parseMoney(text: string): number {
+function parseMoney(text: string): number {
   const t = text.trim();
   if (!t) return 0;
   const n = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);

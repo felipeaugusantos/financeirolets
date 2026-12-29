@@ -21,7 +21,8 @@ import {
   ALL_KEY,
   type AllocationRow,
 } from '@/lib/finance';
-import { ReportCustomizer, useReportSections, SectionGroup } from './ReportCustomizer';
+import { ReportCustomizer, SectionGroup } from './ReportCustomizer';
+import { useReportSections } from '@/hooks/useReportSections';
 import type { Tables } from '@/integrations/supabase/types';
 
 const fmt = (v: number) =>

@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ArrowLeft, GitCompare, Loader2, Sparkles } from 'lucide-react';
 import { toast as sonner } from 'sonner';
 import { toLocalISODate } from '@/lib/utils';
-import { ReportCustomizer, useReportSections, SectionGroup } from './ReportCustomizer';
+import { ReportCustomizer, SectionGroup } from './ReportCustomizer';
+import { useReportSections } from '@/hooks/useReportSections';
 import { fmt } from './reconciliation/format';
 import { AuditHistory } from './reconciliation/AuditHistory';
 import { FixApi, Lookups } from './reconciliation/FixActions';
