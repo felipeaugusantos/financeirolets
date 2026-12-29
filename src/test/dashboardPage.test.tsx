@@ -131,3 +131,48 @@ describe('Dashboard (tela)', () => {
     expect(document.querySelector('[data-testid="visao-executiva"]')).not.toBeNull();
   });
 });
+
+describe('Dashboard sem números carregados', () => {
+  // O que o useDashboard entrega quando a primeira carga não chega: zeros e updatedAt nulo.
+  const semDados = {
+    ...base, updatedAt: null, saldoTotal: 0, saldoInicialConfigurado: false, receitasMes: 0, despesasMes: 0,
+    margemContribuicao: 0, contasAtrasadas: 0, monthlyData: [], variacaoReceita: null, variacaoDespesa: null,
+  };
+  const numeros = () => {
+    expect(text()).not.toContain('0,00');
+    expect(text()).not.toContain('Nenhuma pendência urgente');
+    expect(text()).not.toContain('Contas em Atraso');
+    expect(text()).not.toContain('Nenhuma despesa paga');
+  };
+
+  it('quando a carga falha mostra o erro e Tentar novamente, sem valores zerados', async () => {
+    h.data = { ...semDados, error: 'sem conexão' };
+    await mount('/');
+    numeros();
+    const alerta = document.querySelector('[role="alert"]')!;
+    expect(alerta.textContent).toContain('sem conexão');
+    expect(alerta.textContent).not.toContain('Os valores abaixo');
+    const retry = Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Tentar novamente')!;
+    await act(async () => { retry.click(); });
+    expect(h.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('durante a nova tentativa continua sem valores zerados', async () => {
+    h.data = { ...semDados, refreshing: true };
+    await mount('/');
+    numeros();
+  });
+
+  it('a aba Executivo, que usa esses números, também não é mostrada', async () => {
+    h.data = { ...semDados, error: 'sem conexão' };
+    await mount('/?visao=executivo');
+    expect(document.querySelector('[data-testid="visao-executiva"]')).toBeNull();
+  });
+
+  it('se só uma atualização falha, mantém os números anteriores com o aviso', async () => {
+    h.data = { ...base, error: 'sem conexão' };
+    await mount('/');
+    expect(text()).toContain('5.600,00');
+    expect(document.querySelector('[role="alert"]')!.textContent).toContain('Os valores abaixo podem estar');
+  });
+});
