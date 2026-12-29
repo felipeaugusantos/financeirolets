@@ -15,7 +15,8 @@ import { ArrowLeft, FileText, Loader2, Download, FileSpreadsheet, AlertTriangle,
 import { cn, toLocalISODate, todayLocalISO } from '@/lib/utils';
 import { exportToCsv, csvNumber, csvCode, csvIndent, CsvCell } from '@/lib/exportCsv';
 import { FilterPresets } from './FilterPresets';
-import { ReportCustomizer, useReportSections, SectionGroup } from './ReportCustomizer';
+import { ReportCustomizer, SectionGroup } from './ReportCustomizer';
+import { useReportSections } from '@/hooks/useReportSections';
 import DreBalanceCard from './DreBalanceCard';
 import DreMonthlyTable from './DreMonthlyTable';
 import { dreIndicators, monthLabel } from '@/lib/dreInsights';

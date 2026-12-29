@@ -121,7 +121,7 @@ export default function Ifood() {
       const sum = (re: RegExp) => ((tx ?? []) as unknown as { amount: number | string; categories: { name: string } | null }[]).filter((t) => re.test(t.categories?.name ?? '')).reduce((s, t) => s + Number(t.amount), 0);
       setCosts({ rider: sum(/motob|motoq|entrega/i), product: sum(/mat[eé]ria|embalag/i) });
     })();
-  }, [month, storeId, stores, bankAccounts, reload]);
+  }, [month, storeId, stores, bankAccounts, reload, toast]);
 
   const monthOrders = useMemo(() => orders.filter(o => o.ordered_at && spDate(o.ordered_at).slice(0, 7) === month), [orders, month]);
   const monthCharges = useMemo(() => Math.round(charges.filter(c => c.periodStart?.slice(0, 7) === month).reduce((s, c) => s + c.amount, 0) * 100) / 100, [charges, month]);

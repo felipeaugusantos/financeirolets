@@ -8,7 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { EnrichedEntry, TransactionPatch } from '@/hooks/useOfxImport';
 import type { OptionList } from '@/components/ofx/OfxRulesPanel';
-import OfxAllocationEditor, { type OfxSplitRow } from '@/components/ofx/OfxAllocationEditor';
+import OfxAllocationEditor from '@/components/ofx/OfxAllocationEditor';
+import type { OfxSplitRow } from '@/lib/ofxSplit';
 import { NONE, br, brl } from './ofxFormat';
 
 interface Props {

@@ -14,7 +14,8 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import { cn, toLocalISODate } from '@/lib/utils';
 import { exportToCsv, csvNumber, CsvCell } from '@/lib/exportCsv';
 import { FilterPresets } from './FilterPresets';
-import { ReportCustomizer, useReportSections, SectionGroup } from './ReportCustomizer';
+import { ReportCustomizer, SectionGroup } from './ReportCustomizer';
+import { useReportSections } from '@/hooks/useReportSections';
 
 const fmt = (v: number) =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

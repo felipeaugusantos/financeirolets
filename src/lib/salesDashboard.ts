@@ -25,12 +25,13 @@ export interface SalesSummary {
 
 /** Interpreta a resposta de `sales_dashboard` (já sem cancelados) e deriva ticket, média, variação e participações. */
 export function salesSummary(raw: unknown): SalesSummary {
-  const o = (raw ?? {}) as Record<string, any>;
+  type Row = Record<string, unknown>;
+  const o = (raw ?? {}) as { totals?: Row; cancelled?: Row; previous?: Row; by_channel?: unknown; by_payment?: unknown; by_day?: unknown; by_unit?: unknown };
   const gross = r2(num(o.totals?.gross)), orders = num(o.totals?.orders);
   const share = (g: number) => (gross > 0 ? r2((g / gross) * 100) : 0);
-  const buckets = (list: unknown): SalesBucket[] => (Array.isArray(list) ? list : []).map((b: any) => ({ name: String(b.name), orders: num(b.orders), gross: r2(num(b.gross)), sharePct: share(num(b.gross)) }));
+  const buckets = (list: unknown): SalesBucket[] => (Array.isArray(list) ? list : []).map((b: Row) => ({ name: String(b.name), orders: num(b.orders), gross: r2(num(b.gross)), sharePct: share(num(b.gross)) }));
   const byChannel = buckets(o.by_channel), byPayment = buckets(o.by_payment);
-  const byDay = (Array.isArray(o.by_day) ? o.by_day : []).map((d: any) => ({ day: String(d.day), orders: num(d.orders), gross: r2(num(d.gross)) }));
+  const byDay = (Array.isArray(o.by_day) ? o.by_day : []).map((d: Row) => ({ day: String(d.day), orders: num(d.orders), gross: r2(num(d.gross)) }));
   const prev = num(o.previous?.gross);
   return {
     orders, gross, discount: r2(num(o.totals?.discount)), deliveryFee: r2(num(o.totals?.delivery_fee)), net: r2(num(o.totals?.net)),
@@ -40,7 +41,7 @@ export function salesSummary(raw: unknown): SalesSummary {
     variationPct: prev > 0 ? r2(((gross - prev) / prev) * 100) : null,
     leader: byChannel[0] ?? null,
     byChannel, byPayment, byDay,
-    byUnit: (Array.isArray(o.by_unit) ? o.by_unit : []).map((u: any) => ({ unitId: u.unit_id ?? null, orders: num(u.orders), gross: r2(num(u.gross)), sharePct: share(num(u.gross)) })),
+    byUnit: (Array.isArray(o.by_unit) ? o.by_unit : []).map((u: Row) => ({ unitId: (u.unit_id as string | null) ?? null, orders: num(u.orders), gross: r2(num(u.gross)), sharePct: share(num(u.gross)) })),
   };
 }
 

@@ -14,7 +14,7 @@ export const ATTACHMENT_ACCEPT = '.jpg,.jpeg,.png,.pdf';
 export async function uploadTransactionFiles(userId: string, transactionId: string, files: File[]): Promise<number> {
   let failed = 0;
   for (const file of files) {
-    const safeName = file.name.replace(/[^\w.\-]+/g, '_');
+    const safeName = file.name.replace(/[^\w.-]+/g, '_');
     const path = `${userId}/${transactionId}/${Date.now()}_${safeName}`;
     const { error: uploadError } = await supabase.storage.from('attachments').upload(path, file, { contentType: file.type });
     if (uploadError) { failed += 1; continue; }

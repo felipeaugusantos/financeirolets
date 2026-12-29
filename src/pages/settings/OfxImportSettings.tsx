@@ -11,7 +11,7 @@ import { OptionList } from '@/components/ofx/OfxRulesPanel';
 import DuplicatePairingPanel from '@/components/ofx/DuplicatePairingPanel';
 import OfxPeriodReport from '@/components/ofx/OfxPeriodReport';
 import BulkCreateDialog, { type BulkCreatePatch } from '@/components/ofx/BulkCreateDialog';
-import { resolveOfxSplit, type OfxSplitRow } from '@/components/ofx/OfxAllocationEditor';
+import { resolveOfxSplit, type OfxSplitRow } from '@/lib/ofxSplit';
 import ClassicReconciliation from '@/components/ofx/ClassicReconciliation';
 import InternalTransfersPanel from '@/components/ofx/InternalTransfersPanel';
 import PatternGroupsPanel from '@/components/ofx/PatternGroupsPanel';

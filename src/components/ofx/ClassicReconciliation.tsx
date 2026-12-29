@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { EnrichedEntry } from '@/hooks/useOfxImport';
 import { CandidateTransaction, suggestMatches } from '@/lib/ofxMatch';
 import { cn } from '@/lib/utils';
+import { rowKind, type RowKind } from '@/lib/ofxRowKind';
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const br = (iso: string) => (iso ? iso.split('-').reverse().join('/') : '');
@@ -16,18 +17,6 @@ const br = (iso: string) => (iso ? iso.split('-').reverse().join('/') : '');
 type LeftTab = 'nao' | 'similares' | 'relacionados';
 type SortKey = 'data' | 'valor';
 type SortDir = 'asc' | 'desc';
-
-export type RowKind = 'transferencia' | 'exata' | 'regra' | 'pendente' | null;
-
-/** Classifica a linha do extrato para a cor: transferência própria > sugestão exata > regra > pendente. */
-export function rowKind(v: EnrichedEntry): RowKind {
-  const note = (v.entry as { match_note?: string | null }).match_note ?? '';
-  if (/transfer[êe]ncia interna/i.test(note)) return 'transferencia';
-  if (v.entry.status !== 'pendente') return null;
-  if (v.suggestions.some(s => s.basis === 'exato' && s.confidence === 'alta')) return 'exata';
-  if (v.ruleLabel) return 'regra';
-  return 'pendente';
-}
 
 const KIND_STYLE: Record<Exclude<RowKind, null>, { row: string; badge: string; label: string }> = {
   exata: { row: 'border-l-4 border-l-success bg-success/5', badge: 'bg-success text-success-foreground', label: 'Sugestão exata' },
