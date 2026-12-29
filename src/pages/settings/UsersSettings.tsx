@@ -11,6 +11,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -28,6 +38,7 @@ export default function UsersSettings({ onBack }: Props) {
   const [draftRoles, setDraftRoles] = useState<AppRole[]>([]);
   const [draftUnits, setDraftUnits] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [confirmingNoRoles, setConfirmingNoRoles] = useState(false);
 
   const openEdit = (u: UserWithRoles) => {
     setEditing(u);
@@ -42,7 +53,13 @@ export default function UsersSettings({ onBack }: Props) {
     setDraftUnits((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const handleSave = async () => {
+  const handleSave = () => {
+    if (!editing) return;
+    if (editing.roles.length > 0 && draftRoles.length === 0) setConfirmingNoRoles(true);
+    else save();
+  };
+
+  const save = async () => {
     if (!editing) return;
     setSaving(true);
     const saved = await saveAccess(editing.id, draftRoles, draftUnits);
@@ -74,7 +91,7 @@ export default function UsersSettings({ onBack }: Props) {
         <Card className="shadow-card rounded-2xl border-border">
           <CardContent role="alert" className="py-16 text-center text-muted-foreground space-y-3">
             <p>Não foi possível carregar os usuários ({loadError}).</p>
-            <Button variant="outline" size="sm" className="rounded-xl" onClick={fetchAll}>
+            <Button variant="outline" size="sm" className="rounded-xl" onClick={() => fetchAll()}>
               Tentar novamente
             </Button>
           </CardContent>
@@ -120,7 +137,7 @@ export default function UsersSettings({ onBack }: Props) {
         </div>
       )}
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+      <Dialog open={!!editing} onOpenChange={(o) => !o && !saving && setEditing(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="font-heading">{editing?.full_name}</DialogTitle>
@@ -184,7 +201,7 @@ export default function UsersSettings({ onBack }: Props) {
             </div>
           </ScrollArea>
           <DialogFooter>
-            <Button variant="outline" className="rounded-xl" onClick={() => setEditing(null)}>
+            <Button variant="outline" className="rounded-xl" onClick={() => setEditing(null)} disabled={saving}>
               Cancelar
             </Button>
             <Button mutation className="rounded-xl" onClick={handleSave} disabled={saving}>
@@ -193,6 +210,21 @@ export default function UsersSettings({ onBack }: Props) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={confirmingNoRoles} onOpenChange={setConfirmingNoRoles}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-heading">Remover todos os perfis de {editing?.full_name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Sem perfil, a pessoa fica sem os botões de criar e alterar e perde o acesso à conciliação e à auditoria.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-xl">Voltar</AlertDialogCancel>
+            <AlertDialogAction className="rounded-xl" onClick={save}>Remover perfis</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

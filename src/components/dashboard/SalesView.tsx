@@ -4,6 +4,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip as RToolti
 import { AlertTriangle, ArrowRight, Percent, Receipt, ShoppingBag, Store, TrendingUp } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toLocalISODate } from '@/lib/utils';
@@ -56,7 +57,11 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
   const until = to > today && from <= today ? today : to;
   const [sales, setSales] = useState<SalesSummary | null>(null);
   const [reports, setReports] = useState<ItemReport[]>([]);
-  const [costs, setCosts] = useState<Costs>([]);
+  /** null = ainda não carregados: não dá para dizer que os nomes não batem. */
+  const [costs, setCosts] = useState<Costs | null>(null);
+  const [costsFailed, setCostsFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [costsAttempt, setCostsAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,10 +87,11 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
       setLoading(false);
     })();
     return () => { alive = false; };
-  }, [from, until, unitId, refreshKey]);
+  }, [from, until, unitId, refreshKey, attempt]);
 
   useEffect(() => {
     let alive = true;
+    setCostsFailed(false);
     (async () => {
       const [p, rc, ing, prep] = await Promise.all([
         supabase.from('crm_products').select('id,name,code,cookies_per_package,price,factory_price,transport_pack_cost,store_finish_cost,store_pack_cost').eq('active', true),
@@ -93,17 +99,18 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
         supabase.from('factory_ingredients').select('id,name,unit,package_size,package_cost,loss_pct,kind').eq('active', true),
         supabase.from('factory_preparation_items').select('preparation_id,ingredient_id,quantity'),
       ]);
-      if (!alive || p.error || rc.error || ing.error || prep.error) return;
+      if (!alive) return;
+      if (p.error || rc.error || ing.error || prep.error) { setCostsFailed(true); return; }
       const recipes = ((rc.data ?? []) as unknown as (Omit<Recipe, 'items'> & { factory_recipe_items: Recipe['items'] })[]).map(({ factory_recipe_items, ...r }) => ({ ...r, items: factory_recipe_items ?? [] }));
       setCosts(productStoreCosts((p.data ?? []) as CostProduct[], recipes, (ing.data ?? []) as Ingredient[], (prep.data ?? []) as PreparationItem[]));
     })();
     return () => { alive = false; };
-  }, [refreshKey]);
+  }, [refreshKey, costsAttempt]);
 
   const merged = useMemo(() => mergeItemReports(reports), [reports]);
   const top = useMemo(() => abcCurve(merged.items).slice(0, 10), [merged]);
   const flavors = useMemo(() => flavorRanking(merged.options).slice(0, 10), [merged]);
-  const margin = useMemo(() => itemsMargin(merged.items, costs), [merged, costs]);
+  const margin = useMemo(() => itemsMargin(merged.items, costs ?? []), [merged, costs]);
   const itemMonths = [...new Set(reports.map((r) => r.month.slice(0, 7)))].sort();
   const missingMonths = monthsInPeriod(from, until).filter((m) => !itemMonths.includes(m));
   const unitName = (id: string | null) => units.find((u) => u.id === id)?.name ?? 'Sem loja';
@@ -113,7 +120,15 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
     return <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 2xl:grid-cols-5">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</div>;
   }
   if (error) {
-    return <Alert variant="destructive" role="alert"><AlertTriangle className="h-4 w-4" /><AlertDescription className="text-xs">Não foi possível carregar as vendas: {error}</AlertDescription></Alert>;
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertTriangle className="h-4 w-4" />
+        <AlertDescription className="space-y-2 text-xs">
+          <p>Não foi possível carregar as vendas: {error}</p>
+          <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setAttempt((n) => n + 1)}>Tentar novamente</Button>
+        </AlertDescription>
+      </Alert>
+    );
   }
 
   const hasOrders = !!sales && sales.orders > 0;
@@ -160,7 +175,9 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
         <Kpi title="Canal líder" icon={Store} value={s.leader ? s.leader.name : '—'}
           hint={s.leader ? `${pct(s.leader.sharePct)} do faturamento · ${int(s.leader.orders)} pedidos` : 'Sem vendas por pedido importadas'} />
         <Kpi title="Margem bruta estimada" icon={Percent} value={margin.marginPct !== null ? pct(margin.marginPct) : '—'} tone={marginTone}
-          hint={margin.marginPct !== null ? `Custo ligado a ${pct(margin.coveragePct)} do faturamento de itens · lucro bruto ${brl(margin.profit)}` : hasItems ? 'Nenhum item vendido tem o mesmo nome de um produto com custo' : 'Depende do relatório de itens vendidos'} />
+          hint={margin.marginPct !== null ? `Custo ligado a ${pct(margin.coveragePct)} do faturamento de itens · lucro bruto ${brl(margin.profit)}` : !hasItems ? 'Depende do relatório de itens vendidos' : costsFailed ? 'Os custos dos produtos não carregaram' : costs === null ? 'Carregando custos…' : 'Nenhum item vendido tem o mesmo nome de um produto com custo'}>
+          {costsFailed && <Button variant="outline" size="sm" className="rounded-xl" onClick={() => setCostsAttempt((n) => n + 1)}>Tentar novamente</Button>}
+        </Kpi>
       </div>
 
       {hasOrders && (
