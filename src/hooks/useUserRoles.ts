@@ -33,10 +33,13 @@ export interface UserWithRoles {
 export function useUserRoles() {
   const [users, setUsers] = useState<UserWithRoles[]>([]);
   const [loading, setLoading] = useState(true);
+  /** Falha ao listar: a lista vazia não significa que não há usuários. */
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     const [{ data: profiles, error: pErr }, { data: roles, error: rErr }, { data: uu, error: uErr }] =
       await Promise.all([
         supabase.from('profiles').select('id, email, full_name'),
@@ -45,11 +48,9 @@ export function useUserRoles() {
       ]);
 
     if (pErr || rErr || uErr) {
-      toast({
-        title: 'Erro ao carregar usuários',
-        description: pErr?.message || rErr?.message || uErr?.message,
-        variant: 'destructive',
-      });
+      const message = (pErr || rErr || uErr)!.message;
+      toast({ title: 'Erro ao carregar usuários', description: message, variant: 'destructive' });
+      setLoadError(message);
       setUsers([]);
       setLoading(false);
       return;
@@ -107,7 +108,7 @@ export function useUserRoles() {
     return !message;
   };
 
-  return { users, loading, fetchAll, saveAccess };
+  return { users, loading, loadError, fetchAll, saveAccess };
 }
 
 export function useCurrentUserRoles() {

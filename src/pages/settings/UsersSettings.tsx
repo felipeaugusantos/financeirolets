@@ -22,7 +22,7 @@ interface Props {
 }
 
 export default function UsersSettings({ onBack }: Props) {
-  const { users, loading, saveAccess } = useUserRoles();
+  const { users, loading, loadError, fetchAll, saveAccess } = useUserRoles();
   const { data: units } = useSupabaseCrud<{ id: string; name: string; active: boolean }>('units', 'name');
   const [editing, setEditing] = useState<UserWithRoles | null>(null);
   const [draftRoles, setDraftRoles] = useState<AppRole[]>([]);
@@ -70,6 +70,15 @@ export default function UsersSettings({ onBack }: Props) {
         <div className="space-y-3">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
         </div>
+      ) : loadError ? (
+        <Card className="shadow-card rounded-2xl border-border">
+          <CardContent role="alert" className="py-16 text-center text-muted-foreground space-y-3">
+            <p>Não foi possível carregar os usuários ({loadError}).</p>
+            <Button variant="outline" size="sm" className="rounded-xl" onClick={fetchAll}>
+              Tentar novamente
+            </Button>
+          </CardContent>
+        </Card>
       ) : users.length === 0 ? (
         <Card className="shadow-card rounded-2xl border-border">
           <CardContent className="py-16 text-center text-muted-foreground">
