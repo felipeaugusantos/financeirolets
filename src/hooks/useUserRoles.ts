@@ -37,8 +37,9 @@ export function useUserRoles() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const fetchAll = useCallback(async () => {
-    setLoading(true);
+  /** `silent` recarrega sem esqueleto, mantendo a lista na tela (usado depois de gravar). */
+  const fetchAll = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setLoadError(null);
     const [{ data: profiles, error: pErr }, { data: roles, error: rErr }, { data: uu, error: uErr }] =
       await Promise.all([
@@ -104,7 +105,7 @@ export function useUserRoles() {
     }
     if (message) toast({ title, description: message, variant: 'destructive' });
     else toast({ title: 'Perfis e unidades atualizados' });
-    await fetchAll();
+    await fetchAll({ silent: true });
     return !message;
   };
 

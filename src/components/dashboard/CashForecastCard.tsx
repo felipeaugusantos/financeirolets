@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarRange } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn, toLocalISODate } from '@/lib/utils';
@@ -14,6 +15,7 @@ export function CashForecastCard() {
   const navigate = useNavigate();
   const [data, setData] = useState<CashForecast | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -50,7 +52,7 @@ export function CashForecastCard() {
       window.removeEventListener('focus', onFocus);
       window.clearInterval(timer);
     };
-  }, []);
+  }, [attempt]);
 
   return (
     <Card className="shadow-card rounded-2xl border-border">
@@ -62,7 +64,12 @@ export function CashForecastCard() {
       </CardHeader>
       <CardContent>
         {error ? (
-          <p className="text-xs text-destructive">Não foi possível calcular a previsão ({error}).</p>
+          <div className="space-y-2">
+            <p role="alert" className="text-xs text-destructive">Não foi possível calcular a previsão ({error}).</p>
+            <Button variant="outline" size="sm" className="rounded-xl" onClick={() => { setError(null); setData(null); setAttempt((n) => n + 1); }}>
+              Tentar novamente
+            </Button>
+          </div>
         ) : !data ? (
           <Skeleton className="h-24 rounded-xl" />
         ) : (
