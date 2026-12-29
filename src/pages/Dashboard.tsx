@@ -398,6 +398,9 @@ export default function Dashboard() {
     );
   }
 
+  // Sem uma primeira carga bem-sucedida os valores são só os zeros iniciais: não podem ser exibidos.
+  const temNumeros = updatedAt !== null;
+
   return (
     <div className="space-y-6" aria-busy={refreshing}>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -540,18 +543,21 @@ export default function Dashboard() {
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span>
-              Não foi possível carregar todos os números ({error}). Os valores abaixo podem estar
-              desatualizados ou incompletos.
+              {temNumeros
+                ? `Não foi possível carregar todos os números (${error}). Os valores abaixo podem estar desatualizados ou incompletos.`
+                : `Não foi possível carregar os números (${error}).`}
             </span>
             <Button size="sm" variant="outline" className="h-7 text-xs" onClick={reload}>Tentar novamente</Button>
           </AlertDescription>
         </Alert>
       )}
 
+      {!temNumeros && refreshing && view.tab !== 'vendas' && <Skeleton className="h-72 rounded-2xl" />}
+
       {view.tab === 'vendas' ? (
         <SalesView from={period.from} to={period.to} periodLabel={period.label} unitId={dashFilters.unitId} units={units ?? []} refreshKey={updatedAt} />
       ) : view.tab === 'executivo' ? (
-        <ExecutiveView
+        temNumeros && <ExecutiveView
           from={period.from} to={period.to} periodLabel={period.label}
           unitId={dashFilters.unitId} frontId={dashFilters.frontId} regime={regime}
           refreshKey={updatedAt} saldoInicialConfigurado={saldoInicialConfigurado}
@@ -560,7 +566,7 @@ export default function Dashboard() {
       ) : (
         <>
       {/* Destaque do resultado + atalhos de atenção */}
-      {(() => {
+      {temNumeros && (() => {
         const resultado = receitasMes - despesasMes;
         const positivo = resultado >= 0;
         const margem = receitasMes > 0 ? (resultado / receitasMes) * 100 : 0;
@@ -597,7 +603,7 @@ export default function Dashboard() {
       })()}
 
       {/* KPI Cards */}
-      <div data-testid="operational-kpis" className={cn('grid grid-cols-1 min-[400px]:grid-cols-2 2xl:grid-cols-5 gap-3 md:gap-4 transition-opacity', refreshing && 'opacity-60')}>
+      {temNumeros && <div data-testid="operational-kpis" className={cn('grid grid-cols-1 min-[400px]:grid-cols-2 2xl:grid-cols-5 gap-3 md:gap-4 transition-opacity', refreshing && 'opacity-60')}>
         {cards.map((card) => (
           <Card
             key={card.title}
@@ -622,7 +628,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         ))}
-      </div>
+      </div>}
 
       <ReconciliationCard from={period.from} to={period.to} unitId={dashFilters.unitId} refreshKey={updatedAt} />
 
@@ -709,7 +715,7 @@ export default function Dashboard() {
       <CashForecastCard />
 
       {/* Charts */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {temNumeros && <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card className="shadow-card rounded-2xl border-border">
           <CardHeader>
             <CardTitle className="text-sm font-heading">Receitas vs Despesas ({period.label})</CardTitle>
@@ -759,7 +765,7 @@ export default function Dashboard() {
             <CategoryChart mode={chartMode} data={receitaCategoryData} emptyLabel="Nenhuma receita recebida neste período" accent="hsl(122, 52%, 33%)" onSelect={(n) => drillCategory('receita', n)} />
           </CardContent>
         </Card>
-      </div>
+      </div>}
 
       <UnitResultCard unitRanking={unitRanking} periodLabel={period.label} />
         </>
