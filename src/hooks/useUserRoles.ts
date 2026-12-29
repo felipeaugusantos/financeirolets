@@ -70,47 +70,44 @@ export function useUserRoles() {
     fetchAll();
   }, [fetchAll]);
 
-  const setRoles = async (userId: string, newRoles: AppRole[]) => {
-    const { error: delErr } = await supabase.from('user_roles').delete().eq('user_id', userId);
-    if (delErr) {
-      toast({ title: 'Erro ao atualizar perfis', description: delErr.message, variant: 'destructive' });
-      return false;
-    }
-    if (newRoles.length > 0) {
+  /**
+   * Deixa as linhas do usuário iguais a `wanted`. Inclui o que falta antes de excluir o que sobra:
+   * uma falha no meio nunca deixa o usuário sem perfil ou unidade. Devolve a mensagem de erro, se houver.
+   */
+  const syncRows = async (table: 'user_roles' | 'user_units', column: 'role' | 'unit_id', userId: string, wanted: string[]) => {
+    const { data, error } = await supabase.from(table).select(column).eq('user_id', userId);
+    if (error) return error.message;
+    const current = (data as unknown as Record<string, string>[]).map((row) => row[column]);
+    const missing = wanted.filter((v) => !current.includes(v));
+    if (missing.length > 0) {
       const { error: insErr } = await supabase
-        .from('user_roles')
-        .insert(newRoles.map((role) => ({ user_id: userId, role })));
-      if (insErr) {
-        toast({ title: 'Erro ao salvar perfis', description: insErr.message, variant: 'destructive' });
-        return false;
-      }
+        .from(table)
+        .insert(missing.map((v) => ({ user_id: userId, [column]: v })) as never);
+      if (insErr) return insErr.message;
     }
-    toast({ title: 'Perfis atualizados' });
-    await fetchAll();
-    return true;
+    const extra = current.filter((v) => !wanted.includes(v));
+    if (extra.length > 0) {
+      const { error: delErr } = await supabase.from(table).delete().eq('user_id', userId).in(column, extra as never);
+      if (delErr) return delErr.message;
+    }
+    return null;
   };
 
-  const setUnits = async (userId: string, unitIds: string[]) => {
-    const { error: delErr } = await supabase.from('user_units').delete().eq('user_id', userId);
-    if (delErr) {
-      toast({ title: 'Erro ao atualizar unidades', description: delErr.message, variant: 'destructive' });
-      return false;
+  // Unidades antes dos perfis: quem remove o próprio perfil de admin perde o direito de gravar logo em seguida.
+  const saveAccess = async (userId: string, newRoles: AppRole[], unitIds: string[]) => {
+    let title = 'Erro ao salvar unidades';
+    let message = await syncRows('user_units', 'unit_id', userId, unitIds);
+    if (!message) {
+      title = 'Erro ao salvar perfis';
+      message = await syncRows('user_roles', 'role', userId, newRoles);
     }
-    if (unitIds.length > 0) {
-      const { error: insErr } = await supabase
-        .from('user_units')
-        .insert(unitIds.map((unit_id) => ({ user_id: userId, unit_id })));
-      if (insErr) {
-        toast({ title: 'Erro ao salvar unidades', description: insErr.message, variant: 'destructive' });
-        return false;
-      }
-    }
-    toast({ title: 'Unidades atualizadas' });
+    if (message) toast({ title, description: message, variant: 'destructive' });
+    else toast({ title: 'Perfis e unidades atualizados' });
     await fetchAll();
-    return true;
+    return !message;
   };
 
-  return { users, loading, fetchAll, setRoles, setUnits };
+  return { users, loading, fetchAll, saveAccess };
 }
 
 export function useCurrentUserRoles() {

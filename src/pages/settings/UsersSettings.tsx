@@ -22,7 +22,7 @@ interface Props {
 }
 
 export default function UsersSettings({ onBack }: Props) {
-  const { users, loading, setRoles, setUnits } = useUserRoles();
+  const { users, loading, saveAccess } = useUserRoles();
   const { data: units } = useSupabaseCrud<{ id: string; name: string; active: boolean }>('units', 'name');
   const [editing, setEditing] = useState<UserWithRoles | null>(null);
   const [draftRoles, setDraftRoles] = useState<AppRole[]>([]);
@@ -45,10 +45,10 @@ export default function UsersSettings({ onBack }: Props) {
   const handleSave = async () => {
     if (!editing) return;
     setSaving(true);
-    await setRoles(editing.id, draftRoles);
-    await setUnits(editing.id, draftUnits);
+    const saved = await saveAccess(editing.id, draftRoles, draftUnits);
     setSaving(false);
-    setEditing(null);
+    // Em caso de falha o diálogo fica aberto, com as escolhas, para tentar de novo.
+    if (saved) setEditing(null);
   };
 
   return (
