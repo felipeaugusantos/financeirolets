@@ -114,20 +114,23 @@ export function useUserRoles() {
 export function useCurrentUserRoles() {
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data: userData } = await supabase.auth.getUser();
+      const { data: userData, error: userError } = await supabase.auth.getUser();
       if (!userData.user) {
         if (!cancelled) {
+          setError(!!userError);
           setRoles([]);
           setLoading(false);
         }
         return;
       }
-      const { data } = await supabase.from('user_roles').select('role').eq('user_id', userData.user.id);
+      const { data, error: rolesError } = await supabase.from('user_roles').select('role').eq('user_id', userData.user.id);
       if (!cancelled) {
+        setError(!!rolesError);
         setRoles((data ?? []).map((r) => r.role as AppRole));
         setLoading(false);
       }
@@ -140,5 +143,5 @@ export function useCurrentUserRoles() {
   const isAdmin = roles.includes('admin');
   const isFinanceiro = roles.includes('financeiro');
   const isConsulta = roles.includes('consulta');
-  return { roles, loading, isAdmin, isFinanceiro, isConsulta };
+  return { roles, loading, error, isAdmin, isFinanceiro, isConsulta };
 }

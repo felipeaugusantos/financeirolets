@@ -23,7 +23,7 @@ interface Props {
 
 export default function UsersSettings({ onBack }: Props) {
   const { users, loading, loadError, fetchAll, saveAccess } = useUserRoles();
-  const { data: units } = useSupabaseCrud<{ id: string; name: string; active: boolean }>('units', 'name');
+  const { data: units, loading: unitsLoading, loadError: unitsError, fetch: reloadUnits } = useSupabaseCrud<{ id: string; name: string; active: boolean }>('units', 'name');
   const [editing, setEditing] = useState<UserWithRoles | null>(null);
   const [draftRoles, setDraftRoles] = useState<AppRole[]>([]);
   const [draftUnits, setDraftUnits] = useState<string[]>([]);
@@ -152,7 +152,16 @@ export default function UsersSettings({ onBack }: Props) {
                   <Building2 className="h-4 w-4" /> Unidades vinculadas
                 </Label>
                 <div className="space-y-2 border border-border rounded-xl p-3 bg-muted/30 max-h-48 overflow-y-auto">
-                  {units.filter((u) => u.active).length === 0 && (
+                  {unitsLoading ? (
+                    <p role="status" className="text-xs text-muted-foreground">Carregando unidades…</p>
+                  ) : unitsError ? (
+                    <div role="alert" className="space-y-2 text-xs text-muted-foreground">
+                      <p>Não foi possível carregar as unidades ({unitsError}).</p>
+                      <Button variant="outline" size="sm" className="rounded-xl" onClick={reloadUnits}>
+                        Tentar novamente
+                      </Button>
+                    </div>
+                  ) : units.filter((u) => u.active).length === 0 && (
                     <p className="text-xs text-muted-foreground">Nenhuma unidade cadastrada.</p>
                   )}
                   {units.filter((u) => u.active).map((u) => (

@@ -22,15 +22,18 @@ interface CrudTableApi {
 export function useSupabaseCrud<T extends { id: string }>(table: TableName, orderBy = 'created_at') {
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { toast } = useToast();
   const tbl = useCallback(() => supabase.from(table) as unknown as CrudTableApi, [table]);
 
   const fetch = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     const { data: rows, error } = await tbl()
       .select('*')
       .order(orderBy);
     if (error) {
+      setLoadError(error.message);
       toast({ title: 'Erro ao carregar', description: error.message, variant: 'destructive' });
     } else {
       setData((rows ?? []) as T[]);
@@ -77,5 +80,5 @@ export function useSupabaseCrud<T extends { id: string }>(table: TableName, orde
     return update(id, { active: !currentActive } as unknown as Partial<T>);
   };
 
-  return { data, loading, fetch, create, update, remove, toggleActive };
+  return { data, loading, loadError, fetch, create, update, remove, toggleActive };
 }
