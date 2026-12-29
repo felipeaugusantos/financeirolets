@@ -16,6 +16,7 @@ import AuditSettings from './settings/AuditSettings';
 import BudgetSettings from './settings/BudgetSettings';
 import DataQualitySettings from './settings/DataQualitySettings';
 import { useCurrentUserRoles } from '@/hooks/useUserRoles';
+import { RolesError } from '@/components/RolesError';
 
 
 const baseSections = [
@@ -40,7 +41,7 @@ const adminSections = [
 
 export default function SettingsPage() {
   const [active, setActive] = useState<string | null>(null);
-  const { isAdmin } = useCurrentUserRoles();
+  const { isAdmin, error: rolesError } = useCurrentUserRoles();
 
   if (active === 'units') return <UnitsSettings onBack={() => setActive(null)} />;
   if (active === 'fronts') return <FrontsSettings onBack={() => setActive(null)} />;
@@ -65,12 +66,19 @@ export default function SettingsPage() {
         <h1 className="font-heading text-2xl font-bold text-card-foreground">Configurações</h1>
         <p className="text-sm text-muted-foreground">Gerencie a estrutura do sistema</p>
       </div>
+      {rolesError && <RolesError />}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {sections.map((s) => (
           <Card
             key={s.key}
-            className="shadow-card rounded-2xl border-border cursor-pointer hover:shadow-elevated transition-shadow"
+            className="shadow-card rounded-2xl border-border cursor-pointer hover:shadow-elevated transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            role="button" tabIndex={0}
             onClick={() => setActive(s.key)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              setActive(s.key);
+            }}
           >
             <CardHeader className="flex flex-row items-center gap-3 pb-2">
               <div className="p-2 rounded-xl bg-accent/10">

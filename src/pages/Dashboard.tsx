@@ -648,7 +648,12 @@ export default function Dashboard() {
       {(overdueBills.length > 0 || dueTodayBills.length > 0) && (
         <div className="space-y-3">
           {dueTodayBills.length > 0 && (
-            <Card className="shadow-card rounded-2xl border-warning/50 bg-warning/5 cursor-pointer" onClick={() => navigate('/contas')}>
+            <Card
+              className="shadow-card rounded-2xl border-warning/50 bg-warning/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              role="link" tabIndex={0}
+              onClick={() => navigate('/contas')}
+              onKeyDown={(e) => { if (e.key === 'Enter') navigate('/contas'); }}
+            >
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <CalendarClock className="h-4 w-4 text-warning" />
@@ -676,7 +681,12 @@ export default function Dashboard() {
           )}
 
           {overdueBills.length > 0 && (
-            <Card className="shadow-card rounded-2xl border-destructive/50 bg-destructive/5 cursor-pointer" onClick={() => navigate('/contas')}>
+            <Card
+              className="shadow-card rounded-2xl border-destructive/50 bg-destructive/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              role="link" tabIndex={0}
+              onClick={() => navigate('/contas')}
+              onKeyDown={(e) => { if (e.key === 'Enter') navigate('/contas'); }}
+            >
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Clock className="h-4 w-4 text-destructive" />
@@ -731,7 +741,12 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} width={72} tickFormatter={(v) => compactBRL(Number(v))} />
-                  <ChartTooltip content={<ChartTooltipContent formatter={(value) => fmt(Number(value))} />} />
+                  <ChartTooltip content={<ChartTooltipContent formatter={(value, name) => (
+                    <div className="flex flex-1 items-center justify-between gap-2">
+                      <span className="text-muted-foreground">{chartConfig[name as keyof typeof chartConfig]?.label ?? name}</span>
+                      <span className="tabular-nums">{fmt(Number(value))}</span>
+                    </div>
+                  )} />} />
                   <Bar dataKey="receitas" stackId="r" fill="var(--color-receitas)" radius={includeProvisioned ? [0,0,0,0] : [4,4,0,0]} />
                   {includeProvisioned && (
                     <Bar dataKey="receitasProv" stackId="r" fill="var(--color-receitas)" fillOpacity={0.4} radius={[4,4,0,0]} />
