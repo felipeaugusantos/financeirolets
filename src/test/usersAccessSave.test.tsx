@@ -9,6 +9,7 @@ type Row = Record<string, string>;
 const db = vi.hoisted(() => ({
   tables: {} as Record<string, Record<string, string>[]>,
   failInsert: null as string | null,
+  failSelect: null as string | null,
 }));
 
 vi.mock('@/integrations/supabase/client', () => {
@@ -28,7 +29,9 @@ vi.mock('@/integrations/supabase/client', () => {
   return {
     supabase: {
       from: (table: string) => ({
-        select: () => builder(table, (match) => ({ data: db.tables[table].filter(match), error: null })),
+        select: () => builder(table, (match) => (db.failSelect === table
+          ? { data: null, error: { message: 'sem conexão' } }
+          : { data: db.tables[table].filter(match), error: null })),
         delete: () => builder(table, (match) => {
           if (isAdmin()) db.tables[table] = db.tables[table].filter((r) => !match(r));
           return { error: null };
@@ -61,6 +64,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   db.failInsert = null;
+  db.failSelect = null;
   db.tables = {
     profiles: [{ id: 'me', email: 'admin@exemplo.test', full_name: 'Admin' }],
     user_roles: [{ user_id: 'me', role: 'admin' }],
@@ -106,5 +110,30 @@ describe('Usuários: salvar perfis e unidades', () => {
     expect(units()).toEqual(['a']);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: box })).toBeChecked();
+  });
+});
+
+describe('Usuários: falha ao listar', () => {
+  it.each(['profiles', 'user_roles', 'user_units'])(
+    'erro em %s mostra o motivo e Tentar novamente, sem dizer que não há usuários',
+    async (table) => {
+      db.failSelect = table;
+      render(<UsersSettings onBack={() => {}} />);
+      const alerta = await screen.findByRole('alert');
+      expect(alerta).toHaveTextContent('Não foi possível carregar os usuários');
+      expect(alerta).toHaveTextContent('sem conexão');
+      expect(screen.queryByText('Nenhum usuário encontrado.')).not.toBeInTheDocument();
+
+      db.failSelect = null;
+      fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+      expect(await screen.findByText('admin@exemplo.test')).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+
+  it('sem erro e sem cadastro continua dizendo que não há usuários', async () => {
+    db.tables.profiles = [];
+    render(<UsersSettings onBack={() => {}} />);
+    expect(await screen.findByText('Nenhum usuário encontrado.')).toBeInTheDocument();
   });
 });
