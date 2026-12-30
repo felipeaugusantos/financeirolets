@@ -98,7 +98,7 @@ export function CrmOrders({ companies, unitFilter, search }: Props) {
 
   const columns: ColumnConfig<Order>[] = [
     { key: 'order_date', label: 'Pedido', render: (v: string) => dateLabel(v) },
-    { key: 'company_id', label: 'Cliente', render: (v: string) => <Link className="text-primary" to={`/crm/empresas/${v}`}>{companyName(v)}</Link> },
+    { key: 'company_id', label: 'Cliente', render: (v: string) => <Link className="text-primary-text" to={`/crm/empresas/${v}`}>{companyName(v)}</Link> },
     { key: 'delivery_date', label: 'Entrega / prazo', render: (v: string, o) => { const d = deliveryDeadline(v, o.status, today); return <span>{dateLabel(v)}{d.kind !== 'done' && d.kind !== 'none' && <Badge className="ml-1" variant={d.kind === 'late' ? 'destructive' : d.kind === 'today' ? 'default' : 'outline'}>{d.kind === 'late' ? `atrasado ${-d.days}d` : d.kind === 'today' ? 'hoje' : `em ${d.days}d`}</Badge>}</span>; } },
     { key: 'quantity_boxes', label: 'Produtos', render: (v: number, o) => <Button size="sm" variant="ghost" className="gap-1" onClick={() => setItemsFor(o)}><Cookie className="h-3 w-3" />{v} cx</Button> },
     { key: 'total_amount', label: 'Valor', render: (v: number, o) => <span>{money(Number(v))}{Number(o.total_cost) > 0 && <span className="block text-xs text-muted-foreground">custo {money(Number(o.total_cost))}</span>}</span> },
@@ -117,7 +117,7 @@ export function CrmOrders({ companies, unitFilter, search }: Props) {
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Vendido no mês até hoje</p><p className="font-heading text-xl font-semibold">{money(kpi.current.amount)}</p><p className="text-xs text-muted-foreground">{kpi.current.orders} pedidos · {kpi.current.boxes} caixas</p></CardContent></Card>
       <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Mesmo período do mês anterior</p><p className="font-heading text-xl font-semibold">{money(kpi.previous.amount)}</p><p className="text-xs text-muted-foreground">{kpi.previous.orders} pedidos · {kpi.previous.boxes} caixas</p></CardContent></Card>
-      <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Variação</p><p className={`font-heading text-xl font-semibold flex items-center gap-1 ${variation != null && variation < 0 ? 'text-destructive' : 'text-primary'}`}>{variation == null ? '—' : <>{variation < 0 ? <TrendingDown className="h-4 w-4" /> : <TrendingUp className="h-4 w-4" />}{(variation * 100).toFixed(1)}%</>}</p></CardContent></Card>
+      <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Variação</p><p className={`font-heading text-xl font-semibold flex items-center gap-1 ${variation != null && variation < 0 ? 'text-destructive' : 'text-primary-text'}`}>{variation == null ? '—' : <>{variation < 0 ? <TrendingDown className="h-4 w-4" /> : <TrendingUp className="h-4 w-4" />}{(variation * 100).toFixed(1)}%</>}</p></CardContent></Card>
       <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Clientes sem pedido no mês</p><p className="font-heading text-xl font-semibold">{inactive.length}</p><p className="text-xs text-muted-foreground">compraram nos últimos 3 meses</p></CardContent></Card>
     </div>
 
@@ -128,7 +128,7 @@ export function CrmOrders({ companies, unitFilter, search }: Props) {
       <section><h3 className="font-heading font-medium mb-2">Consumo médio por cliente</h3>
         <div className="divide-y divide-border text-sm">{averages.map(a => <div key={a.company_id} className="flex justify-between py-2 gap-2"><span>{companyName(a.company_id)}</span><span className="text-muted-foreground">{money(a.avgAmount)}/mês · {a.avgBoxes.toFixed(1)} cx</span></div>)}{!averages.length && <p className="text-muted-foreground py-2">Sem pedidos ainda.</p>}</div></section>
       <section><h3 className="font-heading font-medium mb-2">Clientes que ainda não pediram este mês</h3>
-        <div className="divide-y divide-border text-sm">{inactive.map(id => <Link key={id} to={`/crm/empresas/${id}`} className="block py-2 text-primary">{companyName(id)}</Link>)}{!inactive.length && <p className="text-muted-foreground py-2">Todos os clientes recentes já pediram.</p>}</div></section>
+        <div className="divide-y divide-border text-sm">{inactive.map(id => <Link key={id} to={`/crm/empresas/${id}`} className="block py-2 text-primary-text">{companyName(id)}</Link>)}{!inactive.length && <p className="text-muted-foreground py-2">Todos os clientes recentes já pediram.</p>}</div></section>
     </div>
 
     {editor && <CrudDialog open onClose={() => setEditor(null)} title={editor.id ? 'Editar pedido' : 'Novo pedido'} fields={fields} initialData={editor} onSave={save} contentClassName="rounded-lg max-w-2xl max-h-[85vh] overflow-y-auto" />}

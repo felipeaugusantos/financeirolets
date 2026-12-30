@@ -106,7 +106,7 @@ export function StoreTransfers({ unitCosts }: { unitCosts?: Map<string, number> 
         <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Loja</TableHead><TableHead className="text-right">Unidades</TableHead><TableHead className="text-right">A custo</TableHead><TableHead className="text-right">Preço de transferência</TableHead><TableHead className="text-right">Margem da fábrica</TableHead></TableRow></TableHeader>
           <TableBody>{pricing.rows.map(r => <TableRow key={r.unit_id}><TableCell>{unitName(r.unit_id)}</TableCell><TableCell className="text-right">{num(r.quantidade)}</TableCell><TableCell className="text-right">{money(r.custo)}</TableCell><TableCell className="text-right">{money(r.valor)}</TableCell><TableCell className="text-right">{money(r.margem)}</TableCell></TableRow>)}
             <TableRow className="font-semibold"><TableCell>Total</TableCell><TableCell className="text-right">{num(pricing.total.quantidade)}</TableCell><TableCell className="text-right">{money(pricing.total.custo)}</TableCell><TableCell className="text-right">{money(pricing.total.valor)}</TableCell><TableCell className="text-right">{money(pricing.total.margem)}</TableCell></TableRow></TableBody></Table></div>}
-        {pricing.total.semCusto > 0 && <p className="mt-2 text-xs text-warning">{num(pricing.total.semCusto)} unidade(s) de produtos sem ficha técnica ficaram sem valor.</p>}
+        {pricing.total.semCusto > 0 && <p className="mt-2 text-xs text-warning-text">{num(pricing.total.semCusto)} unidade(s) de produtos sem ficha técnica ficaram sem valor.</p>}
       </CardContent>
     </Card>
     <Card className="rounded-2xl">
@@ -126,7 +126,7 @@ export function StoreTransfers({ unitCosts }: { unitCosts?: Map<string, number> 
             <TableCell className="text-right">{t.dispatched_at ? num(totalQty(it, 'dispatched_qty')) : '—'}</TableCell>
             <TableCell className="text-right">{t.received_at ? num(totalQty(it, 'received_qty')) : '—'}</TableCell>
             <TableCell><div className="flex flex-wrap gap-1"><Badge variant={t.status === 'cancelada' ? 'destructive' : t.status === 'recebida' ? 'default' : 'secondary'}>{statusLabel[t.status] ?? t.status}</Badge>
-              {div.length > 0 && <Badge variant="outline" className="border-warning text-warning" title={div.map(d => `${productName(d.product_id)} (${d.kind}): ${d.diff > 0 ? '+' : ''}${num(d.diff)}`).join('\n')}>Divergência</Badge>}</div></TableCell>
+              {div.length > 0 && <Badge variant="outline" className="border-warning text-warning-text" title={div.map(d => `${productName(d.product_id)} (${d.kind}): ${d.diff > 0 ? '+' : ''}${num(d.diff)}`).join('\n')}>Divergência</Badge>}</div></TableCell>
             <TableCell className="whitespace-nowrap text-right">
               {t.status === 'solicitada' && <Button mutation size="sm" variant="ghost" onClick={() => openStep(t, 'despachar')}><Truck className="mr-1 h-4 w-4" />Despachar</Button>}
               {t.status === 'despachada' && <Button mutation size="sm" variant="ghost" onClick={() => openStep(t, 'receber')}><PackageCheck className="mr-1 h-4 w-4" />Receber</Button>}

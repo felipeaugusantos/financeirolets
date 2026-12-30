@@ -117,7 +117,7 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
 
   const cards: { label: string; bucket: Bucket; icon: typeof Wallet; tone: string }[] = [
     { label: 'Vencidas', bucket: horizons.vencidas, icon: AlertTriangle, tone: 'text-destructive' },
-    { label: 'Vencem hoje', bucket: horizons.hoje, icon: Calendar, tone: 'text-warning' },
+    { label: 'Vencem hoje', bucket: horizons.hoje, icon: Calendar, tone: 'text-warning-text' },
     { label: 'Próximos 7 dias', bucket: horizons.prox7, icon: CalendarDays, tone: 'text-card-foreground' },
     { label: 'Próximos 30 dias', bucket: horizons.prox30, icon: CalendarClock, tone: 'text-card-foreground' },
     { label: `Total ${noun}`, bucket: horizons.aberto, icon: Wallet, tone: tab === 'pagar' ? 'text-destructive' : 'text-success' },
@@ -201,7 +201,7 @@ function BillsTab({ tab }: { tab: 'pagar' | 'receber' }) {
       {truncated && (
         <Alert className="border-warning/50 bg-warning/5">
           <AlertTriangle className="h-4 w-4 text-warning" />
-          <AlertDescription className="text-xs text-warning">
+          <AlertDescription className="text-xs text-warning-text">
             A lista mostra as primeiras {BILLS_LIMIT} contas. Use o filtro de período para ver as demais e somar corretamente.
           </AlertDescription>
         </Alert>

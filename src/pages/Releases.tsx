@@ -13,7 +13,7 @@ const KIND_ICON: Record<ReleaseKind, typeof Sparkles> = {
 };
 
 const KIND_CLASS: Record<ReleaseKind, string> = {
-  novidade: 'bg-primary/10 text-primary border-primary/20',
+  novidade: 'bg-primary/10 text-primary-text border-primary/20',
   melhoria: 'bg-accent/10 text-accent border-accent/20',
   correcao: 'bg-muted text-muted-foreground border-border',
 };

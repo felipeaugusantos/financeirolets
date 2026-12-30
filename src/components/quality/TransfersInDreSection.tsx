@@ -40,7 +40,7 @@ export function TransfersInDreSection() {
           <SelRow
             key={t.id} block="transf" t={t}
             extra={
-              <p className="text-[11px] text-primary pt-1">
+              <p className="text-[11px] text-primary-text pt-1">
                 Sugestão: remover do DRE (affects_dre: true → false). {t.type === 'receita' ? 'Entrada' : 'Saída'}.
               </p>
             }

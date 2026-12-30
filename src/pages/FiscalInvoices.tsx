@@ -200,7 +200,7 @@ function ImportPanel({ kind }: { kind: 'compras' | 'vendas' }) {
                         </div>;
                       })()}
                       {r.nfe && !isValidAccessKey(r.nfe.accessKey) && (
-                        <p className="text-xs text-warning flex items-center gap-1"><AlertTriangle className="h-3 w-3" />Chave de acesso fora do padrão de 44 dígitos</p>
+                        <p className="text-xs text-warning-text flex items-center gap-1"><AlertTriangle className="h-3 w-3" />Chave de acesso fora do padrão de 44 dígitos</p>
                       )}
                     </div>
                     {r.nfe && <span className="font-semibold whitespace-nowrap">{fmt(r.nfe.total)}</span>}

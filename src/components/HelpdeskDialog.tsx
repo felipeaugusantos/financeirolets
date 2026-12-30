@@ -72,7 +72,7 @@ export function HelpdeskDialog({ open, onOpenChange }: { open: boolean; onOpenCh
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="hd-img" className="inline-flex items-center gap-2 cursor-pointer text-primary">
+            <Label htmlFor="hd-img" className="inline-flex items-center gap-2 cursor-pointer text-primary-text">
               <ImagePlus className="h-4 w-4" /> Anexar imagem (até 3, 5 MB cada)
             </Label>
             <input id="hd-img" type="file" accept="image/*" multiple className="hidden"

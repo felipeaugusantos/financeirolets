@@ -96,7 +96,7 @@ export default function SelectWithAdd({
             <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>
           ))}
           {!readOnly && <div
-            className="relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 px-2 text-sm text-primary hover:bg-accent mt-1 border-t border-border"
+            className="relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 px-2 text-sm text-primary-text hover:bg-accent mt-1 border-t border-border"
             onClick={() => setDialogOpen(true)}
           >
             <Plus className="h-3.5 w-3.5 mr-2" />

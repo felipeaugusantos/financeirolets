@@ -54,7 +54,7 @@ export function CrmEvents({ companies, events, opportunities = [], unitFilter, s
   const companyName = (id: string) => companies.find(c => c.id === id)?.name ?? 'Empresa indisponível';
   const columns: ColumnConfig<Event>[] = [
     { key: 'title', label: 'Evento', render: (_v, e) => <span className="font-medium">{e.title}</span> },
-    { key: 'company_id', label: 'Empresa', render: (id: string) => <Link className="text-primary" to={`/crm/empresas/${id}`}>{companyName(id)}</Link> },
+    { key: 'company_id', label: 'Empresa', render: (id: string) => <Link className="text-primary-text" to={`/crm/empresas/${id}`}>{companyName(id)}</Link> },
     { key: 'event_date', label: 'Data', render: (_v, e) => <span className="whitespace-nowrap">{e.event_date.split('-').reverse().join('/')} {e.event_time}</span> },
     { key: 'location', label: 'Local' },
     { key: 'status', label: 'Status', render: (v: string) => <Badge variant={v === 'confirmado' ? 'default' : 'secondary'}>{EVENT_STATUSES.find(s => s.value === v)?.label ?? v}</Badge> },

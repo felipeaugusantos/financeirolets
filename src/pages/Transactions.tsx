@@ -191,7 +191,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
       {!listComplete && (
         <Alert variant="default" className="border-warning/50 bg-warning/5">
           <AlertTriangle className="h-4 w-4 text-warning" />
-          <AlertDescription className="text-xs text-warning">
+          <AlertDescription className="text-xs text-warning-text">
             A lista mostra as {data.length} linhas mais recentes do filtro, mas os cartões acima somam
             todos os {totals.count} lançamentos do período. Refine o filtro (ex.: "De" e "Até" no mesmo mês)
             para ver linha a linha.
@@ -203,7 +203,7 @@ export default function Transactions({ accountingCategory }: { accountingCategor
       {(incompleteStats.noCategory > 0 || incompleteStats.noUnit > 0) && (
         <Alert variant="default" className="border-warning/50 bg-warning/5">
           <AlertTriangle className="h-4 w-4 text-warning" />
-          <AlertDescription className="text-xs text-warning">
+          <AlertDescription className="text-xs text-warning-text">
             {incompleteStats.noCategory > 0 && (
               <span>{incompleteStats.noCategory} lançamento{incompleteStats.noCategory > 1 ? 's' : ''} sem categoria (não aparecerão no DRE). </span>
             )}

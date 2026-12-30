@@ -53,7 +53,7 @@ export function SemCategoriaSection() {
             <SelRow
               key={t.id} block="semcat" t={t}
               extra={
-                <p className={`text-[11px] pt-1 ${s.lowConfidence ? 'text-warning' : 'text-primary'}`}>
+                <p className={`text-[11px] pt-1 ${s.lowConfidence ? 'text-warning-text' : 'text-primary-text'}`}>
                   {s.categoryName ? `Sugestão: ${s.categoryName}. ` : ''}
                   {s.reason}
                   {s.lowConfidence ? ' — Revisão manual necessária.' : ''}

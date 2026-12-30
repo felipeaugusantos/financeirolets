@@ -110,7 +110,7 @@ export default function PayBillDialog({ bill, accounts, onAddAccount, onClose, o
           <div className="space-y-4">
             <div className="bg-muted rounded-lg p-3 space-y-1">
               <p className="text-sm font-medium">{bill.description}</p>
-              <p className="text-xl font-bold font-heading text-primary">{fmt(Number(bill.net_amount))}</p>
+              <p className="text-xl font-bold font-heading text-primary-text">{fmt(Number(bill.net_amount))}</p>
               {bill.partner?.name && <p className="text-xs text-muted-foreground">{bill.partner.name}</p>}
             </div>
 

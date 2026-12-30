@@ -603,7 +603,7 @@ export default function DreReport({ onBack }: { onBack: () => void }) {
                             <button
                               type="button"
                               onClick={() => setDrill(line)}
-                              className="text-muted-foreground hover:text-primary"
+                              className="text-muted-foreground hover:text-primary-text"
                               title="Ver lançamentos desta linha"
                               aria-label={`Ver lançamentos de ${line.name}`}
                             >

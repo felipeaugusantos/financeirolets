@@ -350,7 +350,7 @@ export default function DreComparativo({ onBack }: { onBack: () => void }) {
                       <TableHead key={col.id} className={cn(
                         'text-right min-w-[120px]',
                         col.id === '__all__' && 'font-bold bg-muted/30',
-                        col.id === '__none__' && 'bg-warning/10 text-warning border-l border-warning/30'
+                        col.id === '__none__' && 'bg-warning/10 text-warning-text border-l border-warning/30'
                       )}>
                         {col.label}
                       </TableHead>

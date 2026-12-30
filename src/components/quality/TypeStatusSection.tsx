@@ -46,7 +46,7 @@ export function TypeStatusSection() {
           <SelRow
             key={t.id} block="ts" t={t}
             extra={
-              <p className="text-[11px] text-primary pt-1">
+              <p className="text-[11px] text-primary-text pt-1">
                 {t.type === 'receita' ? 'Receita' : 'Despesa'} | status atual: {t.status} → Sugestão: {suggestStatus(t)}
               </p>
             }
