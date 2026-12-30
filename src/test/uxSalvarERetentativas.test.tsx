@@ -56,7 +56,7 @@ afterEach(cleanup);
 
 const editar = async () => {
   render(<UsersSettings onBack={() => {}} />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Editar/ }));
   await screen.findByRole('checkbox', { name: 'Loja A' });
 };
 const marcar = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name }));
@@ -71,7 +71,7 @@ describe('gravação do usuário', () => {
     await waitFor(() => expect(db.release).not.toBeNull());
     expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     db.holdWrites = false;

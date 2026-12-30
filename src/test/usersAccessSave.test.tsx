@@ -52,7 +52,7 @@ const units = () => db.tables.user_units.map((r) => r.unit_id).sort();
 
 async function openMyself() {
   render(<UsersSettings onBack={() => {}} />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Editar/ }));
   await screen.findByRole('checkbox', { name: 'Loja B' });
 }
 const toggle = (name: string) => fireEvent.click(screen.getByRole('checkbox', { name }));
