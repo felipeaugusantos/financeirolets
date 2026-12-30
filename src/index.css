@@ -35,6 +35,8 @@
     --success-foreground: 0 0% 100%;
 
     --warning: 45 95% 56%;             /* #F9A825 */
+    --warning-text: 45 95% 27%;        /* texto: 4,5:1 sobre os fundos claros */
+    --primary-text: 340 82% 45%;       /* links pequenos */
     --warning-foreground: 16 24% 18%;
 
     --info: 184 100% 39%;              /* same as teal */
@@ -96,6 +98,8 @@
     --success-foreground: 340 40% 10%;
 
     --warning: 45 95% 60%;
+    --warning-text: 45 95% 60%;
+    --primary-text: 340 90% 65%;
     --warning-foreground: 340 40% 10%;
 
     --info: 184 70% 55%;

@@ -40,7 +40,7 @@ function ShareBars({ rows, empty }: { rows: { name: string; gross: number; share
           <div className="mb-1 flex items-baseline justify-between gap-2">
             <span className="truncate text-xs font-medium text-card-foreground" title={r.name}>{r.name}</span>
             <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-              {brl(r.gross)} <span className="opacity-60">· {pct(r.sharePct)}{r.orders !== undefined ? ` · ${int(r.orders)} ped.` : ''}</span>
+              {brl(r.gross)} <span>· {pct(r.sharePct)}{r.orders !== undefined ? ` · ${int(r.orders)} ped.` : ''}</span>
             </span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted/40"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(r.sharePct, 100)}%` }} /></div>
@@ -140,8 +140,8 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
   const hasItems = merged.items.length > 0;
   const importLinks = (
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium">
-      <Link to="/vendas-lojas" className="inline-flex items-center gap-1 text-primary hover:underline">Importar vendas da Saipos <ArrowRight className="h-3 w-3" /></Link>
-      <Link to="/vendas-lojas/itens" className="inline-flex items-center gap-1 text-primary hover:underline">Salvar relatório de itens vendidos <ArrowRight className="h-3 w-3" /></Link>
+      <Link to="/vendas-lojas" className="inline-flex items-center gap-1 text-primary-text hover:underline">Importar vendas da Saipos <ArrowRight className="h-3 w-3" /></Link>
+      <Link to="/vendas-lojas/itens" className="inline-flex items-center gap-1 text-primary-text hover:underline">Salvar relatório de itens vendidos <ArrowRight className="h-3 w-3" /></Link>
     </div>
   );
 

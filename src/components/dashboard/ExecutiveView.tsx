@@ -24,7 +24,7 @@ const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const RUNWAY_ATTENTION_DAYS = 30;
 
 type Tone = 'good' | 'bad' | 'warn' | 'neutral';
-const toneClass: Record<Tone, string> = { good: 'text-success', bad: 'text-destructive', warn: 'text-warning', neutral: 'text-card-foreground' };
+const toneClass: Record<Tone, string> = { good: 'text-success', bad: 'text-destructive', warn: 'text-warning-text', neutral: 'text-card-foreground' };
 
 export function Kpi({ title, value, tone = 'neutral', hint, icon: Icon, children }: {
   title: string; value: string; tone?: Tone; hint: React.ReactNode; icon: typeof Gauge; children?: React.ReactNode;
@@ -112,7 +112,7 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
       {frontId && (
         <Alert className="border-warning/50 bg-warning/5">
           <AlertTriangle className="h-4 w-4 text-warning" />
-          <AlertDescription className="text-xs text-warning">Os indicadores do DRE não se dividem por frente de negócio: abaixo, EBITDA, margem e ponto de equilíbrio consideram todas as frentes{unitId ? ' da unidade escolhida' : ''}.</AlertDescription>
+          <AlertDescription className="text-xs text-warning-text">Os indicadores do DRE não se dividem por frente de negócio: abaixo, EBITDA, margem e ponto de equilíbrio consideram todas as frentes{unitId ? ' da unidade escolhida' : ''}.</AlertDescription>
         </Alert>
       )}
 
@@ -132,7 +132,7 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
                   <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Ponto de equilíbrio atingido" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(progress * 100))}>
                     <div className={cn('h-full rounded-full', progress >= 1 ? 'bg-success' : 'bg-warning')} style={{ width: `${Math.min(100, progress * 100)}%` }} />
                   </div>
-                  <p className={cn('text-xs font-semibold tabular-nums', progress >= 1 ? 'text-success' : 'text-warning')}>{pct(progress)} atingido</p>
+                  <p className={cn('text-xs font-semibold tabular-nums', progress >= 1 ? 'text-success' : 'text-warning-text')}>{pct(progress)} atingido</p>
                 </div>
               )}
             </Kpi>
@@ -156,7 +156,7 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
         <Card className="shadow-card rounded-2xl border-border">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <CardTitle className="text-sm font-heading">Da receita ao EBITDA ({dreScope})</CardTitle>
-            <Link to={reportUrl('dre')} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Abrir o DRE<ArrowRight className="h-3 w-3" /></Link>
+            <Link to={reportUrl('dre')} className="inline-flex items-center gap-1 text-xs text-primary-text hover:underline">Abrir o DRE<ArrowRight className="h-3 w-3" /></Link>
           </CardHeader>
           <CardContent>
             {!dreReady ? <Skeleton className="h-56 w-full" /> : !ind ? <p className="text-sm text-muted-foreground">Sem dados do DRE no período.</p> : (
@@ -184,7 +184,7 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
         <Card className="shadow-card rounded-2xl border-border">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <CardTitle className="text-sm font-heading">Saldo projetado — próximas {TREASURY_WEEKS} semanas</CardTitle>
-            <Link to={reportUrl('tesouraria')} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Abrir a projeção<ArrowRight className="h-3 w-3" /></Link>
+            <Link to={reportUrl('tesouraria')} className="inline-flex items-center gap-1 text-xs text-primary-text hover:underline">Abrir a projeção<ArrowRight className="h-3 w-3" /></Link>
           </CardHeader>
           <CardContent>
             {treasuryError ? <p className="text-sm text-destructive" role="alert">Não foi possível calcular a projeção ({treasuryError}).</p> : !t ? <Skeleton className="h-56 w-full" /> : (
@@ -241,27 +241,27 @@ export function ExecutiveView({ from, to, periodLabel, unitId, frontId, regime, 
         <Card className="shadow-card rounded-2xl border-border">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <CardTitle className="flex items-center gap-2 text-sm font-heading"><ShieldCheck className="h-4 w-4 text-muted-foreground" />Confiabilidade dos números</CardTitle>
-            <Link to={`/conciliacao/conciliar?${new URLSearchParams({ from, to })}`} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Abrir conciliação<ArrowRight className="h-3 w-3" /></Link>
+            <Link to={`/conciliacao/conciliar?${new URLSearchParams({ from, to })}`} className="inline-flex items-center gap-1 text-xs text-primary-text hover:underline">Abrir conciliação<ArrowRight className="h-3 w-3" /></Link>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-3 2xl:grid-cols-4 [&>div]:min-w-0 [&>div>p:first-child]:min-h-8">
               <div>
                 <p className="text-xs text-muted-foreground">Extrato conciliado</p>
                 {recon.error ? <p className="text-sm text-destructive" role="alert">Indisponível</p> : !recon.data ? <Skeleton className="h-7 w-16" />
-                  : <p className={cn('font-heading text-lg font-bold tabular-nums', recon.data.total === 0 ? '' : recon.data.pendingCount === 0 ? 'text-success' : 'text-warning')}>{recon.data.total === 0 ? '—' : `${recon.data.pct}%`}</p>}
+                  : <p className={cn('font-heading text-lg font-bold tabular-nums', recon.data.total === 0 ? '' : recon.data.pendingCount === 0 ? 'text-success' : 'text-warning-text')}>{recon.data.total === 0 ? '—' : `${recon.data.pct}%`}</p>}
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Linhas pendentes</p>
                 {recon.error ? <p className="text-sm text-muted-foreground">—</p> : !recon.data ? <Skeleton className="h-7 w-16" />
-                  : <p className={cn('font-heading text-lg font-bold tabular-nums', recon.data.pendingCount > 0 && 'text-warning')}>{recon.data.pendingCount}</p>}
+                  : <p className={cn('font-heading text-lg font-bold tabular-nums', recon.data.pendingCount > 0 && 'text-warning-text')}>{recon.data.pendingCount}</p>}
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Sem categoria</p>
-                <p className={cn('font-heading text-lg font-bold tabular-nums', semCategoria > 0 && 'text-warning')}>{semCategoria}</p>
+                <p className={cn('font-heading text-lg font-bold tabular-nums', semCategoria > 0 && 'text-warning-text')}>{semCategoria}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Sem unidade</p>
-                <p className={cn('font-heading text-lg font-bold tabular-nums', semUnidade > 0 && 'text-warning')}>{semUnidade}</p>
+                <p className={cn('font-heading text-lg font-bold tabular-nums', semUnidade > 0 && 'text-warning-text')}>{semUnidade}</p>
               </div>
             </div>
             <p className="mt-3 text-[11px] text-muted-foreground">
