@@ -71,7 +71,7 @@ export default function UsersSettings({ onBack }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-xl">
+        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-xl" aria-label="Voltar para Configurações">
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div>
@@ -84,8 +84,9 @@ export default function UsersSettings({ onBack }: Props) {
       </div>
 
       {loading ? (
-        <div className="space-y-3">
+        <div role="status" className="space-y-3">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+          <span className="sr-only">Carregando usuários…</span>
         </div>
       ) : loadError ? (
         <Card className="shadow-card rounded-2xl border-border">
@@ -128,7 +129,7 @@ export default function UsersSettings({ onBack }: Props) {
                     )}
                   </div>
                 </div>
-                <Button mutation variant="outline" size="sm" className="rounded-xl shrink-0" onClick={() => openEdit(u)}>
+                <Button mutation variant="outline" size="sm" className="rounded-xl shrink-0" onClick={() => openEdit(u)} aria-label={`Editar ${u.full_name}`}>
                   Editar
                 </Button>
               </CardContent>
@@ -145,10 +146,10 @@ export default function UsersSettings({ onBack }: Props) {
           <ScrollArea className="max-h-[60vh] pr-3">
             <div className="space-y-4">
               <div>
-                <Label className="text-sm font-medium flex items-center gap-2 mb-2">
+                <Label id="grupo-perfis" className="text-sm font-medium flex items-center gap-2 mb-2">
                   <Shield className="h-4 w-4" /> Perfis
                 </Label>
-                <div className="space-y-2 border border-border rounded-xl p-3 bg-muted/30">
+                <div role="group" aria-labelledby="grupo-perfis" className="space-y-2 border border-border rounded-xl p-3 bg-muted/30">
                   {ROLE_OPTIONS.map((r) => (
                     <div key={r.value} className="flex items-center gap-2">
                       <Checkbox
@@ -165,10 +166,10 @@ export default function UsersSettings({ onBack }: Props) {
               </div>
 
               <div>
-                <Label className="text-sm font-medium flex items-center gap-2 mb-2">
+                <Label id="grupo-unidades" className="text-sm font-medium flex items-center gap-2 mb-2">
                   <Building2 className="h-4 w-4" /> Unidades vinculadas
                 </Label>
-                <div className="space-y-2 border border-border rounded-xl p-3 bg-muted/30 max-h-48 overflow-y-auto">
+                <div role="group" aria-labelledby="grupo-unidades" className="space-y-2 border border-border rounded-xl p-3 bg-muted/30 max-h-48 overflow-y-auto">
                   {unitsLoading ? (
                     <p role="status" className="text-xs text-muted-foreground">Carregando unidades…</p>
                   ) : unitsError ? (

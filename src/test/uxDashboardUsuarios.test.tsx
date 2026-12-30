@@ -132,7 +132,7 @@ describe('falha ao ler o próprio perfil', () => {
 describe('unidades no diálogo de usuário', () => {
   const abrir = async () => {
     render(<UsersSettings onBack={() => {}} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Editar/ }));
     return screen.findByRole('dialog');
   };
 

@@ -109,20 +109,35 @@ function ChartModeToggle({ value, onChange }: { value: ChartMode; onChange: (v: 
       onValueChange={(v) => v && onChange(v as ChartMode)}
       className="h-7"
     >
-      <ToggleGroupItem value="bars" aria-label="Barras horizontais" className="h-7 w-7 p-0" title="Barras horizontais">
+      <ToggleGroupItem value="bars" aria-label="Barras horizontais" className="relative h-7 w-7 p-0 after:absolute after:inset-x-0 after:-inset-y-2" title="Barras horizontais">
         <AlignLeft className="h-3.5 w-3.5" />
       </ToggleGroupItem>
-      <ToggleGroupItem value="stacked" aria-label="Barra empilhada" className="h-7 w-7 p-0" title="Barra empilhada">
+      <ToggleGroupItem value="stacked" aria-label="Barra empilhada" className="relative h-7 w-7 p-0 after:absolute after:inset-x-0 after:-inset-y-2" title="Barra empilhada">
         <Layers className="h-3.5 w-3.5" />
       </ToggleGroupItem>
-      <ToggleGroupItem value="treemap" aria-label="Treemap" className="h-7 w-7 p-0" title="Treemap">
+      <ToggleGroupItem value="treemap" aria-label="Treemap" className="relative h-7 w-7 p-0 after:absolute after:inset-x-0 after:-inset-y-2" title="Treemap">
         <LayoutGrid className="h-3.5 w-3.5" />
       </ToggleGroupItem>
     </ToggleGroup>
   );
 }
 
-function StackedBar({ data, total }: { data: Array<{ name: string; value: number }>; total: number }) {
+/** Atributos de um elemento que abre os lançamentos da categoria, por clique ou Enter. */
+function useDrillLink(onSelect?: (name: string) => string | undefined) {
+  const navigate = useNavigate();
+  return (name: string) => {
+    const href = onSelect?.(name);
+    if (!href) return undefined;
+    return {
+      role: 'link', tabIndex: 0,
+      onClick: () => navigate(href),
+      onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') navigate(href); },
+    };
+  };
+}
+
+function StackedBar({ data, total, onSelect }: { data: Array<{ name: string; value: number }>; total: number; onSelect?: (name: string) => string | undefined }) {
+  const drillLink = useDrillLink(onSelect);
   return (
     <div className="space-y-3">
       <div className="flex h-8 w-full overflow-hidden rounded-lg border border-border">
@@ -132,7 +147,8 @@ function StackedBar({ data, total }: { data: Array<{ name: string; value: number
           return (
             <div
               key={d.name}
-              className="h-full transition-all hover:opacity-80"
+              className={cn('h-full transition-all hover:opacity-80', drillLink(d.name) && 'cursor-pointer')}
+              onClick={drillLink(d.name)?.onClick}
               style={{ width: `${pct}%`, background: PIE_COLORS[i % PIE_COLORS.length] }}
               title={`${d.name}: ${fmt(d.value)} (${pct.toFixed(1)}%)`}
             />
@@ -142,10 +158,15 @@ function StackedBar({ data, total }: { data: Array<{ name: string; value: number
       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 max-h-64 overflow-y-auto pr-1">
         {data.map((d, i) => {
           const pct = total > 0 ? (d.value / total) * 100 : 0;
+          const link = drillLink(d.name);
           return (
-            <div key={d.name} className="flex items-center gap-2 text-[11px]">
+            <div
+              key={d.name} {...link}
+              className={cn('flex items-center gap-2 text-[11px]', link && 'cursor-pointer rounded-md hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+            >
               <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
               <span className="truncate flex-1" title={d.name}>{d.name}</span>
+              <span className="sr-only">{fmt(d.value)}</span>
               <span className="text-muted-foreground tabular-nums">{pct.toFixed(0)}%</span>
             </div>
           );
@@ -155,7 +176,8 @@ function StackedBar({ data, total }: { data: Array<{ name: string; value: number
   );
 }
 
-function TreemapChart({ data }: { data: Array<{ name: string; value: number }> }) {
+function TreemapChart({ data, onSelect }: { data: Array<{ name: string; value: number }>; onSelect?: (name: string) => string | undefined }) {
+  const drillLink = useDrillLink(onSelect);
   const treeData = data.map((d, i) => ({ ...d, fill: PIE_COLORS[i % PIE_COLORS.length] }));
   return (
     <div className="h-72">
@@ -165,7 +187,7 @@ function TreemapChart({ data }: { data: Array<{ name: string; value: number }> }
           dataKey="value"
           nameKey="name"
           stroke="hsl(var(--background))"
-          content={<TreemapNode />}
+          content={<TreemapNode drillLink={drillLink} />}
         >
           <RTooltip
             formatter={(value: number) => [fmt(value), '']}
@@ -183,14 +205,23 @@ function TreemapChart({ data }: { data: Array<{ name: string; value: number }> }
 }
 
 /** Props injetadas pelo Recharts via content={<TreemapNode />}. */
-interface TreemapNodeProps { x?: number; y?: number; width?: number; height?: number; name?: string; value?: number; fill?: string }
+interface TreemapNodeProps {
+  x?: number; y?: number; width?: number; height?: number; name?: string; value?: number; fill?: string; depth?: number;
+  drillLink?: ReturnType<typeof useDrillLink>;
+}
 
 function TreemapNode(props: TreemapNodeProps) {
   const { x = 0, y = 0, width = 0, height = 0, name = '', value = 0, fill } = props;
   const showLabel = width > 60 && height > 28;
   const showValue = width > 80 && height > 44;
+  // depth 0 é o contêiner do treemap, não uma categoria.
+  const link = props.depth === 0 ? undefined : props.drillLink?.(name);
   return (
-    <g>
+    <g
+      {...link}
+      aria-label={name ? `${name}: ${fmt(value)}` : undefined}
+      className={link && 'cursor-pointer outline-none [&:focus-visible>rect]:stroke-[hsl(var(--ring))] [&:focus-visible>rect]:stroke-[4px]'}
+    >
       <rect x={x} y={y} width={width} height={height} fill={fill} stroke="hsl(var(--background))" strokeWidth={2} rx={4} />
       {showLabel && (
         <text x={x + 6} y={y + 16} fill="#fff" fontSize={11} fontWeight={600} style={{ pointerEvents: 'none' }}>
@@ -224,8 +255,8 @@ function CategoryChart({
   }
   const items = condenseBars(data);
   const total = items.reduce((s, d) => s + d.value, 0);
-  if (mode === 'stacked') return <StackedBar data={items} total={total} />;
-  if (mode === 'treemap') return <TreemapChart data={items} />;
+  if (mode === 'stacked') return <StackedBar data={items} total={total} onSelect={onSelect} />;
+  if (mode === 'treemap') return <TreemapChart data={items} onSelect={onSelect} />;
   return <CategoryBars data={data} emptyLabel={emptyLabel} accent={accent} onSelect={onSelect} />;
 }
 
@@ -375,6 +406,17 @@ export default function Dashboard() {
     { title: 'Contas em Atraso', value: String(contasAtrasadas), icon: AlertTriangle, color: contasAtrasadas > 0 ? 'text-warning' : 'text-muted-foreground', sub: '', href: contasAtrasadas > 0 ? '/contas' : undefined },
   ];
 
+  const onTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const i = tabs.indexOf(e.target as HTMLButtonElement);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || next === undefined) return;
+    e.preventDefault();
+    const tab = tabs[(next + tabs.length) % tabs.length];
+    tab.focus();
+    tab.click();
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -394,6 +436,7 @@ export default function Dashboard() {
           <Skeleton className="h-72 rounded-2xl" />
           <Skeleton className="h-72 rounded-2xl" />
         </div>
+        <span role="status" className="sr-only">Carregando os números…</span>
       </div>
     );
   }
@@ -419,7 +462,7 @@ export default function Dashboard() {
               type="button"
               onClick={reload}
               disabled={refreshing}
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-50"
+              className="relative inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-50 after:absolute after:-inset-x-2 after:-inset-y-3.5"
               aria-label="Atualizar números"
             >
               <RefreshCw className="h-3 w-3" /> Atualizar
@@ -525,10 +568,11 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div role="tablist" aria-label="Visão do Dashboard" className="inline-flex rounded-xl border border-border bg-muted/40 p-1">
+      <div role="tablist" aria-label="Visão do Dashboard" onKeyDown={onTabKeyDown} className="inline-flex rounded-xl border border-border bg-muted/40 p-1">
         {([['operacional', 'Operacional', 'Rotina: contas, vencimentos e caixa'], ['executivo', 'Executivo', 'Diretoria e consultoria: EBITDA, equilíbrio, caixa e ciclo'], ['vendas', 'Vendas', 'Lojas: faturamento, pedidos, ticket médio, canais e produtos']] as const).map(([key, label, title]) => (
           <button
             key={key} type="button" role="tab" aria-selected={view.tab === key} title={title}
+            id={`aba-${key}`} aria-controls="painel-dashboard" tabIndex={view.tab === key ? 0 : -1}
             onClick={() => updateView({ tab: key })}
             className={cn('rounded-lg px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               view.tab === key ? 'bg-card text-card-foreground shadow-sm' : 'text-muted-foreground hover:text-card-foreground')}
@@ -552,6 +596,7 @@ export default function Dashboard() {
         </Alert>
       )}
 
+      <div role="tabpanel" id="painel-dashboard" aria-labelledby={`aba-${view.tab}`} className="space-y-6">
       {!temNumeros && refreshing && view.tab !== 'vendas' && <Skeleton className="h-72 rounded-2xl" />}
 
       {view.tab === 'vendas' ? (
@@ -736,6 +781,26 @@ export default function Dashboard() {
                 Nenhuma transação paga no período
               </div>
             ) : (
+              <>
+              <div className="sr-only">
+                <table>
+                  <caption>Receitas vs Despesas por mês</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Mês</th><th scope="col">Receitas</th><th scope="col">Despesas</th>
+                      {includeProvisioned && <><th scope="col">Receitas provisionadas</th><th scope="col">Despesas provisionadas</th></>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {monthlyData.map((m) => (
+                      <tr key={m.label}>
+                        <th scope="row">{m.label}</th><td>{fmt(m.receitas)}</td><td>{fmt(m.despesas)}</td>
+                        {includeProvisioned && <><td>{fmt(m.receitasProv)}</td><td>{fmt(m.despesasProv)}</td></>}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <ChartContainer config={chartConfig} className="h-56 w-full">
                 <BarChart data={monthlyData}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
@@ -757,6 +822,7 @@ export default function Dashboard() {
                   )}
                 </BarChart>
               </ChartContainer>
+              </>
             )}
           </CardContent>
         </Card>
@@ -785,6 +851,7 @@ export default function Dashboard() {
       <UnitResultCard unitRanking={unitRanking} periodLabel={period.label} />
         </>
       )}
+      </div>
     </div>
   );
 }

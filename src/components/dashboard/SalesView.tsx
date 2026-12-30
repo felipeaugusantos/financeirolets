@@ -117,7 +117,12 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
   const itemsScope = itemMonths.length ? `Meses inteiros: ${itemMonths.map(monthLabel).join(', ')}` : '';
 
   if (loading) {
-    return <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 2xl:grid-cols-5">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</div>;
+    return (
+      <div role="status" className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 2xl:grid-cols-5">
+        {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
+        <span className="sr-only">Carregando vendas…</span>
+      </div>
+    );
   }
   if (error) {
     return (
@@ -184,7 +189,14 @@ export function SalesView({ from, to, periodLabel, unitId, units, refreshKey }: 
         <Card className="rounded-2xl border-border shadow-card">
           <CardHeader className="p-4 pb-2"><CardTitle className="text-sm font-semibold">Faturamento por dia</CardTitle></CardHeader>
           <CardContent className="p-4 pt-0">
-            <div className="h-56">
+            <div className="sr-only">
+              <table>
+                <caption>Faturamento por dia</caption>
+                <thead><tr><th scope="col">Dia</th><th scope="col">Faturamento</th><th scope="col">Pedidos</th></tr></thead>
+                <tbody>{s.byDay.map((d) => <tr key={d.day}><th scope="row">{dm(d.day)}</th><td>{brl(d.gross)}</td><td>{int(d.orders)}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <div className="h-56" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={s.byDay} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />

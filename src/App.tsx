@@ -41,7 +41,7 @@ import NotFound from "./pages/NotFound";
 
 function PageFallback() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
+    <div role="status" className="min-h-screen flex items-center justify-center bg-background">
       <img src="/logo-circle.jpg" alt="Carregando" className="h-12 w-12 rounded-full animate-pulse" />
     </div>
   );
@@ -63,7 +63,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     <AppLayout>
       <RoleRoute>
         <ErrorBoundary resetKey={pathname}>
-          <Suspense fallback={<p className="p-8 text-center text-muted-foreground">Carregando…</p>}>{children}</Suspense>
+          <Suspense fallback={<p role="status" className="p-8 text-center text-muted-foreground">Carregando…</p>}>{children}</Suspense>
         </ErrorBoundary>
       </RoleRoute>
     </AppLayout>
