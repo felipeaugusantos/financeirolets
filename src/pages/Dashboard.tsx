@@ -82,7 +82,7 @@ function CategoryBars({
                 {d.name}
               </span>
               <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
-                {fmt(d.value)} <span className="opacity-60">· {pct.toFixed(0)}%</span>
+                {fmt(d.value)} <span>· {pct.toFixed(0)}%</span>
               </span>
             </div>
             <div className="h-2 rounded-full bg-muted/40 overflow-hidden">
@@ -178,7 +178,7 @@ function StackedBar({ data, total, onSelect }: { data: Array<{ name: string; val
 
 function TreemapChart({ data, onSelect }: { data: Array<{ name: string; value: number }>; onSelect?: (name: string) => string | undefined }) {
   const drillLink = useDrillLink(onSelect);
-  const treeData = data.map((d, i) => ({ ...d, fill: PIE_COLORS[i % PIE_COLORS.length] }));
+  const treeData = data.map((d, i) => ({ ...d, ...TREEMAP_STYLE[i % TREEMAP_STYLE.length] }));
   return (
     <div className="h-72">
       <ResponsiveContainer width="100%" height="100%">
@@ -206,12 +206,12 @@ function TreemapChart({ data, onSelect }: { data: Array<{ name: string; value: n
 
 /** Props injetadas pelo Recharts via content={<TreemapNode />}. */
 interface TreemapNodeProps {
-  x?: number; y?: number; width?: number; height?: number; name?: string; value?: number; fill?: string; depth?: number;
+  x?: number; y?: number; width?: number; height?: number; name?: string; value?: number; fill?: string; labelColor?: string; depth?: number;
   drillLink?: ReturnType<typeof useDrillLink>;
 }
 
 function TreemapNode(props: TreemapNodeProps) {
-  const { x = 0, y = 0, width = 0, height = 0, name = '', value = 0, fill } = props;
+  const { x = 0, y = 0, width = 0, height = 0, name = '', value = 0, fill, labelColor = '#FFFFFF' } = props;
   const showLabel = width > 60 && height > 28;
   const showValue = width > 80 && height > 44;
   // depth 0 é o contêiner do treemap, não uma categoria.
@@ -224,12 +224,12 @@ function TreemapNode(props: TreemapNodeProps) {
     >
       <rect x={x} y={y} width={width} height={height} fill={fill} stroke="hsl(var(--background))" strokeWidth={2} rx={4} />
       {showLabel && (
-        <text x={x + 6} y={y + 16} fill="#fff" fontSize={11} fontWeight={600} style={{ pointerEvents: 'none' }}>
+        <text x={x + 6} y={y + 16} fill={labelColor} stroke="none" fontSize={11} fontWeight={600} style={{ pointerEvents: 'none' }}>
           {name.length > Math.floor(width / 7) ? name.slice(0, Math.floor(width / 7) - 1) + '…' : name}
         </text>
       )}
       {showValue && (
-        <text x={x + 6} y={y + 30} fill="#fff" fontSize={10} opacity={0.85} style={{ pointerEvents: 'none' }}>
+        <text x={x + 6} y={y + 30} fill={labelColor} stroke="none" fontSize={10} style={{ pointerEvents: 'none' }}>
           {fmt(value)}
         </text>
       )}
@@ -315,6 +315,12 @@ const PIE_COLORS = [
   'hsl(200, 70%, 50%)',
   'hsl(30, 80%, 55%)',
 ];
+
+/** Rótulo do treemap por cor de PIE_COLORS, com pelo menos 4,5:1 de contraste. */
+const TREEMAP_STYLE = PIE_COLORS.map((color, i) => ({
+  fill: i === 0 ? 'hsl(340, 82%, 49%)' : color,
+  labelColor: [1, 2, 6, 7].includes(i) ? '#1A1A1A' : '#FFFFFF',
+}));
 
 const chartConfig = {
   receitas: { label: 'Receitas', color: 'hsl(122, 52%, 33%)' },
@@ -404,7 +410,7 @@ export default function Dashboard() {
     { title: `Receitas do ${periodSuffix}`, value: fmt(receitasTotal), icon: TrendingUp, color: 'text-success', sub: receitasSub, href: drill('receita') },
     { title: `Despesas do ${periodSuffix}`, value: fmt(despesasTotal), icon: TrendingDown, color: 'text-destructive', sub: despesasSub, href: drill('despesa') },
     { title: 'Resultado', value: fmt(margemContribuicao), icon: BarChart3, color: margemContribuicao >= 0 ? 'text-success' : 'text-destructive', sub: margemPct },
-    { title: 'Contas em Atraso', value: String(contasAtrasadas), icon: AlertTriangle, color: contasAtrasadas > 0 ? 'text-warning' : 'text-muted-foreground', sub: '', href: contasAtrasadas > 0 ? '/contas' : undefined },
+    { title: 'Contas em Atraso', value: String(contasAtrasadas), icon: AlertTriangle, color: contasAtrasadas > 0 ? 'text-warning-text' : 'text-muted-foreground', sub: '', href: contasAtrasadas > 0 ? '/contas' : undefined },
   ];
 
   const onTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -463,7 +469,7 @@ export default function Dashboard() {
               type="button"
               onClick={reload}
               disabled={refreshing}
-              className="relative inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-50 after:absolute after:-inset-x-2 after:-inset-y-3.5"
+              className="relative inline-flex items-center gap-1 text-xs text-primary-text hover:underline disabled:opacity-50 after:absolute after:-inset-x-2 after:-inset-y-3.5"
               aria-label="Atualizar números"
             >
               <RefreshCw className="h-3 w-3" /> Atualizar
@@ -618,7 +624,7 @@ export default function Dashboard() {
         const margem = receitasMes > 0 ? (resultado / receitasMes) * 100 : 0;
         const chips = [
           overdueBills.length > 0 && { label: `${overdueBills.length} vencida${overdueBills.length > 1 ? 's' : ''}`, tone: 'border-destructive/50 bg-destructive/10 text-destructive', href: '/contas' },
-          dueTodayBills.length > 0 && { label: `${dueTodayBills.length} vence${dueTodayBills.length > 1 ? 'm' : ''} hoje`, tone: 'border-warning/50 bg-warning/10 text-warning', href: '/contas' },
+          dueTodayBills.length > 0 && { label: `${dueTodayBills.length} vence${dueTodayBills.length > 1 ? 'm' : ''} hoje`, tone: 'border-warning/50 bg-warning/10 text-warning-text', href: '/contas' },
           semCategoria > 0 && { label: `${semCategoria} sem categoria`, tone: 'border-border bg-muted text-muted-foreground', href: '/lancamentos' },
         ].filter(Boolean) as Array<{ label: string; tone: string; href: string }>;
         return (
@@ -682,7 +688,7 @@ export default function Dashboard() {
       {(semCategoria > 0 || semUnidade > 0) && (
         <Alert variant="default" className="border-warning/50 bg-warning/5">
           <Info className="h-4 w-4 text-warning" />
-          <AlertDescription className="text-xs text-warning">
+          <AlertDescription className="text-xs text-warning-text">
             {semCategoria > 0 && <span>{semCategoria} lançamento{semCategoria > 1 ? 's' : ''} sem categoria. </span>}
             {semUnidade > 0 && <span>{semUnidade} sem unidade. </span>}
             <span>Esses dados não aparecerão corretamente nos relatórios DRE.</span>
@@ -703,7 +709,7 @@ export default function Dashboard() {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <CalendarClock className="h-4 w-4 text-warning" />
-                  <span className="text-sm font-heading font-semibold text-warning">
+                  <span className="text-sm font-heading font-semibold text-warning-text">
                     {dueTodayBills.length} conta{dueTodayBills.length > 1 ? 's' : ''} vencendo hoje
                   </span>
                 </div>
@@ -714,7 +720,7 @@ export default function Dashboard() {
                         {b.description} {b.partner_name && <span className="text-muted-foreground">• {b.partner_name}</span>}
                       </span>
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-[10px] border-warning text-warning">
+                        <Badge variant="outline" className="text-[10px] border-warning text-warning-text">
                           {b.type === 'despesa' ? 'Pagar' : 'Receber'}
                         </Badge>
                         <span className="font-bold font-heading">{fmt(Number(b.net_amount))}</span>

@@ -43,7 +43,7 @@ export function ReconciliationCard({ from, to, unitId, refreshKey }: { from: str
               </div>
               <div className="dashboard-number-container space-y-2">
                 <p className="text-xs text-muted-foreground">Saldo líquido pendente</p>
-                <p className={cn('dashboard-number', data.pendingCount ? 'text-warning' : 'text-success')}>{money(data.pendingBalance)}</p>
+                <p className={cn('dashboard-number', data.pendingCount ? 'text-warning-text' : 'text-success')}>{money(data.pendingBalance)}</p>
                 <p className="text-xs text-muted-foreground">Entradas {money(data.incoming)} · Saídas {money(data.outgoing)}</p>
                 <p className="text-xs text-muted-foreground">Total a conciliar: {money(data.pendingVolume)}</p>
               </div>
