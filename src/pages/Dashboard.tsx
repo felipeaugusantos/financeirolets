@@ -339,6 +339,7 @@ export default function Dashboard() {
   const setCustomFrom = (v: string | undefined) => updateView({ from: v });
   const setCustomTo = (v: string | undefined) => updateView({ to: v });
   const [chartMode, setChartMode] = useState<ChartMode>('bars');
+  const [revenueChartMode, setRevenueChartMode] = useState<ChartMode>('bars');
 
   const { data: units } = useSupabaseCrud<Tables<'units'>>('units');
   const { data: fronts } = useSupabaseCrud<Tables<'business_fronts'>>('business_fronts');
@@ -720,6 +721,9 @@ export default function Dashboard() {
                       </div>
                     </div>
                   ))}
+                  {dueTodayBills.length > 5 && (
+                    <p className="text-xs text-muted-foreground mt-1">+ {dueTodayBills.length - 5} outras</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -778,7 +782,7 @@ export default function Dashboard() {
           <CardContent>
             {monthlyData.every(m => m.receitas === 0 && m.despesas === 0) ? (
               <div className="h-56 flex items-center justify-center text-muted-foreground text-sm">
-                Nenhuma transação paga no período
+                {regime === 'caixa' ? 'Nenhuma transação paga no período' : 'Nenhuma transação no período'}
               </div>
             ) : (
               <>
@@ -833,22 +837,22 @@ export default function Dashboard() {
             <ChartModeToggle value={chartMode} onChange={setChartMode} />
           </CardHeader>
           <CardContent>
-            <CategoryChart mode={chartMode} data={categoryData} emptyLabel="Nenhuma despesa paga neste período" accent="hsl(0, 69%, 50%)" onSelect={(n) => drillCategory('despesa', n)} />
+            <CategoryChart mode={chartMode} data={categoryData} emptyLabel={regime === 'caixa' ? 'Nenhuma despesa paga neste período' : 'Nenhuma despesa neste período'} accent="hsl(0, 69%, 50%)" onSelect={(n) => drillCategory('despesa', n)} />
           </CardContent>
         </Card>
 
         <Card className="shadow-card rounded-2xl border-border">
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
             <CardTitle className="text-sm font-heading">Receitas por Categoria ({period.label})</CardTitle>
-            <ChartModeToggle value={chartMode} onChange={setChartMode} />
+            <ChartModeToggle value={revenueChartMode} onChange={setRevenueChartMode} />
           </CardHeader>
           <CardContent>
-            <CategoryChart mode={chartMode} data={receitaCategoryData} emptyLabel="Nenhuma receita recebida neste período" accent="hsl(122, 52%, 33%)" onSelect={(n) => drillCategory('receita', n)} />
+            <CategoryChart mode={revenueChartMode} data={receitaCategoryData} emptyLabel={regime === 'caixa' ? 'Nenhuma receita recebida neste período' : 'Nenhuma receita neste período'} accent="hsl(122, 52%, 33%)" onSelect={(n) => drillCategory('receita', n)} />
           </CardContent>
         </Card>
       </div>}
 
-      <UnitResultCard unitRanking={unitRanking} periodLabel={period.label} />
+      {temNumeros && <UnitResultCard unitRanking={unitRanking} periodLabel={period.label} />}
         </>
       )}
       </div>

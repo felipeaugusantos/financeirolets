@@ -7,7 +7,6 @@ const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', curren
 
 /** Receitas, despesas e resultado de cada unidade no período, da que mais gera para a que mais consome. */
 export function UnitResultCard({ unitRanking, periodLabel }: { unitRanking: UnitRanking[]; periodLabel: string }) {
-  if (unitRanking.length === 0) return null;
   const rows = unitRanking
     .map((u) => ({ ...u, resultado: u.receitas - u.despesas }))
     .sort((a, b) => b.resultado - a.resultado);
@@ -21,6 +20,9 @@ export function UnitResultCard({ unitRanking, periodLabel }: { unitRanking: Unit
         </CardTitle>
       </CardHeader>
       <CardContent>
+        {rows.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">Nenhum resultado por unidade neste período.</p>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -57,6 +59,7 @@ export function UnitResultCard({ unitRanking, periodLabel }: { unitRanking: Unit
             </tbody>
           </table>
         </div>
+        )}
       </CardContent>
     </Card>
   );
