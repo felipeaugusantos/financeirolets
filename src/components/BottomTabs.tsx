@@ -23,6 +23,7 @@ export function BottomTabs() {
           <Link
             key={tab.url}
             to={tab.url}
+            aria-current={location.pathname === tab.url ? 'page' : undefined}
             className={`bottom-tab ${active ? 'active' : ''}`}
           >
             <tab.icon className="h-5 w-5" />
