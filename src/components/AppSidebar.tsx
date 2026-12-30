@@ -17,8 +17,9 @@ import {
   LifeBuoy,
   BookOpen,
   Star,
-  Truck, ShoppingCart, Factory as FactoryIcon, Store, Package, Calculator,
+  Truck, ShoppingCart, Factory as FactoryIcon, Store, Package, Calculator, AlertTriangle,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useMenuFavorites } from '@/hooks/useMenuFavorites';
 import { reportViews, reportUrl } from '@/lib/reportViews';
 import { urlForTab } from '@/lib/factoryAreas';
@@ -126,7 +127,7 @@ export function AppSidebar() {
   useEffect(() => { setOpenMobile(false); }, [location.pathname, location.search, setOpenMobile]);
   const { signOut, user } = useAuth();
   const [helpOpen, setHelpOpen] = useState(false);
-  const { isAdmin, roles } = useCurrentUserRoles();
+  const { isAdmin, roles, error: rolesError } = useCurrentUserRoles();
   const canReconcile = canAccessPath('/conciliacao', roles);
   const items = isAdmin ? [...navItems] : [...navItems];
   const tailItems = isAdmin
@@ -229,6 +230,25 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
+        {/* Sem o perfil, os itens restritos somem: avisa que não é falta de permissão. */}
+        {rolesError && (collapsed ? (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mx-auto rounded-md p-1 text-destructive hover:bg-destructive/10"
+            aria-label="Não foi possível verificar suas permissões. Tentar novamente"
+            title="Não foi possível verificar suas permissões. Tentar novamente"
+          >
+            <AlertTriangle className="h-4 w-4" />
+          </button>
+        ) : (
+          <div role="alert" className="mx-3 mt-2 space-y-2 rounded-xl border border-destructive/50 bg-destructive/5 p-3 text-xs text-muted-foreground">
+            <p>Não foi possível verificar suas permissões. Alguns itens e botões podem não aparecer.</p>
+            <Button variant="outline" size="sm" className="h-7 rounded-xl text-xs" onClick={() => window.location.reload()}>
+              Tentar novamente
+            </Button>
+          </div>
+        ))}
         <SidebarGroup>
           <SidebarGroupLabel className="gap-1"><Star className="h-3 w-3" /> Favoritos</SidebarGroupLabel>
           <SidebarGroupContent>
