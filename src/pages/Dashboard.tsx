@@ -224,12 +224,12 @@ function TreemapNode(props: TreemapNodeProps) {
     >
       <rect x={x} y={y} width={width} height={height} fill={fill} stroke="hsl(var(--background))" strokeWidth={2} rx={4} />
       {showLabel && (
-        <text x={x + 6} y={y + 16} fill={labelColor} fontSize={11} fontWeight={600} style={{ pointerEvents: 'none' }}>
+        <text x={x + 6} y={y + 16} fill={labelColor} stroke="none" fontSize={11} fontWeight={600} style={{ pointerEvents: 'none' }}>
           {name.length > Math.floor(width / 7) ? name.slice(0, Math.floor(width / 7) - 1) + '…' : name}
         </text>
       )}
       {showValue && (
-        <text x={x + 6} y={y + 30} fill={labelColor} fontSize={10} style={{ pointerEvents: 'none' }}>
+        <text x={x + 6} y={y + 30} fill={labelColor} stroke="none" fontSize={10} style={{ pointerEvents: 'none' }}>
           {fmt(value)}
         </text>
       )}

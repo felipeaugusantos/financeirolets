@@ -95,6 +95,8 @@ describe('8: texto do treemap', () => {
       const fundo = color(bloco.querySelector('rect')!.getAttribute('fill')!);
       for (const texto of bloco.querySelectorAll('text')) {
         expect(texto).not.toHaveAttribute('opacity');
+        // Sem isto o texto herda o contorno claro do treemap e o rótulo escuro fica vazado.
+        expect(texto).toHaveAttribute('stroke', 'none');
         expect(contrast(color(texto.getAttribute('fill')!), fundo)).toBeGreaterThanOrEqual(4.5);
       }
     }
