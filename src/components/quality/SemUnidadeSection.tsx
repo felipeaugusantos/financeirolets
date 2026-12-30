@@ -71,7 +71,7 @@ export function SemUnidadeSection() {
           return (
             <SelRow
               key={t.id} block="semuni" t={t}
-              extra={hint ? <p className="text-[11px] text-primary pt-1">Sugestão provável: {hint} — exige sua confirmação.</p> : undefined}
+              extra={hint ? <p className="text-[11px] text-primary-text pt-1">Sugestão provável: {hint} — exige sua confirmação.</p> : undefined}
             />
           );
         })}

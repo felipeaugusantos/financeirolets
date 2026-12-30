@@ -87,7 +87,7 @@ export default function ConfirmChangeDialog({
                   <div className="flex items-center gap-2 text-xs flex-wrap">
                     <span className="px-2 py-0.5 rounded-md bg-muted">Antes: {r.before}</span>
                     <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                    <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary">
+                    <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary-text">
                       Depois: {r.after}
                     </span>
                   </div>

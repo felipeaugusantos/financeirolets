@@ -186,7 +186,7 @@ export function AppSidebar() {
                       to={item.url}
                       end
                       className="hover:bg-sidebar-accent/50"
-                      activeClassName="bg-sidebar-accent text-primary font-medium"
+                      activeClassName="bg-sidebar-accent text-primary-text font-medium"
                     >
                       <item.icon className="h-4 w-4" />
                       {!collapsed && <span>{item.title}</span>}
@@ -206,7 +206,7 @@ export function AppSidebar() {
             <button
               type="button"
               onClick={toggleSidebar}
-              className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-sidebar-accent hover:text-primary"
+              className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-sidebar-accent hover:text-primary-text"
               aria-label="Recolher menu"
               title="Recolher menu"
             >
@@ -219,7 +219,7 @@ export function AppSidebar() {
             <button
               type="button"
               onClick={toggleSidebar}
-              className="rounded-md p-1 text-muted-foreground hover:bg-sidebar-accent hover:text-primary"
+              className="rounded-md p-1 text-muted-foreground hover:bg-sidebar-accent hover:text-primary-text"
               aria-label="Expandir menu"
               title="Expandir menu"
             >
@@ -265,7 +265,7 @@ export function AppSidebar() {
                     <SidebarMenuButton asChild isActive={isUrlActive(item.url)} tooltip={item.title}>
                       <Link
                         to={item.url}
-                        className={isUrlActive(item.url) ? 'bg-sidebar-accent text-primary font-medium' : 'hover:bg-sidebar-accent/50'}
+                        className={isUrlActive(item.url) ? 'bg-sidebar-accent text-primary-text font-medium' : 'hover:bg-sidebar-accent/50'}
                       >
                         <item.icon className="h-4 w-4" />
                         {!collapsed && <span>{item.title}</span>}
@@ -283,7 +283,7 @@ export function AppSidebar() {
         <SidebarGroup>
           {!collapsed && (
           <SidebarGroupLabel asChild>
-            <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
+            <CollapsibleTrigger className="flex w-full items-center hover:text-primary-text">
               Visão Geral
               <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
             </CollapsibleTrigger>
@@ -327,7 +327,7 @@ export function AppSidebar() {
                             <SidebarMenuSubButton asChild isActive={isUrlActive(sub.url)}>
                               <Link
                                 to={sub.url}
-                                className={isUrlActive(sub.url) ? 'bg-sidebar-accent text-primary font-medium pr-7' : 'hover:bg-sidebar-accent/50 pr-7'}
+                                className={isUrlActive(sub.url) ? 'bg-sidebar-accent text-primary-text font-medium pr-7' : 'hover:bg-sidebar-accent/50 pr-7'}
                               >
                                 <span>{sub.title}</span>
                               </Link>
@@ -350,7 +350,7 @@ export function AppSidebar() {
         <SidebarGroup>
           {!collapsed && (
           <SidebarGroupLabel asChild>
-            <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
+            <CollapsibleTrigger className="flex w-full items-center hover:text-primary-text">
               Financeiro
               <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
             </CollapsibleTrigger>
@@ -384,7 +384,7 @@ export function AppSidebar() {
                               <SidebarMenuSubButton asChild isActive={active}>
                                 <Link
                                   to={sub.url}
-                                  className={active ? 'bg-sidebar-accent text-primary font-medium' : 'hover:bg-sidebar-accent/50'}
+                                  className={active ? 'bg-sidebar-accent text-primary-text font-medium' : 'hover:bg-sidebar-accent/50'}
                                 >
                                   <span>{sub.title}</span>
                                 </Link>
@@ -422,7 +422,7 @@ export function AppSidebar() {
                               <NavLink
                                 to={sub.url}
                                 className="hover:bg-sidebar-accent/50"
-                                activeClassName="bg-sidebar-accent text-primary font-medium"
+                                activeClassName="bg-sidebar-accent text-primary-text font-medium"
                               >
                                 <span>{sub.title}</span>
                               </NavLink>
@@ -447,7 +447,7 @@ export function AppSidebar() {
         <SidebarGroup>
           {!collapsed && (
           <SidebarGroupLabel asChild>
-            <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
+            <CollapsibleTrigger className="flex w-full items-center hover:text-primary-text">
               Vendas & Comercial
               <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
             </CollapsibleTrigger>
@@ -467,7 +467,7 @@ export function AppSidebar() {
         <SidebarGroup>
           {!collapsed && (
           <SidebarGroupLabel asChild>
-            <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
+            <CollapsibleTrigger className="flex w-full items-center hover:text-primary-text">
               Suprimentos & Estoque
               <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
             </CollapsibleTrigger>
@@ -487,7 +487,7 @@ export function AppSidebar() {
         <SidebarGroup>
           {!collapsed && (
           <SidebarGroupLabel asChild>
-            <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
+            <CollapsibleTrigger className="flex w-full items-center hover:text-primary-text">
               Produção
               <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
             </CollapsibleTrigger>
@@ -507,7 +507,7 @@ export function AppSidebar() {
         <SidebarGroup>
           {!collapsed && (
           <SidebarGroupLabel asChild>
-            <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
+            <CollapsibleTrigger className="flex w-full items-center hover:text-primary-text">
               Expedição & Logística
               <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
             </CollapsibleTrigger>
@@ -527,7 +527,7 @@ export function AppSidebar() {
         <SidebarGroup>
           {!collapsed && (
           <SidebarGroupLabel asChild>
-            <CollapsibleTrigger className="flex w-full items-center hover:text-primary">
+            <CollapsibleTrigger className="flex w-full items-center hover:text-primary-text">
               Apoio
               <ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/section:rotate-180" />
             </CollapsibleTrigger>

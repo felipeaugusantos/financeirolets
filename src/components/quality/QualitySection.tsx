@@ -12,7 +12,7 @@ export function QualitySection({
 }) {
   const [open, setOpen] = useState(false);
   const bg = tone === 'destructive' ? 'bg-destructive/10' : tone === 'muted' ? 'bg-muted' : 'bg-warning/10';
-  const fg = tone === 'destructive' ? 'text-destructive' : tone === 'muted' ? 'text-muted-foreground' : 'text-warning';
+  const fg = tone === 'destructive' ? 'text-destructive' : tone === 'muted' ? 'text-muted-foreground' : 'text-warning-text';
   return (
     <Card className="shadow-card rounded-2xl border-border">
       <CardHeader className="flex flex-row items-center justify-between gap-3 pb-2">

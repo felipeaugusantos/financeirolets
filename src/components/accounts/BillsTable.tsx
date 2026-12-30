@@ -45,7 +45,7 @@ function StatusBadge({ bill, today }: { bill: BillRow; today: string }) {
     const days = daysOverdue(bill, today);
     return <Badge variant="destructive" className="text-[10px] whitespace-nowrap">Vencida há {days} dia{days > 1 ? 's' : ''}</Badge>;
   }
-  if (s === 'hoje') return <Badge variant="outline" className="text-[10px] whitespace-nowrap border-warning text-warning">Vence Hoje</Badge>;
+  if (s === 'hoje') return <Badge variant="outline" className="text-[10px] whitespace-nowrap border-warning text-warning-text">Vence Hoje</Badge>;
   if (s === 'sem_vencimento') return <Badge variant="secondary" className="text-[10px] whitespace-nowrap">Sem vencimento</Badge>;
   return <Badge variant="secondary" className="text-[10px] whitespace-nowrap">{bill.status === 'agendado' ? 'Agendado' : 'Pendente'}</Badge>;
 }

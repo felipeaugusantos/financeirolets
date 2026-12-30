@@ -11,7 +11,7 @@ import { DetailPanel } from './DetailPanel';
 
 const SEV_STYLES: Record<Severity, { icon: typeof CheckCircle2; border: string; bg: string; text: string; label: string }> = {
   ok:    { icon: CheckCircle2,   border: 'border-success/40',     bg: 'bg-success/5',     text: 'text-success',     label: 'OK' },
-  info:  { icon: Info,           border: 'border-primary/40',     bg: 'bg-primary/5',     text: 'text-primary',     label: 'Info' },
+  info:  { icon: Info,           border: 'border-primary/40',     bg: 'bg-primary/5',     text: 'text-primary-text',     label: 'Info' },
   warn:  { icon: AlertTriangle,  border: 'border-amber-500/50',   bg: 'bg-amber-500/5',   text: 'text-amber-600',   label: 'Atenção' },
   error: { icon: XCircle,        border: 'border-destructive/50', bg: 'bg-destructive/5', text: 'text-destructive', label: 'Erro' },
 };
@@ -47,7 +47,7 @@ export function Checklist({ items, data, lookups, api }: { items: ChecklistItem[
             <div className="flex items-center gap-2 mt-0.5 flex-wrap">
               {counts.error > 0 && <Badge variant="outline" className="text-[10px] text-destructive border-destructive/40">{counts.error} erro</Badge>}
               {counts.warn > 0 && <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/40">{counts.warn} atenção</Badge>}
-              {counts.info > 0 && <Badge variant="outline" className="text-[10px] text-primary border-primary/40">{counts.info} info</Badge>}
+              {counts.info > 0 && <Badge variant="outline" className="text-[10px] text-primary-text border-primary/40">{counts.info} info</Badge>}
               {counts.ok > 0 && <Badge variant="outline" className="text-[10px] text-success border-success/40">{counts.ok} ok</Badge>}
             </div>
           </div>

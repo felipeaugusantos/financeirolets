@@ -110,7 +110,7 @@ export function PurchaseOrders({ ingredients: loaded, onIngredientsChanged }: { 
         {!orders.length ? <p className="text-sm text-muted-foreground">Nenhuma ordem de compra ainda.</p> :
         <Table><TableHeader><TableRow><TableHead>Ordem</TableHead><TableHead>Fornecedor</TableHead><TableHead>Entrega</TableHead><TableHead className="text-right">Itens</TableHead><TableHead className="text-right">Total</TableHead><TableHead>Situação</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{orders.map(o => <TableRow key={o.id}>
-            <TableCell className="font-medium"><button type="button" className="text-primary underline-offset-2 hover:underline" onClick={() => setView(o)} aria-label={`Ver itens da ${o.number}`}>{o.number}</button></TableCell>
+            <TableCell className="font-medium"><button type="button" className="text-primary-text underline-offset-2 hover:underline" onClick={() => setView(o)} aria-label={`Ver itens da ${o.number}`}>{o.number}</button></TableCell>
             <TableCell>{partnerName(o.partner_id)}</TableCell>
             <TableCell>{fmtDate(o.expected_date)}{deliveryDelayDays(o.status, o.expected_date, today) > 0 && <Badge variant="destructive" className="ml-2 whitespace-nowrap"><AlertTriangle className="mr-1 h-3 w-3" />Atrasada há {deliveryDelayDays(o.status, o.expected_date, today)} dia(s)</Badge>}</TableCell>
             <TableCell className="text-right">{o.purchase_order_items.length}</TableCell>

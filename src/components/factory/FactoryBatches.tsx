@@ -109,7 +109,7 @@ export function FactoryBatches({ products, recipes, ingredients, plannedToday }:
       <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Cookies produzidos</p><p className="text-lg font-bold">{num(summary.produced)}</p></CardContent></Card>
       <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Perdas</p><p className={`text-lg font-bold ${summary.lossPct > 5 ? 'text-destructive' : ''}`}>{num(summary.lost)} <span className="text-sm font-normal">({num(summary.lossPct)}%)</span></p></CardContent></Card>
       <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo real</p><p className="text-lg font-bold">{money(summary.cost)}</p></CardContent></Card>
-      <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo por cookie bom</p><p className="text-lg font-bold text-primary">{money(summary.perUnit, 4)}</p></CardContent></Card>
+      <Card className="rounded-2xl"><CardContent className="p-3"><p className="text-xs text-muted-foreground">Custo por cookie bom</p><p className="text-lg font-bold text-primary-text">{money(summary.perUnit, 4)}</p></CardContent></Card>
     </div>
 
     <div className="overflow-x-auto"><Table>

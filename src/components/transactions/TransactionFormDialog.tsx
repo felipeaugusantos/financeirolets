@@ -531,7 +531,7 @@ export default function TransactionFormDialog({ open, onOpenChange, onSave, init
                   </p>
                 ))}
                 {ruleWarnings.map((m, i) => (
-                  <p key={`w${i}`} className="text-xs rounded-xl border border-warning/40 bg-warning/10 text-warning px-3 py-2">
+                  <p key={`w${i}`} className="text-xs rounded-xl border border-warning/40 bg-warning/10 text-warning-text px-3 py-2">
                     ⚠️ {m}
                   </p>
                 ))}

@@ -167,7 +167,7 @@ export function RulesBreakdown({ title, side, color, kind }: { title: string; si
                       </div>
                     </div>
                     <div className="mt-2 rounded-lg bg-primary/5 border border-primary/15 p-2.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary mb-1">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary-text mb-1">
                         <MessageCircle className="h-3 w-3" /> Em palavras
                       </div>
                       <div className="text-xs leading-relaxed text-foreground/80">
